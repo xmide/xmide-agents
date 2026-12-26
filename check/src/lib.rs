@@ -34,6 +34,38 @@ fn the_ide_loads_the_catalog_with_all_its_icons() {
     assert!(manifest.entry.is_none());
     let agents: Vec<_> = manifest.agents.iter().map(|it| it.id.as_str()).collect();
     assert!(agents.contains(&"claude"), "{agents:?}");
+    // What xmide opens in a terminal: the agent's command, unless `terminal` says another.
+    let its = |id| manifest.agents.iter().find(|it| it.id == id).unwrap();
+    let opens = |id| {
+        let interface = its(id).own_interface.as_ref().unwrap();
+        let program = interface.program.as_ref().unwrap_or(&its(id).program);
+        [std::slice::from_ref(program), interface.args.as_slice()].concat()
+    };
+    for (id, command) in [
+        ("claude", vec!["claude"]),
+        ("codex", vec!["codex"]),
+        ("opencode", vec!["opencode"]),
+        ("bob", vec!["bob", "chat"]),
+        ("crow-cli", vec!["crow-cli", "run", "-i"]),
+        ("fast-agent", vec!["fast-agent", "go"]),
+        ("mistral-vibe", vec!["vibe"]),
+        ("pi", vec!["pi"]),
+    ] {
+        assert_eq!(opens(id), command, "{id}");
+    }
+    let without = manifest
+        .agents
+        .iter()
+        .filter(|it| it.own_interface.is_none());
+    let without: Vec<_> = without.map(|it| it.id.as_str()).collect();
+    let none = [
+        "corust-agent",
+        "deepagents",
+        "deepseek",
+        "glm-acp-agent",
+        "harn",
+    ];
+    assert_eq!(without, none);
     let drawn: Vec<_> = plugin
         .agent_icons()
         .iter()

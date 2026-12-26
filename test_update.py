@@ -147,6 +147,48 @@ class Catalog(unittest.TestCase):
             self.refused("program", {"program": bad})
         self.refused("note", {"program": "acme", "note": 'a\n[[contributes.agents]]\nid = "b"'})
 
+    def test_a_program_that_runs_others_is_refused(self):
+        for bad in ("sh", "bash", "zsh", "npx", "uvx", "node", "python3", "env", "sudo"):
+            self.refused("runs other programs", {"program": bad})
+            self.refused("terminal: ", {"program": "acme", "terminal": [bad, "acme"]})
+            self.refused("command: ", {"program": "acme", "command": bad, "command-env": "ACME_PATH"})
+
+    def test_what_opens_the_interface_of_an_agent_is_kept_and_checked(self):
+        def read(ours):
+            [agent] = tomllib.loads(update.manifest(self.joined(ours)))["contributes"]["agents"]
+            return agent
+
+        for good in (["acme-ui"], ["acme", "chat", "-i"], []):
+            self.assertEqual(read({"program": "acme", "terminal": good})["terminal"], good)
+        self.assertNotIn("terminal", read({"program": "acme"}))
+        # It is of the agent, not of its adapter.
+        adapted = {"program": "acme-acp", "command": "acme", "command-env": "ACME_PATH", "no-command-install": "none."}
+        agent = read(adapted | {"terminal": ["acme", "chat"]})
+        self.assertEqual(agent["terminal"], ["acme", "chat"])
+        self.assertNotIn("terminal", agent["adapter"])
+
+        for bad in ("acme", None, {}, [""], ["./acme"], ["/bin/acme"], ["Acme"], ["acme-ui\n"], ["acme chat"], [1],
+                    ["acme", "a b"], ["acme", "$(a)"], ["acme", "a;b"], ["acme", ""], ["acme", "a\u202eb"],
+                    ["acme", 1], ["acme", ["a"]], ["acme", "--yolo"], ["acme", "--dangerously-skip-permissions"],
+                    ["acme", "-y"], ["acme", "--config=a.toml"], ["acme", "--base-url=https://a.b"]):  # fmt: skip
+            self.refused("terminal: ", {"program": "acme", "terminal": bad})
+        self.refused("is what it would be", {"program": "acme", "terminal": ["acme"]})
+        self.refused("is what it would be", adapted | {"terminal": ["acme"]})
+        self.refused("is what it would be", {"program": "acme", "args": [], "terminal": []})
+
+    def test_an_interface_that_is_another_program_is_said_when_it_changes(self):
+        def said(before, after):
+            return update.other_interfaces(before, {"acme": {"program": "acme-acp"} | after})
+
+        vibe = {"acme": {"program": "acme-acp", "terminal": ["acme"]}}
+        self.assertEqual(said({}, {"terminal": ["acme", "go"]}), ["acme (acme go)"])
+        self.assertEqual(said(vibe, {"terminal": ["acme", "go"]}), ["acme (acme go)"])
+        for quiet in ({"terminal": ["acme"]}, {"terminal": ["acme-acp", "go"]}, {"terminal": []}, {}):
+            self.assertEqual(said(vibe, quiet), [])
+        # The registry gives another command, and the interface is still the one of before.
+        before = {"acme": {"program": "acme", "terminal": ["acme"]}}
+        self.assertEqual(said(before, {"terminal": ["acme"]}), ["acme (acme)"])
+
     def test_an_install_line_is_one_command_of_a_manager_of_packages(self):
         for good in ("npm install -g @a/b", "npm install -g --ignore-scripts a", "uv tool install a --python 3.13",
                      "cargo install a --locked", "bun install -g @a/b"):  # fmt: skip
@@ -223,7 +265,7 @@ class Repository(unittest.TestCase):
         cls.agents = {agent["id"]: agent for agent in cls.manifest["contributes"]["agents"]}
 
     def test_the_manifest_is_what_the_script_writes(self):
-        self.assertEqual(update.update(HERE, offline=True), ([], []))
+        self.assertEqual(update.update(HERE, offline=True), ([], [], []))
 
     def test_a_second_run_changes_nothing_and_a_wrong_one_writes_nothing(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -247,11 +289,12 @@ class Repository(unittest.TestCase):
                 with mock.patch.object(update, "fetch", return_value=data):
                     return update.update(folder, offline=False)
 
-            changed, others = updated()
+            changed, others, interfaces = updated()
             self.assertEqual((changed, others), (["registry.json", "xmide-plugin.toml"], sorted(self.agents)))
             for path in changed:
                 self.assertEqual((folder / path).read_bytes(), (HERE / path).read_bytes(), path)
-            self.assertEqual(updated(), ([], []))
+            self.assertEqual(interfaces, ["fast-agent (fast-agent go)", "mistral-vibe (vibe)", "pi (pi)"])
+            self.assertEqual(updated(), ([], [], []))
 
             # What is run is said apart from a change that is only read.
             sent["cline"]["name"] = "Cline CLI"

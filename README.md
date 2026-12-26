@@ -11,6 +11,10 @@ gets, with its own licence, account and terms.
 
 ## Install
 
+It needs an xmide built from `ide/` at 5060f32 (2026-12-26) or later, the first that knows the key
+`terminal` of an agent. One from before refuses the whole plugin and names that key. The manifest
+cannot say this: it only has the version of the plugin API, which is 0.1 in both.
+
 In xmide, run **Plugins: Install from Folder...** from the command palette and choose this
 folder. After a change, install it again. xmide asks whether the plugin may run programs: an
 agent is one.
@@ -48,7 +52,8 @@ manifest from the `registry.json` that is here, after a change in `catalog.toml`
 written by others. The script takes only names, packages, arguments and variables of a few plain
 forms, and refuses the ones it knows to switch off the questions of an agent, to change which
 code runs or to hold a secret. That is a list of known cases, and there are others. It says which
-agents have another command, and writes nothing if something is wrong. It cannot know whether a
+agents have another command, and which now have an interface that is another program than their
+command, and writes nothing if something is wrong. It cannot know whether a
 package is the right one: look at whose it is when a name changes. An agent that is new in the
 registry stops the script until `catalog.toml` says something of it.
 
@@ -61,6 +66,9 @@ registry stops the script until `catalog.toml` says something of it.
   manifest says so beside it.
 - Claude is named Claude Agent, as Anthropic asks. Its adapter and that of Codex are told to run
   the command of the user, not the copy they bring.
+- An agent's own interface, in a terminal, is its command alone. Where that is wrong, `terminal`
+  says the right one, or that there is none. No argument of it switches off the questions of
+  the agent, or gives it a tool that it would not have.
 - An agent has the generic icon unless `ICONS.md` says why it may have its own.
 - Commands and install lines were read in the pages of the makers, but for a few that
   `catalog.toml` names. They were not run, but for OpenCode, which was started with its line and

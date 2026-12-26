@@ -59,6 +59,11 @@ ID = re.compile(r"[a-z][a-z0-9-]{0,39}")
 NAME = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9 .()+-]{0,38}[A-Za-z0-9.)+])?")
 # A name to look for in PATH, never a path.
 PROGRAM = re.compile(r"[a-z0-9][a-z0-9._-]{0,39}")
+# Programs that run what their arguments say, or get it first: the agent is what is started.
+RUNNERS = re.compile(
+    r"(?:ba|z|da|k|fi|t?c)?sh|cmd|powershell|pwsh|env|exec|sudo|doas|xargs|nohup|open|start"
+    r"|npm|npx|pnpm|pnpx|yarn|bun|bunx|uv|uvx|pip[x0-9.]*|cargo|node|nodejs|deno|python[0-9.]*|ruby|perl"
+)
 ARGUMENT = re.compile(r"[A-Za-z0-9_./=:-]{1,60}")
 VARIABLE = re.compile(r"[A-Z][A-Z0-9_]{0,59}")
 VALUE = re.compile(r"[A-Za-z0-9_.-]{0,60}")
@@ -92,7 +97,7 @@ PACKAGE = re.compile(rf"(?:{NPM.pattern})(?:@latest)?")
 # What catalog.toml may say of an agent.
 KEYS = {
     "id", "name", "program", "args", "env", "install", "no-install", "command",
-    "command-env", "command-install", "no-command-install", "note", "read-in",
+    "command-env", "command-install", "no-command-install", "terminal", "note", "read-in",
 }  # fmt: skip
 SVG = "{http://www.w3.org/2000/svg}"
 DRAWN = {
@@ -118,13 +123,33 @@ def a_table(what, value):
     return value
 
 
-def check_args(args):
+def check_program(what, program):
+    if RUNNERS.fullmatch(text(what, program, PROGRAM)):
+        raise Wrong(f"{what}: {program!r} runs other programs")
+    return program
+
+
+def check_args(args, what="args"):
     if not isinstance(args, list):
-        raise Wrong(f"args: {args!r} is not a list")
+        raise Wrong(f"{what}: {args!r} is not a list")
     for arg in args:
-        if REFUSED_WORDS.search(text("args", arg, ARGUMENT).lower()):
-            raise Wrong(f"args: {arg!r} is not one for a catalog")
+        if REFUSED_WORDS.search(text(what, arg, ARGUMENT).lower()):
+            raise Wrong(f"{what}: {arg!r} is not one for a catalog")
     return args
+
+
+def check_terminal(agent):
+    """The command of the agent's own interface, which may be none, where xmide has to be told."""
+    command = agent["terminal"]
+    if not isinstance(command, list):
+        raise Wrong(f"terminal: {command!r} is not a list")
+    if command:
+        check_program("terminal", command[0])
+        check_args(command[1:], "terminal")
+    # What xmide takes without the key (own_interface in xm_plugin_api).
+    alone = [agent.get("command", agent["program"])]
+    if command == (alone if "command" in agent or agent["args"] else []):
+        raise Wrong("terminal: is what it would be without saying it")
 
 
 def check_env(env):
@@ -251,7 +276,7 @@ def joined(key, entry, ours):
 
     text("id", agent["id"], ID)
     text("name", agent.get("name"), NAME)
-    text("program", agent["program"], PROGRAM)
+    check_program("program", agent["program"])
     check_args(agent["args"])
     check_env(agent["env"])
     if "read-in" in ours:
@@ -262,11 +287,13 @@ def joined(key, entry, ours):
         agent.pop("install", None)
     pairs = [("install", "no-install")]
     if "command" in agent:
-        text("command", agent["command"], PROGRAM)
+        check_program("command", agent["command"])
         text("command-env", agent.get("command-env"), VARIABLE)
         pairs.append(("command-install", "no-command-install"))
     elif agent.keys() & {"command-env", "command-install", "no-command-install"}:
         raise Wrong("command: is missing")
+    if "terminal" in agent:
+        check_terminal(agent)
     for line, reason in pairs:
         if (line in agent) == (reason in agent):
             raise Wrong(f"{line} or {reason}: one of them is needed")
@@ -305,12 +332,13 @@ def written(agent, drawn):
     lines += [f"name = {json.dumps(agent['name'])}", f"icon = {json.dumps(light)}"]
     if dark in drawn:
         lines.append(f"icon_dark = {json.dumps(dark)}")
+    terminal = [f"terminal = {json.dumps(agent['terminal'])}"] if "terminal" in agent else []
     if "command" not in agent:
-        return lines + speaks("install")
+        return lines + speaks("install") + terminal
     lines.append(f"program = {json.dumps(agent['command'])}")
     if "command-install" in agent:
         lines.append(f"install = {json.dumps(agent['command-install'])}")
-    lines += ["", "[contributes.agents.adapter]", *speaks("install")]
+    lines += [*terminal, "", "[contributes.agents.adapter]", *speaks("install")]
     return lines + [f"command-env = {json.dumps(agent['command-env'])}"]
 
 
@@ -410,8 +438,19 @@ def commands(text):
     return {it["id"]: {key: it[key] for key in it.keys() - {"name", "icon", "icon_dark"}} for it in agents}
 
 
+def other_interfaces(before, after):
+    """The agents whose own interface is now another program than their command, and which."""
+    def opens(agents, it):
+        return [agents.get(it, {}).get(key) for key in ("program", "terminal")]
+
+    changed = [it for it in after if opens(after, it) != opens(before, it)]
+    commands = {it: after[it].get("terminal") or [after[it]["program"]] for it in sorted(changed)}
+    return [f"{it} ({' '.join(command)})" for it, command in commands.items() if command[0] != after[it]["program"]]
+
+
 def update(folder, offline):
-    """Writes the files that change. Their names, and the agents whose commands are others."""
+    """Writes the files that change. Their names, the agents whose commands are others, and those
+    of them with another program for their own interface."""
     kept, plugin = folder / "registry.json", folder / "xmide-plugin.toml"
     if offline:
         registry = json.loads(kept.read_text())
@@ -426,19 +465,21 @@ def update(folder, offline):
     changed = [file for file, text in texts.items() if not file.is_file() or file.read_text() != text]
     for file in changed:
         file.write_text(texts[file])
-    return [file.name for file in changed], others
+    return [file.name for file in changed], others, other_interfaces(before, after)
 
 
 def main():
     parser = argparse.ArgumentParser(description="Writes the catalog of coding agents again.")
     parser.add_argument("--offline", action="store_true", help="from registry.json, without the network")
     try:
-        changed, others = update(Path(__file__).resolve().parent, parser.parse_args().offline)
+        changed, others, interfaces = update(Path(__file__).resolve().parent, parser.parse_args().offline)
     except (Wrong, OSError, ValueError) as error:
         sys.exit(f"Nothing was written.\n{error}")
     print(f"Changed: {', '.join(changed) or 'nothing'}.")
     if others:
         print(f"What is run or installed is new or another for: {', '.join(others)}.")
+    if interfaces:
+        print(f"A program that is not the agent's command opens in a terminal for: {', '.join(interfaces)}.")
 
 
 if __name__ == "__main__":

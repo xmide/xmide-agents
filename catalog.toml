@@ -12,6 +12,9 @@
 #   command, command-env, command-install, no-command-install   for an agent whose own command
 #       does not speak the protocol. `program` is then the adapter, `command` is the agent's
 #       own, and `command-env` the variable that tells the adapter where that one is.
+#   terminal  the command of the agent's own interface, a program and its arguments, or [] if it
+#       has none. Only where xmide would take something wrong without it: the agent's command
+#       alone, or nothing for one with no args and no command of its own.
 #   note    goes into the manifest as a comment.
 #   read-in the page of the maker where the command and how to install it were read.
 #
@@ -26,6 +29,11 @@
 # Everything was read on 2026-12-26. Nothing was run but OpenCode, and nothing installed. The
 # arguments of Corust, Cursor, Kimchi and Muse Code are those of the registry: no page of their
 # makers was found that has them.
+#
+# The own interface was looked at for all. Those without terminal here open it with their command
+# alone, as their makers write, but for: DeepAgents and GLM Agent, whose programs only speak the
+# protocol, so that xmide offers nothing, which is right; Corust, of which nothing is known and
+# nothing offered; and Cursor, whose command alone was its interface in its older pages.
 
 [agents.amp-acp]
 id = "amp"
@@ -53,6 +61,8 @@ read-in = "https://github.com/autohandai/code-cli"
 
 [agents.bob]
 program = "bob"
+# bob.ibm.com/docs/shell/getting-started/start-bobshell-interactive
+terminal = ["bob", "chat"]
 install = "npm install -g --registry=https://registry.npmjs.org/ --allow-scripts=@officecli/officecli @ibm/bob"
 read-in = "https://bob.ibm.com/docs/shell/getting-started/install-and-setup"
 
@@ -91,6 +101,9 @@ no-install = "its maker only has archives to download, and no page about install
 
 [agents.crow-cli]
 install = "uv tool install crow-cli --python 3.13"
+# Alone it prints its help (global_callback in src/crow_cli/cli/main.py). This is the interface in
+# lines of its README; the full one, crow-agent, is another program with an installation of its own.
+terminal = ["crow-cli", "run", "-i"]
 note = "The package crow-cli of npm is another program."
 read-in = "https://github.com/crow-cli/crow-cli"
 
@@ -123,7 +136,11 @@ read-in = "https://docs.factory.com/ide-integrations.md"
 program = "fast-agent-acp"
 # The package of the registry only starts this one, which has the same command.
 install = "uv tool install -U fast-agent-mcp"
-note = "The model is used when the user's configuration has none. The command has no interface of its own, with or without -x: that is fast-agent."
+# Another command of the same package. Alone it only lists what it can do (show_welcome in
+# src/fast_agent/cli/main.py); go is in fast-agent.ai/ref/go_command. Its README adds -x, which
+# lets the model use a shell: that is for the user to ask for.
+terminal = ["fast-agent", "go"]
+note = "The model is used when the user's configuration has none."
 read-in = "https://fast-agent.ai/acp/"
 
 [agents.gemini]
@@ -151,6 +168,9 @@ read-in = "https://github.com/xai-org/grok-build/blob/HEAD/crates/codegen/xai-gr
 
 [agents.harn]
 no-install = "a script or Homebrew, see harnlang.com."
+# Alone it prints its help (arg_required_else_help in crates/harn-cli/src/cli/mod.rs). harn chat is
+# a model without the agent, and harn repl is for the language (docs/src/cli-reference.md).
+terminal = []
 read-in = "https://github.com/burin-labs/harn/blob/main/docs/src/acp-editor-hosts.md"
 
 [agents.junie]
@@ -189,7 +209,8 @@ read-in = "https://github.com/femto/minion-code"
 
 [agents.mistral-vibe]
 install = "uv tool install --python 3.14 mistral-vibe"
-note = "The command for a terminal is another one, vibe, of the same package."
+# Another command of the same package, says its README (and pyproject.toml).
+terminal = ["vibe"]
 read-in = "https://github.com/mistralai/mistral-vibe/blob/main/docs/acp-setup.md"
 
 [agents.muse-code]
@@ -208,6 +229,8 @@ read-in = "https://opencode.ai/docs/cli/acp/"
 id = "pi"
 name = "Pi"
 program = "pi-acp"
+# The agent itself, says the README of its package, packages/coding-agent in earendil-works/pi.
+terminal = ["pi"]
 note = "An adapter, without its own table: it runs the pi of PATH and cannot be told of another. It needs pi 0.99 or later: npm install -g --ignore-scripts @earendil-works/pi-coding-agent"
 read-in = "https://github.com/svkozak/pi-acp"
 
@@ -248,7 +271,10 @@ program = "dsh"
 args = ["--profile", "acp"]
 # The README of the repository only has npx, with the same package, for dsh web.
 install = "npm install -g @deepseek-ai/dsh"
-note = "A preview, says its maker. Without arguments it has no interface in a terminal: dsh web opens one in the browser."
+# It does not start without a profile (apps/cli/src/args.ts), and none of those it comes with is for
+# a terminal (packages/util/official-bundles/README.md). The user can add one, named as they want.
+terminal = []
+note = "A preview, says its maker. It has no interface in a terminal: dsh web opens one in the browser."
 read-in = "https://github.com/deepseek-ai/deepseek-harness/blob/HEAD/packages/acp/acp/README.md"
 
 [own.hermes]

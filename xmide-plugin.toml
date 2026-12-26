@@ -51,6 +51,7 @@ icon_dark = "icons/generic-dark.svg"
 program = "bob"
 args = ["acp"]
 install = "npm install -g --registry=https://registry.npmjs.org/ --allow-scripts=@officecli/officecli @ibm/bob"
+terminal = ["bob", "chat"]
 
 # Named as Anthropic asks of products that use its Agent SDK, as the adapter does. Claude Code is
 # the name of the command only.
@@ -125,6 +126,7 @@ icon_dark = "icons/generic-dark.svg"
 program = "crow-cli"
 args = ["acp"]
 install = "uv tool install crow-cli --python 3.13"
+terminal = ["crow-cli", "run", "-i"]
 
 # No install line: the pages about its command now lead to Grok Build.
 [[contributes.agents]]
@@ -143,8 +145,7 @@ icon_dark = "icons/generic-dark.svg"
 program = "deepagents-acp"
 install = "npm install -g deepagents-acp"
 
-# A preview, says its maker. Without arguments it has no interface in a terminal: dsh web opens
-# one in the browser.
+# A preview, says its maker. It has no interface in a terminal: dsh web opens one in the browser.
 [[contributes.agents]]
 id = "deepseek"
 name = "DeepSeek Harness"
@@ -153,6 +154,7 @@ icon_dark = "icons/generic-dark.svg"
 program = "dsh"
 args = ["--profile", "acp"]
 install = "npm install -g @deepseek-ai/dsh"
+terminal = []
 
 [[contributes.agents]]
 id = "devin"
@@ -192,8 +194,7 @@ args = ["exec", "--output-format", "acp-daemon"]
 env = { DROID_DISABLE_AUTO_UPDATE = "true", FACTORY_DROID_AUTO_UPDATE_ENABLED = "false" }
 install = "npm install -g droid"
 
-# The model is used when the user's configuration has none. The command has no interface of its
-# own, with or without -x: that is fast-agent.
+# The model is used when the user's configuration has none.
 [[contributes.agents]]
 id = "fast-agent"
 name = "fast-agent"
@@ -202,6 +203,7 @@ program = "fast-agent-acp"
 args = ["-x"]
 env = { FAST_AGENT_MODEL = "codexplan" }
 install = "uv tool install -U fast-agent-mcp"
+terminal = ["fast-agent", "go"]
 
 [[contributes.agents]]
 id = "gemini"
@@ -264,6 +266,7 @@ name = "Harn"
 icon = "icons/harn.svg"
 program = "harn"
 args = ["serve", "acp"]
+terminal = []
 
 # No install line: a script for each system, and then a step to add the protocol, see
 # hermesagent.com/docs/user-guide/features/acp.
@@ -351,7 +354,6 @@ program = "minion-code"
 args = ["acp"]
 install = "uv tool install minion-code"
 
-# The command for a terminal is another one, vibe, of the same package.
 [[contributes.agents]]
 id = "mistral-vibe"
 name = "Mistral Vibe"
@@ -359,6 +361,7 @@ icon = "icons/generic.svg"
 icon_dark = "icons/generic-dark.svg"
 program = "vibe-acp"
 install = "uv tool install --python 3.14 mistral-vibe"
+terminal = ["vibe"]
 
 # No install line: a script for each system, see dev.meta.ai/docs/muse-code.
 [[contributes.agents]]
@@ -404,6 +407,7 @@ name = "Pi"
 icon = "icons/pi.svg"
 program = "pi-acp"
 install = "npm install -g pi-acp"
+terminal = ["pi"]
 
 # No install line: a script, see github.com/poolsideai/pool.
 [[contributes.agents]]
