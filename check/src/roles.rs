@@ -213,6 +213,7 @@ fn rules(its: &AgentRolesContribution) -> RoleRules {
         },
         name_key: its.keys.name.clone(),
         instructions_key: its.keys.instructions.clone(),
+        keys: Default::default(),
         new: its.new.clone().into_iter().collect(),
         path_separator: its.path_separator.clone(),
         endings: its.endings.clone(),
