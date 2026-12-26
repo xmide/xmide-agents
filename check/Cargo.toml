@@ -7,6 +7,8 @@ publish = false
 
 [dev-dependencies]
 # The core's repository is a sibling of this one.
+xm_agents = { path = "../../ide/crates/xm_agents" }
+xm_plugin_api = { path = "../../ide/crates/xm_plugin_api" }
 xm_plugin_host = { path = "../../ide/crates/xm_plugin_host" }
 
 [lints.clippy]

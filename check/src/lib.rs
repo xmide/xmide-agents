@@ -2,6 +2,8 @@
 //! that does it in xmide. What is in the catalog is checked by `test_update.py`.
 #![cfg(test)]
 
+mod roles;
+
 use std::path::Path;
 
 use xm_plugin_host::{HostHandler, LogLevel, MessageLevel, PluginHost, view::Patch};
@@ -23,12 +25,16 @@ impl HostHandler for Nobody {
     }
 }
 
-#[test]
-fn the_ide_loads_the_catalog_with_all_its_icons() {
+/// The plugin, loaded as xmide does.
+fn loaded() -> xm_plugin_host::Plugin {
     let folder = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
     let plugin = PluginHost::new().load(folder, Box::new(Nobody));
-    let plugin = plugin.unwrap_or_else(|error| panic!("{error}"));
+    plugin.unwrap_or_else(|error| panic!("{error}"))
+}
 
+#[test]
+fn the_ide_loads_the_catalog_with_all_its_icons() {
+    let plugin = loaded();
     let manifest = plugin.manifest();
     assert_eq!(manifest.id, "xmide.agents");
     assert!(manifest.entry.is_none());

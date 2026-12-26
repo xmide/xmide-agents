@@ -94,10 +94,31 @@ OPTION = re.compile(
 )
 PACKAGE = re.compile(rf"(?:{NPM.pattern})(?:@latest)?")
 
+# What the IDE takes of the roles of an agent (manifest/agent_roles.rs in xm_plugin_api). A folder is
+# in the user's or in the project's: names with / between them, none of which is . or .., or ends or
+# starts in a way that a system reads as another. The last one is what agents call the folder.
+FOLDER = re.compile(r"(?:(?! )[A-Za-z0-9 ._+@-]*[A-Za-z0-9_+@-]/)+agents?")
+MAX_FOLDER, MAX_FOLDERS = 200, 8
+WORD = re.compile(r"[A-Za-z0-9._-]{1,60}")
+SEPARATOR = re.compile(r"[!-/:-@\[-`{-~]{1,4}")
+MAX_NEW, MAX_NEW_TEXT = 20, 200
+ENDINGS = {"markdown": ".md", "toml": ".toml"}
+PARTS = {"name", "description", "instructions", "tools", "model", "colour"}
+# In the order in which they are written.
+ROLE_KEYS = (
+    "format", "user", "user-variable", "project", "id", "path-separator", "endings", "first",
+    "keys", "colours", "new",
+)  # fmt: skip
+# What is kept in catalog.toml only.
+OUR_ROLE_KEYS = {"empty-tools", "read-in"}
+# Why an agent has no roles: it has none, a manifest cannot say them, or not enough is known.
+NO_ROLES = {"none", "cannot", "unknown"}
+
 # What catalog.toml may say of an agent.
 KEYS = {
     "id", "name", "program", "args", "env", "install", "no-install", "command",
     "command-env", "command-install", "no-command-install", "terminal", "note", "read-in",
+    "roles",
 }  # fmt: skip
 SVG = "{http://www.w3.org/2000/svg}"
 DRAWN = {
@@ -159,6 +180,88 @@ def check_env(env):
         if refused or any(map(REFUSED_WORDS.search, words)):
             raise Wrong(f"env: {name}={value} is not one for a catalog")
     return env
+
+
+def one_of(what, value, known):
+    if not isinstance(value, str) or value not in known:
+        raise Wrong(f"{what}: {value!r:.60} is not one of {', '.join(sorted(known))}")
+    return value
+
+
+def a_list(what, values, most):
+    """`values`, a list with something in it, each once."""
+    if not isinstance(values, list) or not 0 < len(values) <= most:
+        raise Wrong(f"{what}: {values!r:.60} is not a list of 1 to {most}")
+    if any(value in values[:at] for at, value in enumerate(values)):
+        raise Wrong(f"{what}: one is there twice")
+    return values
+
+
+def check_folder(what, folder):
+    if len(text(what, folder, FOLDER)) > MAX_FOLDER:
+        raise Wrong(f"{what}: longer than {MAX_FOLDER} characters")
+
+
+def check_role_keys(roles, ending):
+    """What the agent calls each part of a role, and what goes with that."""
+    keys = a_table("keys", roles.get("keys", {}))
+    for part, key in keys.items():
+        text(f"keys.{one_of('keys', part, PARTS)}", key, WORD)
+    if len(set(keys.values())) < len(keys):
+        raise Wrong("keys: two parts have the same")
+    if roles["id"] != "path" and "name" not in keys:
+        raise Wrong("keys.name: is needed, the agent goes by it")
+    if ("instructions" in keys) != (ending == ".toml"):
+        raise Wrong("keys.instructions: is for toml, and needed there")
+    if ("colours" in roles) != ("colour" in keys):
+        raise Wrong("colours: goes with keys.colour")
+    if roles.get("colours", "hex") != "hex":
+        for name in a_list("colours", roles["colours"], 60):
+            text("colours", name, WORD)
+    if "empty-tools" in roles:
+        one_of("empty-tools", roles["empty-tools"], {"all", "none"})
+        if "tools" not in keys:
+            raise Wrong("empty-tools: there is no keys.tools")
+    new = a_table("new", roles.get("new", {}))
+    if len(new) > MAX_NEW:
+        raise Wrong(f"new: more than {MAX_NEW} keys")
+    for key, value in new.items():
+        if text("new", key, WORD) in keys.values():
+            raise Wrong(f"new.{key}: is one of keys")
+        if not isinstance(value, str) or not value.isprintable() or len(value) > MAX_NEW_TEXT:
+            raise Wrong(f"new.{key}: {value!r:.60} is not a line of at most {MAX_NEW_TEXT} characters")
+
+
+def check_roles(roles):
+    """Where the subagents of an agent are and how they are written: the IDE reads and writes there."""
+    if unknown := a_table("roles", roles).keys() - OUR_ROLE_KEYS - set(ROLE_KEYS):
+        raise Wrong(f"{sorted(unknown)} are not known")
+    ending = ENDINGS[one_of("format", roles.get("format"), ENDINGS)]
+    one_of("id", roles.get("id"), {"name", "path", "name-or-path"})
+    text("read-in", roles.get("read-in"), URL)
+    if not roles.keys() & {"user", "project"}:
+        raise Wrong("user or project: one of them is needed")
+    if "user" in roles:
+        check_folder("user", roles["user"])
+    if "user-variable" in roles:
+        if text("user-variable", roles["user-variable"], VARIABLE) in {"HOME", "PATH"}:
+            raise Wrong("user-variable: is not of the agent")
+        if "user" not in roles:
+            raise Wrong("user-variable: there is no user")
+    if "project" in roles:
+        for folder in a_list("project", roles["project"], MAX_FOLDERS):
+            check_folder("project", folder)
+    # The IDE would take the project's: who wins has to be read, and not left to that.
+    if ("first" in roles) != ("user" in roles and "project" in roles):
+        raise Wrong("first: is needed with user and project, and only then")
+    one_of("first", roles.get("first", "project"), {"user", "project"})
+    if "path-separator" in roles:
+        text("path-separator", roles["path-separator"], SEPARATOR)
+    if "endings" in roles:
+        for end in a_list("endings", roles["endings"], MAX_FOLDERS):
+            if not text("endings", end, WORD).startswith(".") or not end.endswith(ending):
+                raise Wrong(f"endings: {end!r} does not start with . and end in {ending}")
+    check_role_keys(roles, ending)
 
 
 def check_install(line):
@@ -294,6 +397,11 @@ def joined(key, entry, ours):
         raise Wrong("command: is missing")
     if "terminal" in agent:
         check_terminal(agent)
+    if "roles" in agent:
+        try:
+            check_roles(agent["roles"])
+        except Wrong as wrong:
+            raise Wrong(f"roles: {wrong}") from None
     for line, reason in pairs:
         if (line in agent) == (reason in agent):
             raise Wrong(f"{line} or {reason}: one of them is needed")
@@ -333,18 +441,39 @@ def written(agent, drawn):
     if dark in drawn:
         lines.append(f"icon_dark = {json.dumps(dark)}")
     terminal = [f"terminal = {json.dumps(agent['terminal'])}"] if "terminal" in agent else []
+    roles = agent.get("roles", {})
+    if roles:
+        said = [(key, roles[key]) for key in ROLE_KEYS if key in roles]
+        said = [f"{key} = {table(it) if isinstance(it, dict) else json.dumps(it)}" for key, it in said]
+        roles = ["", "[contributes.agents.roles]", *said]
     if "command" not in agent:
-        return lines + speaks("install") + terminal
+        return [*lines, *speaks("install"), *terminal, *roles]
     lines.append(f"program = {json.dumps(agent['command'])}")
     if "command-install" in agent:
         lines.append(f"install = {json.dumps(agent['command-install'])}")
     lines += [*terminal, "", "[contributes.agents.adapter]", *speaks("install")]
-    return lines + [f"command-env = {json.dumps(agent['command-env'])}"]
+    return [*lines, f"command-env = {json.dumps(agent['command-env'])}", *roles]
+
+
+def without_roles(reasons, ours):
+    """What is wrong in `reasons`, why agents have no roles: each of `ours` has them or a reason."""
+    problems = [f"no-roles: {kind!r} is not known" for kind in reasons.keys() - NO_ROLES]
+    said = [(key, why) for kind in reasons.values() for key, why in a_table("no-roles", kind).items()]
+    for key, why in said:
+        if not (isinstance(why, str) and why and why.isprintable()):
+            problems.append(f"no-roles: {key}: must be one line of text")
+    named = [key for key, _ in said]
+    problems += [f"no-roles: {key}: is there twice" for key in {it for it in named if named.count(it) > 1}]
+    problems += [f"no-roles: {key}: is not an agent of the catalog" for key in set(named) - ours.keys()]
+    for key, mine in ours.items():
+        if ("roles" in mine) == (key in named):
+            problems.append(f"{key}: needs roles, or a reason in no-roles, and not both")
+    return problems
 
 
 def joined_all(registry, catalog):
     """The agents of the manifest, by name. Everything that is wrong is said at once."""
-    if unknown := catalog.keys() - {"agents", "own", "left-out"}:
+    if unknown := catalog.keys() - {"agents", "own", "left-out", "no-roles"}:
         raise Wrong(f"catalog.toml: {sorted(unknown)} are not known")
     ours, own = catalog.get("agents", {}), catalog.get("own", {})
     left_out = catalog.get("left-out", {})
@@ -353,6 +482,7 @@ def joined_all(registry, catalog):
     problems += [f"{key}: is not in the registry any more" for key in (ours.keys() | left_out.keys()) - registry.keys()]
     problems += [f"{key}: is left out and is not" for key in ours.keys() & left_out.keys()]
     problems += [f"{key}: is in the registry now" for key in own.keys() & registry.keys()]
+    problems += without_roles(catalog.get("no-roles", {}), ours | own)
     agents = []
     for key, entry, mine in [(key, registry.get(key), it) for key, it in ours.items()] + [
         (key, None, it) for key, it in own.items()
@@ -433,9 +563,9 @@ def icons(agents, folder):
 
 
 def commands(text):
-    """What is run for each agent of a manifest: all but how it looks."""
+    """What is run for each agent of a manifest: all but how it looks and its roles."""
     agents = tomllib.loads(text).get("contributes", {}).get("agents", [])
-    return {it["id"]: {key: it[key] for key in it.keys() - {"name", "icon", "icon_dark"}} for it in agents}
+    return {it["id"]: {key: it[key] for key in it.keys() - {"name", "icon", "icon_dark", "roles"}} for it in agents}
 
 
 def other_interfaces(before, after):
@@ -448,9 +578,26 @@ def other_interfaces(before, after):
     return [f"{it} ({' '.join(command)})" for it, command in commands.items() if command[0] != after[it]["program"]]
 
 
+def role_folders(text):
+    """Where the roles of each agent of a manifest are, as a person reads it."""
+    agents = tomllib.loads(text).get("contributes", {}).get("agents", [])
+    folders = {}
+    for roles, name in ((it["roles"], it["id"]) for it in agents if "roles" in it):
+        moved = [f"${roles['user-variable']}"] if "user-variable" in roles else []
+        user = [f"~/{roles['user']}"] if "user" in roles else []
+        folders[name] = ", ".join(user + moved + roles.get("project", []))
+    return folders
+
+
+def other_folders(before, after):
+    """The agents whose roles are now read and written somewhere else, and where."""
+    changed = sorted(it for it in before.keys() | after.keys() if before.get(it) != after.get(it))
+    return [f"{it} ({after.get(it, 'none')})" for it in changed]
+
+
 def update(folder, offline):
-    """Writes the files that change. Their names, the agents whose commands are others, and those
-    of them with another program for their own interface."""
+    """Writes the files that change. Their names, the agents whose commands are others, those of
+    them with another program for their own interface, and those with other folders for roles."""
     kept, plugin = folder / "registry.json", folder / "xmide-plugin.toml"
     if offline:
         registry = json.loads(kept.read_text())
@@ -459,20 +606,21 @@ def update(folder, offline):
     agents = joined_all(registry, tomllib.loads((folder / "catalog.toml").read_text()))
     texts = {} if offline else {kept: json.dumps(registry, indent=2) + "\n"}
     texts[plugin] = manifest(agents, icons(agents, folder))
-    before = commands(plugin.read_text() if plugin.is_file() else "")
-    after = commands(texts[plugin])
+    old = plugin.read_text() if plugin.is_file() else ""
+    folders = other_folders(role_folders(old), role_folders(texts[plugin]))
+    before, after = commands(old), commands(texts[plugin])
     others = sorted(it for it in before.keys() | after.keys() if before.get(it) != after.get(it))
     changed = [file for file, text in texts.items() if not file.is_file() or file.read_text() != text]
     for file in changed:
         file.write_text(texts[file])
-    return [file.name for file in changed], others, other_interfaces(before, after)
+    return [file.name for file in changed], others, other_interfaces(before, after), folders
 
 
 def main():
     parser = argparse.ArgumentParser(description="Writes the catalog of coding agents again.")
     parser.add_argument("--offline", action="store_true", help="from registry.json, without the network")
     try:
-        changed, others, interfaces = update(Path(__file__).resolve().parent, parser.parse_args().offline)
+        changed, others, interfaces, folders = update(Path(__file__).resolve().parent, parser.parse_args().offline)
     except (Wrong, OSError, ValueError) as error:
         sys.exit(f"Nothing was written.\n{error}")
     print(f"Changed: {', '.join(changed) or 'nothing'}.")
@@ -480,6 +628,8 @@ def main():
         print(f"What is run or installed is new or another for: {', '.join(others)}.")
     if interfaces:
         print(f"A program that is not the agent's command opens in a terminal for: {', '.join(interfaces)}.")
+    if folders:
+        print("xmide reads and writes subagents in another folder for:", *folders, sep="\n  ")
 
 
 if __name__ == "__main__":

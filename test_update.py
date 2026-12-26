@@ -26,6 +26,14 @@ def npx(**changes):
     return entry(distribution={"npx": {"package": "@acme/agent@1.2.3"} | changes})
 
 
+def roles(**changes):
+    """A table of roles that is taken. None takes a key out."""
+    table = {"format": "markdown", "user": ".acme/agents", "project": [".acme/agents"], "id": "name",
+             "first": "project", "keys": {"name": "name", "tools": "tools"}, "read-in": "https://acme.dev/a"}  # fmt: skip
+    table |= {key.replace("_", "-"): value for key, value in changes.items()}
+    return {key: value for key, value in table.items() if value is not None}
+
+
 def binary(*systems):
     return entry(distribution={"binary": {str(at): it for at, it in enumerate(systems)}})
 
@@ -102,6 +110,8 @@ class Registry(unittest.TestCase):
 class Catalog(unittest.TestCase):
     def joined(self, ours, agent=None, **catalog):
         registry = update.read_registry({"agents": [agent or entry()]})
+        if "roles" not in ours:
+            catalog = {"no-roles": {"unknown": {"acme": "Not read."}}} | catalog
         return update.joined_all(registry, {"agents": {"acme": ours}} | catalog)
 
     def refused(self, about, ours, agent=None, **catalog):
@@ -189,6 +199,130 @@ class Catalog(unittest.TestCase):
         before = {"acme": {"program": "acme", "terminal": ["acme"]}}
         self.assertEqual(said(before, {"terminal": ["acme"]}), ["acme (acme)"])
 
+    def test_the_roles_of_an_agent_are_kept_and_go_to_the_manifest(self):
+        def read(ours):
+            text = update.manifest(self.joined({"program": "acme"} | ours))
+            return tomllib.loads(text)["contributes"]["agents"][0]
+
+        self.assertNotIn("roles", read({}))
+        its = roles(user_variable="ACME_HOME", endings=[".agent.md", ".md"], path_separator="--",
+                    keys={"name": "name", "colour": "color"}, colours=["red"], new={"mode": "subagent"})  # fmt: skip
+        kept = {key: value for key, value in its.items() if key != "read-in"}
+        self.assertEqual(read({"roles": its})["roles"], kept)
+        # What the manifest has no word for stays in the catalog.
+        self.assertNotIn("empty-tools", read({"roles": roles(empty_tools="all")})["roles"])
+        # They are of the agent, not of its adapter, which has a table too.
+        adapted = {"program": "acme-acp", "command": "acme", "command-env": "ACME_PATH", "no-command-install": "none."}
+        agent = read(adapted | {"roles": its})
+        self.assertEqual(agent["roles"], kept)
+        self.assertEqual(agent["adapter"]["command-env"], "ACME_PATH")
+
+    def test_the_registry_says_nothing_of_roles(self):
+        sent = entry(roles=roles(user=".ssh/agents"), **{"no-roles": "none"})
+        self.assertEqual(update.taken(sent), update.taken(entry()))
+        [agent] = self.joined({"program": "acme"}, sent)
+        self.assertNotIn("roles", agent)
+
+    def test_a_folder_of_roles_is_in_the_home_or_the_project(self):
+        for good in ("x/agent", ".config/a b/agents", ".a-1/b+c@d/agents", ".ssh/agents"):
+            update.check_roles(roles(user=good, project=[good]))
+        for bad in ("agents", "", "/agents", "/etc/agents", "../agents", ".acme/../agents", "./agents", ".../agents",
+                    ".acme/agents/..", ".acme//agents", ".acme/agents/", ".acme/agents/x", ".acme/Agents", ".ssh",
+                    "~/.acme/agents", "$HOME/agents", "C:/agents", ".acme\\agents", ".. /agents", "a./agents",
+                    " a/agents", ".acme/agents\n", ".ac\u200bme/agents", ".ac\u202eme/agents", ".\u0430cme/agents",
+                    "x" * 200 + "/agents", None, 1, ["x/agents"]):  # fmt: skip
+            if bad is not None:
+                self.refused("roles: user", {"program": "acme", "roles": roles(user=bad)})
+            self.refused("roles: project", {"program": "acme", "roles": roles(project=["x/agents", bad])})
+
+    def test_what_xmide_does_not_know_of_roles_is_refused(self):
+        keys = {"name": "name", "tools": "tools"}
+        cases = [
+            ("['home'] are not known", roles(home="x")),
+            ("format", roles(format="yaml")),
+            ("format", roles(format=None)),
+            ("id", roles(id="file")),
+            ("id", roles(id=["name"])),
+            ("read-in", roles(read_in=None)),
+            ("user or project", roles(user=None, project=None, first=None)),
+            ("project", roles(project=[])),
+            ("project: one is there twice", roles(project=["x/agents", "x/agents"])),
+            ("user-variable", roles(user_variable="A=B")),
+            ("user-variable: is not of the agent", roles(user_variable="HOME")),
+            ("user-variable: is not of the agent", roles(user_variable="PATH")),
+            ("user-variable: there is no user", roles(user=None, first=None, user_variable="ACME")),
+            # Who wins is not left to what xmide takes without it.
+            ("first: is needed", roles(first=None)),
+            ("first: is needed", roles(user=None)),
+            ("first", roles(first="both")),
+            ("path-separator", roles(path_separator="a")),
+            ("path-separator", roles(path_separator="\u200b")),
+            ("endings", roles(endings=[".toml"])),
+            ("endings", roles(endings=["x.md"])),
+            ("endings", roles(endings=["./x.md"])),
+            ("keys.name: is needed", roles(keys={"tools": "tools"})),
+            ("keys: 'icon'", roles(keys=keys | {"icon": "icon"})),
+            ("keys: two parts", roles(keys=keys | {"model": "tools"})),
+            ("keys.tools", roles(keys=keys | {"tools": "to\u200bols"})),
+            ("keys.instructions", roles(keys=keys | {"instructions": "prompt"})),
+            ("keys.instructions", roles(format="toml")),
+            ("colours: goes with", roles(colours="hex")),
+            ("colours: goes with", roles(keys=keys | {"colour": "color"})),
+            ("colours", roles(keys=keys | {"colour": "color"}, colours="any")),
+            ("colours", roles(keys=keys | {"colour": "color"}, colours=[" "])),
+            ("new.tools: is one of keys", roles(new={"tools": "x"})),
+            ("new", roles(new={"a b": "x"})),
+            ("new.mode", roles(new={"mode": "a\nb"})),
+            ("new.mode", roles(new={"mode": "a\u202e"})),
+            ("new.mode", roles(new={"mode": "a" * 201})),
+            ("new.mode", roles(new={"mode": True})),
+            ("new: more than", roles(new={f"k{it}": "x" for it in range(21)})),
+            ("empty-tools", roles(empty_tools="maybe")),
+            ("empty-tools: there is no keys.tools", roles(keys={"name": "name"}, empty_tools="all")),
+            ("roles: 'x' is not a table", "x"),
+        ]
+        for about, wrong in cases:
+            with self.subTest(about=about, roles=wrong):
+                self.refused(f"acme: roles: {about}", {"program": "acme", "roles": wrong})
+        update.check_roles(roles(user=None, first=None))
+        update.check_roles(roles(id="path", keys={}))
+
+    def test_an_agent_without_roles_says_why(self):
+        def reasons(ours, said):
+            self.joined({"program": "acme"} | ours, **{"no-roles": said})
+
+        reasons({}, {"none": {"acme": "It has none."}})
+        for ours, said, about in [
+            ({}, {}, "acme: needs roles, or a reason"),
+            ({"roles": roles()}, {"none": {"acme": "It has none."}}, "acme: needs roles, or a reason"),
+            ({}, {"none": {"acme": "It has none."}, "unknown": {"acme": "Not read."}}, "acme: is there twice"),
+            ({}, {"unknown": {"acme": "a", "old": "a"}}, "old: is not an agent"),
+            ({}, {"unknown": {"acme": ""}}, "must be one line"),
+            ({}, {"unknown": {"acme": "a\nb"}}, "must be one line"),
+            ({}, {"perhaps": {"acme": "a"}}, "'perhaps' is not known"),
+        ]:
+            with self.assertRaises(Wrong, msg=about) as caught:
+                reasons(ours, said)
+            self.assertIn(about, str(caught.exception))
+
+    def test_other_folders_for_roles_are_said_and_are_no_other_command(self):
+        def written(**its):
+            return update.manifest(self.joined({"program": "acme"} | its))
+
+        def said(before, after):
+            self.assertEqual(update.commands(before), update.commands(after))
+            return update.other_folders(update.role_folders(before), update.role_folders(after))
+
+        without, plain = written(), written(roles=roles())
+        self.assertEqual(said(without, plain), ["acme (~/.acme/agents, .acme/agents)"])
+        self.assertEqual(said(plain, without), ["acme (none)"])
+        moved = written(roles=roles(user_variable="ACME_HOME"))
+        self.assertEqual(said(plain, moved), ["acme (~/.acme/agents, $ACME_HOME, .acme/agents)"])
+        other = written(roles=roles(project=[".b/agents", ".acme/agents"]))
+        self.assertEqual(said(plain, other), ["acme (~/.acme/agents, .b/agents, .acme/agents)"])
+        self.assertEqual(said(plain, plain), [])
+        self.assertEqual(said(plain, written(roles=roles(keys={"name": "title"}))), [])
+
     def test_an_install_line_is_one_command_of_a_manager_of_packages(self):
         for good in ("npm install -g @a/b", "npm install -g --ignore-scripts a", "uv tool install a --python 3.13",
                      "cargo install a --locked", "bun install -g @a/b"):  # fmt: skip
@@ -265,7 +399,7 @@ class Repository(unittest.TestCase):
         cls.agents = {agent["id"]: agent for agent in cls.manifest["contributes"]["agents"]}
 
     def test_the_manifest_is_what_the_script_writes(self):
-        self.assertEqual(update.update(HERE, offline=True), ([], [], []))
+        self.assertEqual(update.update(HERE, offline=True), ([], [], [], []))
 
     def test_a_second_run_changes_nothing_and_a_wrong_one_writes_nothing(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -289,12 +423,13 @@ class Repository(unittest.TestCase):
                 with mock.patch.object(update, "fetch", return_value=data):
                     return update.update(folder, offline=False)
 
-            changed, others, interfaces = updated()
+            changed, others, interfaces, folders = updated()
             self.assertEqual((changed, others), (["registry.json", "xmide-plugin.toml"], sorted(self.agents)))
             for path in changed:
                 self.assertEqual((folder / path).read_bytes(), (HERE / path).read_bytes(), path)
             self.assertEqual(interfaces, ["fast-agent (fast-agent go)", "mistral-vibe (vibe)", "pi (pi)"])
-            self.assertEqual(updated(), ([], [], []))
+            self.assertEqual(len(folders), sum("roles" in agent for agent in self.agents.values()))
+            self.assertEqual(updated(), ([], [], [], []))
 
             # What is run is said apart from a change that is only read.
             sent["cline"]["name"] = "Cline CLI"
@@ -316,6 +451,37 @@ class Repository(unittest.TestCase):
         for agent in ("claude", "codex", "cline"):
             self.assertEqual(self.agents[agent]["icon"], update.GENERIC)
         self.assertNotIn("copilot", " ".join(self.agents))
+
+    def test_where_the_roles_are_and_whose_wins_is_as_it_was_read(self):
+        # Written by hand from the pages of the makers, so that a slip in catalog.toml is seen.
+        read = {
+            "antigravity": (".gemini/config/agents", None, [".agents/agents"], "project"),
+            "auggie": (".augment/agents", None, [".augment/agents"], "project"),
+            "claude": (".claude/agents", "CLAUDE_CONFIG_DIR", [".claude/agents"], "project"),
+            "codebuddy-code": (".codebuddy/agents", None, [".codebuddy/agents"], "project"),
+            "codex": (".codex/agents", "CODEX_HOME", [".codex/agents"], "project"),
+            "cursor": (None, None, [".cursor/agents", ".claude/agents"], None),
+            "gemini": (".gemini/agents", None, [".gemini/agents"], "user"),
+            "grok-build": (".grok/agents", "GROK_HOME", [".grok/agents", ".claude/agents"], "project"),
+            "kilo": (".config/kilo/agents", None, [".kilo/agents"], "project"),
+            "kimi-code": (".kimi-code/agents", "KIMI_CODE_HOME", [".kimi-code/agents", ".agents/agents"], "project"),
+            "kiro": (".kiro/agents", "KIRO_HOME", [".kiro/agents"], "project"),
+            "mistral-vibe": (".vibe/agents", "VIBE_HOME", [".vibe/agents"], "project"),
+            "muse-code": (".config/muse/agents", None, [".agents/agents"], "project"),
+            "omp": (".omp/agent/agents", "PI_CODING_AGENT_DIR", [".omp/agents"], "project"),
+            "opencode": (".config/opencode/agents", "OPENCODE_CONFIG_DIR", [".opencode/agents", ".opencode/agent"], "project"),
+            "qoder": (".qoder/agents", None, [".qoder/agents"], "project"),
+            "qwen-code": (".qwen/agents", "QWEN_HOME", [".qwen/agents"], "project"),
+        }  # fmt: skip
+        said = {name: agent["roles"] for name, agent in self.agents.items() if "roles" in agent}
+        keys = ("user", "user-variable", "project", "first")
+        self.assertEqual({name: tuple(map(its.get, keys)) for name, its in said.items()}, read)
+
+    def test_who_has_roles_and_who_has_none(self):
+        its = {agent: self.agents[agent]["roles"] for agent in ("claude", "codex", "opencode")}
+        self.assertEqual([it["format"] for it in its.values()], ["markdown", "toml", "markdown"])
+        for agent in ("pi", "cline", "factory-droid", "devin"):
+            self.assertNotIn("roles", self.agents[agent])
 
     def test_the_terms_of_every_icon_are_written_down(self):
         own, generic = (HERE / "ICONS.md").read_text().split("## With the generic icon: permission")

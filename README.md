@@ -11,9 +11,9 @@ gets, with its own licence, account and terms.
 
 ## Install
 
-It needs an xmide built from `ide/` at 5060f32 (2026-12-26) or later, the first that knows the key
-`terminal` of an agent. One from before refuses the whole plugin and names that key. The manifest
-cannot say this: it only has the version of the plugin API, which is 0.1 in both.
+It needs an xmide built from `ide/` at 57fdaea (2026-12-26) or later, the first that knows the
+table `roles` of an agent. One from before refuses the whole plugin and names what it does not
+know. The manifest cannot say this: it only has the version of the plugin API, which is 0.1 in both.
 
 In xmide, run **Plugins: Install from Folder...** from the command palette and choose this
 folder. After a change, install it again. xmide asks whether the plugin may run programs: an
@@ -34,7 +34,9 @@ XMIDE_PLUGINS_DIR=.. cargo run
   the protocol says of each agent, reduced to what is used and without versions.
 - `update.py`: joins the two and writes the manifest. `test_update.py`: its tests.
 - `icons/`, `ICONS.md` and `LICENSES`: the icons, what the terms of each are, and their licences.
-- `check/`: loads the plugin with the code of xmide, to see that it takes it.
+- `check/`: loads the plugin with the code of xmide, to see that it takes it, and has that read and
+  make a subagent of each agent in the form its maker shows, in a folder of the test. It takes the
+  folders and who wins from the manifest: `test_update.py` has those, written by hand.
 
 ## Bringing it up to date
 
@@ -52,8 +54,9 @@ manifest from the `registry.json` that is here, after a change in `catalog.toml`
 written by others. The script takes only names, packages, arguments and variables of a few plain
 forms, and refuses the ones it knows to switch off the questions of an agent, to change which
 code runs or to hold a secret. That is a list of known cases, and there are others. It says which
-agents have another command, and which now have an interface that is another program than their
-command, and writes nothing if something is wrong. It cannot know whether a
+agents have another command, which now have an interface that is another program than their
+command, and which have their subagents in another folder, where xmide reads and writes, and
+writes nothing if something is wrong. It cannot know whether a
 package is the right one: look at whose it is when a name changes. An agent that is new in the
 registry stops the script until `catalog.toml` says something of it.
 
@@ -69,6 +72,12 @@ registry stops the script until `catalog.toml` says something of it.
 - An agent's own interface, in a terminal, is its command alone. Where that is wrong, `terminal`
   says the right one, or that there is none. No argument of it switches off the questions of
   the agent, or gives it a tool that it would not have.
+- Where an agent keeps its subagents, and how it writes them, is `roles`, all of it read in the
+  pages or the source of its maker and nothing from the registry. An agent has it or a reason in
+  `no-roles`: it has none, a manifest cannot say it, or not enough is known. Who wins when the user
+  and a project have the same one is always said, never supposed.
+- `empty-tools` says what an agent makes of a list of tools with nothing in it: none, or for some
+  all of them. It stays in `catalog.toml`, as the manifest has no word for it yet.
 - An agent has the generic icon unless `ICONS.md` says why it may have its own.
 - Commands and install lines were read in the pages of the makers, but for a few that
   `catalog.toml` names. They were not run, but for OpenCode, which was started with its line and

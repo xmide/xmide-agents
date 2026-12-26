@@ -17,6 +17,12 @@
 #       alone, or nothing for one with no args and no command of its own.
 #   note    goes into the manifest as a comment.
 #   read-in the page of the maker where the command and how to install it were read.
+#   roles   where its subagents are, each a file, and how they are written: the table roles of the
+#       manifest (decision-128 of xmide), with the same keys. Those without it are in no-roles.
+#       `first` has to be said when the user and a project have a folder: nobody guesses who wins.
+#       Not for the manifest are read-in, the page where it was read, and
+#       empty-tools   what the agent makes of a list of tools with nothing in it, "all" or "none",
+#           if that is known. The manifest has no way to say it yet.
 #
 # npm 12 does not run the install scripts of packages, unless --allow-scripts names them: it is
 # in the lines of those that do not work without theirs. npm 11 has the option too
@@ -51,9 +57,33 @@ program = "agy"
 no-install = "a script for each system, see antigravity.google/docs/install."
 read-in = "https://antigravity.google/docs/ide/extensions/acp/"
 
+[agents.antigravity-acp.roles]
+# Which of two custom agents wins is in antigravity.google/docs/customization-discovery, "Which
+# customization wins": the workspace's, before the personal one. It looks one folder deep, and
+# there only at agent.md. What an empty list of tools is, is not said.
+format = "markdown"
+user = ".gemini/config/agents"
+project = [".agents/agents"]
+id = "name"
+first = "project"
+keys = { name = "name", description = "description", tools = "tools", model = "model" }
+read-in = "https://antigravity.google/docs/subagents/"
+
 [agents.auggie]
 program = "auggie"
 read-in = "https://docs.augmentcode.com/cli/acp/agent.md"
+
+[agents.auggie.roles]
+# Without a name it is the name of the file. No variable was found, only the option
+# --augment-cache-dir, which moves its folder of the user. What an empty list of tools is, is not said.
+format = "markdown"
+user = ".augment/agents"
+project = [".augment/agents"]
+id = "name-or-path"
+first = "project"
+keys = { name = "name", description = "description", tools = "tools", model = "model", colour = "color" }
+colours = ["red", "blue", "green", "yellow", "purple", "orange", "pink", "cyan"]
+read-in = "https://docs.augmentcode.com/cli/subagents.md"
 
 [agents.autohand]
 install = "npm install -g autohand-cli"
@@ -75,6 +105,20 @@ command-install = "npm install -g --allow-scripts=@anthropic-ai/claude-code @ant
 note = "Named as Anthropic asks of products that use its Agent SDK, as the adapter does. Claude Code is the name of the command only."
 read-in = "https://github.com/agentclientprotocol/claude-agent-acp"
 
+[agents.claude-acp.roles]
+format = "markdown"
+user = ".claude/agents"
+user-variable = "CLAUDE_CONFIG_DIR"
+project = [".claude/agents"]
+id = "name"
+first = "project"
+keys = { name = "name", description = "description", tools = "tools", model = "model", colour = "color" }
+colours = ["red", "blue", "green", "yellow", "purple", "orange", "pink", "cyan"]
+# With nothing in the list it starts without tools: code.claude.com/docs/en/errors, "Agent would be
+# spawned with zero tools".
+empty-tools = "none"
+read-in = "https://code.claude.com/docs/en/sub-agents"
+
 [agents.cline]
 program = "cline"
 read-in = "https://docs.cline.bot/usage/acp.md"
@@ -83,6 +127,17 @@ read-in = "https://docs.cline.bot/usage/acp.md"
 program = "codebuddy"
 read-in = "https://www.codebuddy.cn/docs/cli/acp"
 
+[agents.codebuddy-code.roles]
+# CODEBUDDY_CONFIG_DIR is not here: its page does not say that these files move with it.
+format = "markdown"
+user = ".codebuddy/agents"
+project = [".codebuddy/agents"]
+id = "name"
+first = "project"
+keys = { name = "name", description = "description", tools = "tools", model = "model" }
+empty-tools = "none"
+read-in = "https://www.codebuddy.ai/docs/cli/sub-agents"
+
 [agents.codex-acp]
 id = "codex"
 command = "codex"
@@ -90,6 +145,17 @@ command-env = "CODEX_PATH"
 command-install = "npm install -g @openai/codex"
 program = "codex-acp"
 read-in = "https://github.com/agentclientprotocol/codex-acp"
+
+[agents.codex-acp.roles]
+# It has no list of tools: features.* and skills.config take some away.
+format = "toml"
+user = ".codex/agents"
+user-variable = "CODEX_HOME"
+project = [".codex/agents"]
+id = "name"
+first = "project"
+keys = { name = "name", description = "description", instructions = "developer_instructions", model = "model" }
+read-in = "https://learn.chatgpt.com/docs/agent-configuration/subagents"
 
 [agents.cortex-code]
 no-install = "a script for each system, see docs.snowflake.com."
@@ -109,6 +175,15 @@ read-in = "https://github.com/crow-cli/crow-cli"
 
 [agents.cursor]
 no-install = "the pages about its command now lead to Grok Build."
+
+[agents.cursor.roles]
+# Its command does not read those of the user, only the editor does. It has no list of tools.
+# .grok/agents of a project is read too, if a setting for what is of others is on.
+format = "markdown"
+project = [".cursor/agents", ".claude/agents"]
+id = "name-or-path"
+keys = { name = "name", description = "description", model = "model" }
+read-in = "https://docs.grok.com/build/agents-window/subagents.md"
 
 [agents.deepagents]
 # Its README has the package for a project (npm install) and for npx, not with -g.
@@ -147,6 +222,22 @@ read-in = "https://fast-agent.ai/acp/"
 program = "gemini"
 read-in = "https://github.com/google-gemini/gemini-cli"
 
+[agents.gemini.roles]
+# The user's wins: they are taken after the project's, in the place of those with the same name
+# (packages/core/src/agents/registry.ts). An empty list leaves only the tool that ends its work
+# (local-executor.ts), and a text in its place is refused (agentLoader.ts).
+# It does not look in folders below, nor at files that start with _.
+# GEMINI_CLI_HOME stands for the home, before .gemini (docs/reference/configuration.md). The manifest
+# cannot say that: its variable is for what goes before /agents.
+format = "markdown"
+user = ".gemini/agents"
+project = [".gemini/agents"]
+id = "name"
+first = "user"
+keys = { name = "name", description = "description", tools = "tools", model = "model" }
+empty-tools = "none"
+read-in = "https://github.com/google-gemini/gemini-cli/blob/main/docs/core/subagents.md"
+
 [agents.gitlab-duo]
 program = "duo"
 no-install = "a script for each system, see docs.gitlab.com/user/gitlab_duo_cli. The package of npm is not updated any more."
@@ -166,6 +257,22 @@ program = "grok"
 # The README has both the script and this package; the arguments are in docs.grok.com.
 read-in = "https://github.com/xai-org/grok-build/blob/HEAD/crates/codegen/xai-grok-pager/npm/grok/README.md"
 
+[agents.grok-build.roles]
+# From its source, crates/codegen/xai-grok-agent/src/discovery.rs and config.rs, where an empty list
+# of tools "means inherit all". It also reads the .claude/agents of the user, after its own.
+# It lists one by its name but starts it by its file, <name>.md (load_project_definition_by_name in
+# discovery.rs): both have to be the same, and xmide changes only the name when it renames one.
+format = "markdown"
+user = ".grok/agents"
+user-variable = "GROK_HOME"
+project = [".grok/agents", ".claude/agents"]
+id = "name"
+first = "project"
+keys = { name = "name", description = "description", tools = "tools", model = "model", colour = "color" }
+colours = ["red", "blue", "green", "yellow", "purple", "orange", "pink", "cyan"]
+empty-tools = "all"
+read-in = "https://docs.grok.com/build/features/subagents.md"
+
 [agents.harn]
 no-install = "a script or Homebrew, see harnlang.com."
 # Alone it prints its help (arg_required_else_help in crates/harn-cli/src/cli/mod.rs). harn chat is
@@ -181,6 +288,20 @@ read-in = "https://github.com/JetBrains/junie"
 [agents.kilo]
 read-in = "https://kilo.ai/docs/code-with-ai/platforms/cli"
 
+[agents.kilo.roles]
+# As version 1 of OpenCode, from which it comes. Without mode a new one is a main agent too.
+# It also reads agent/ beside agents/, .kilocode of a project before .kilo, whose values win, and the
+# folder of KILO_CONFIG_DIR, one more and not in the place of another (packages/opencode/src/config).
+format = "markdown"
+user = ".config/kilo/agents"
+project = [".kilo/agents"]
+id = "name-or-path"
+first = "project"
+keys = { name = "name", description = "description", model = "model", colour = "color" }
+colours = "hex"
+new = { mode = "subagent" }
+read-in = "https://github.com/Kilo-Org/kilocode/blob/main/packages/kilo-docs/pages/customize/custom-subagents.md"
+
 [agents.kimchi]
 no-install = "a script or Homebrew, see github.com/getkimchi/kimchi."
 read-in = "https://github.com/getkimchi/kimchi"
@@ -189,9 +310,35 @@ read-in = "https://github.com/getkimchi/kimchi"
 program = "kimi"
 read-in = "https://moonshotai.github.io/kimi-code/en/customization/ides"
 
+[agents.kimi-code.roles]
+# It ignores a model. Of the two folders of a project its own goes first (agentRoots.ts and
+# agentFileDiscovery.ts in packages/agent-core-v2). It also reads .agents/agents of the user.
+format = "markdown"
+user = ".kimi-code/agents"
+user-variable = "KIMI_CODE_HOME"
+project = [".kimi-code/agents", ".agents/agents"]
+id = "name-or-path"
+first = "project"
+keys = { name = "name", description = "description", tools = "tools" }
+empty-tools = "none"
+read-in = "https://moonshotai.github.io/kimi-code/en/customization/agents.md"
+
 [agents.kiro]
 no-install = "a script, see kiro.dev/cli."
 read-in = "https://kiro.dev/docs/cli/acp/"
+
+[agents.kiro.roles]
+# It reads files of JSON too, which xmide does not. Which one wins is in
+# kiro.dev/docs/custom-agents/creating.md, and that the variable moves them in
+# kiro.dev/docs/reference/cli-commands.md. What an empty list of tools is, is not said.
+format = "markdown"
+user = ".kiro/agents"
+user-variable = "KIRO_HOME"
+project = [".kiro/agents"]
+id = "name-or-path"
+first = "project"
+keys = { name = "name", description = "description", tools = "tools", model = "model" }
+read-in = "https://kiro.dev/docs/custom-agents/configuration-reference.md"
 
 [agents.minimax-code]
 # The package of the registry gets this one by itself, into a folder of its own, when it is
@@ -213,9 +360,35 @@ install = "uv tool install --python 3.14 mistral-vibe"
 terminal = ["vibe"]
 read-in = "https://github.com/mistralai/mistral-vibe/blob/main/docs/acp-setup.md"
 
+[agents.mistral-vibe.roles]
+# It goes by the name of the file; display_name is only shown. The project's are read first and win
+# (vibe/core/agents/registry.py), and an empty list of tools is as none (vibe/core/tools/manager.py).
+# Without agent_type a new one is a main agent.
+format = "toml"
+user = ".vibe/agents"
+user-variable = "VIBE_HOME"
+project = [".vibe/agents"]
+id = "path"
+first = "project"
+keys = { name = "display_name", description = "description", instructions = "instructions", tools = "enabled_tools", model = "active_model" }
+new = { agent_type = "subagent" }
+empty-tools = "all"
+read-in = "https://docs.mistral.ai/vibe/code/cli/agents.md"
+
 [agents.muse-code]
 no-install = "a script for each system, see dev.meta.ai/docs/muse-code."
 read-in = "https://dev.meta.ai/docs/muse-code"
+
+[agents.muse-code.roles]
+# XDG_CONFIG_HOME moves those of the user, which a manifest cannot say. What an empty list of tools
+# is, is not said.
+format = "markdown"
+user = ".config/muse/agents"
+project = [".agents/agents"]
+id = "name"
+first = "project"
+keys = { name = "name", description = "description", tools = "tools", model = "model" }
+read-in = "https://dev.meta.ai/docs/muse-code/agents.md"
 
 [agents.nova]
 program = "nova"
@@ -224,6 +397,22 @@ read-in = "https://github.com/Compass-Agentic-Platform/nova"
 [agents.opencode]
 install = "npm install -g --allow-scripts=@opencode/cli @opencode/cli"
 read-in = "https://opencode.ai/docs/cli/acp/"
+
+[agents.opencode.roles]
+# Version 2, which the install line gets. Its permissions are rules and no list of names. Two with
+# one name are joined, the project's values last; of its two folders agents is read after agent
+# (packages/core/src/config/plugin/agent.ts, v2.6.7). Without mode a new one is a main agent.
+# It also reads agent/ of the user, beside agents/.
+format = "markdown"
+user = ".config/opencode/agents"
+user-variable = "OPENCODE_CONFIG_DIR"
+project = [".opencode/agents", ".opencode/agent"]
+id = "name-or-path"
+first = "project"
+keys = { name = "name", description = "description", model = "model", colour = "color" }
+colours = "hex"
+new = { mode = "subagent" }
+read-in = "https://opencode.ai/docs/agents"
 
 [agents.pi-acp]
 id = "pi"
@@ -244,9 +433,35 @@ program = "qoder"
 note = "Its maker keeps the package of npm for those who need it, and prefers a script for each system: docs.qoder.com/cli/installation."
 read-in = "https://docs.qoder.com/cli/acp.md"
 
+[agents.qoder.roles]
+# QODER_CONFIG_DIR moves its folder of the user, says docs.qoder.com/cli/config-scope.md, but these
+# files are not named there. What an empty list of tools is, is not said.
+format = "markdown"
+user = ".qoder/agents"
+project = [".qoder/agents"]
+id = "name"
+first = "project"
+keys = { name = "name", description = "description", tools = "tools", model = "model", colour = "color" }
+colours = ["red", "blue", "green", "yellow", "purple", "orange", "pink", "cyan"]
+read-in = "https://docs.qoder.com/cli/subagent.md"
+
 [agents.qwen-code]
 program = "qwen"
 read-in = "https://github.com/QwenLM/qwen-code/blob/main/docs/users/integration-zed.md"
+
+[agents.qwen-code.roles]
+# An empty list of tools gives all, says packages/core/src/subagents/subagent-manager.ts. It does not
+# look in folders below. The variable is in docs/users/configuration/settings.md.
+format = "markdown"
+user = ".qwen/agents"
+user-variable = "QWEN_HOME"
+project = [".qwen/agents"]
+id = "name"
+first = "project"
+keys = { name = "name", description = "description", tools = "tools", model = "model", colour = "color" }
+colours = ["red", "blue", "green", "yellow", "purple", "orange", "pink", "cyan"]
+empty-tools = "all"
+read-in = "https://github.com/QwenLM/qwen-code/blob/main/docs/users/features/sub-agents.md"
 
 [agents.sigit]
 program = "sigit"
@@ -300,6 +515,17 @@ args = ["acp"]
 install = "bun install -g @oh-my-pi/pi-coding-agent"
 read-in = "https://github.com/can1357/oh-my-pi"
 
+[own.omp.roles]
+format = "markdown"
+user = ".omp/agent/agents"
+user-variable = "PI_CODING_AGENT_DIR"
+project = [".omp/agents"]
+id = "name"
+first = "project"
+keys = { name = "name", description = "description", tools = "tools", model = "model" }
+empty-tools = "none"
+read-in = "https://github.com/can1357/oh-my-pi/blob/main/docs/task-agent-discovery.md"
+
 [own.qoder-cn]
 name = "Qoder CN"
 program = "qodercn"
@@ -313,3 +539,46 @@ read-in = "https://docs.qoder.cn/cli/acp.md"
 github-copilot-cli = "It is in the plugin xmide-copilot, with its suggestions while typing."
 kimi = "The old Kimi CLI. Its command, kimi, is that of Kimi Code, which replaces it: xmide could not tell them apart."
 opencode-v2 = "The same program as opencode, under an id it had before."
+
+# Agents without the table roles, and why. xmide offers no roles for them. Read on 2026-12-26 in the
+# pages and the source of their makers.
+
+# Those that have no subagents that a user writes in a file.
+[no-roles.none]
+amp-acp = "A plugin defines them in code: ampcode.com/docs/markdown/models-and-subagents."
+cline = "It starts its own, without definitions: docs.cline.bot/features/subagents."
+dirac = "They are in its settings: README of dirac-run/dirac."
+poolside = "They are in its settings: docs.poolside.ai/subagents."
+pi-acp = "It has none, says the README of packages/coding-agent in earendil-works/pi. A package can add them."
+
+# Those that have them in files, in a way that a manifest cannot say.
+[no-roles.cannot]
+factory-droid = "Its folder is .factory/droids, and xmide only takes one called agents: docs.factory.com/harness/subagents."
+fast-agent = "Its cards are for whole agents, and are loaded from where the user says: fast-agent.ai/agents/defining."
+
+# Those of which not enough is known. Nothing is guessed.
+[no-roles.unknown]
+autohand = "It has them, but no page was found that says how the files are written."
+bob = "The pages of its command were not found to have them; those of its editor have personas."
+cortex-code = "It has .cortex/agents and ~/.snowflake/cortex/agents, but which of two with one name wins is not said."
+corust-agent = "No page could be read."
+crow-cli = "Its README names subagents, and no files for them."
+deepagents = "Not found for its program of the protocol."
+deepseek = "Nothing of them in its README."
+devin = "It has .devin/agents and ~/.config/devin/agents, but which of two with one name wins is not said."
+dimcode = "Its page does not have them."
+gitlab-duo = "Its custom agents are made in GitLab; files for them were not found."
+glm-acp-agent = "Nothing of them in its README."
+goose = "Its page about subagents was found to have no files for them, but the rest was not read."
+harn = "Its README names child agents, and no files for them."
+hermes = "Its page about delegation has settings and no files, but the rest was not read."
+jcode = "Two programs have this name, and only one was looked at."
+junie = "It has .junie/agents, but which of two with one name wins is not said."
+kimchi = "It has .kimchi/agents, with its tools in one text where none is a word; how it takes a list was not read."
+minimax-code = "It has custom ones, says its README, but where was not found."
+minion-code = "Nothing of them in its README."
+nova = "Its README names them, and not where they are."
+qoder-cn = "Its page could not be read. It may be as Qoder."
+sigit = "Nothing of them in its README."
+stakpak = "Its README names subagents, and no files for them."
+vtcode = "It has .vtcode/agents, but its page does not name the folder of the user."

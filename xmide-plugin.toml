@@ -34,6 +34,15 @@ args = ["--acp"]
 env = { AUGMENT_DISABLE_AUTO_UPDATE = "1" }
 install = "npm install -g @augmentcode/auggie"
 
+[contributes.agents.roles]
+format = "markdown"
+user = ".augment/agents"
+project = [".augment/agents"]
+id = "name-or-path"
+first = "project"
+keys = { name = "name", description = "description", tools = "tools", model = "model", colour = "color" }
+colours = ["red", "blue", "green", "yellow", "purple", "orange", "pink", "cyan"]
+
 [[contributes.agents]]
 id = "autohand"
 name = "Autohand Code"
@@ -68,6 +77,16 @@ program = "claude-agent-acp"
 install = "npm install -g @agentclientprotocol/claude-agent-acp"
 command-env = "CLAUDE_CODE_EXECUTABLE"
 
+[contributes.agents.roles]
+format = "markdown"
+user = ".claude/agents"
+user-variable = "CLAUDE_CONFIG_DIR"
+project = [".claude/agents"]
+id = "name"
+first = "project"
+keys = { name = "name", description = "description", tools = "tools", model = "model", colour = "color" }
+colours = ["red", "blue", "green", "yellow", "purple", "orange", "pink", "cyan"]
+
 [[contributes.agents]]
 id = "cline"
 name = "Cline"
@@ -86,6 +105,14 @@ program = "codebuddy"
 args = ["--acp"]
 install = "npm install -g @tencent-ai/codebuddy-code"
 
+[contributes.agents.roles]
+format = "markdown"
+user = ".codebuddy/agents"
+project = [".codebuddy/agents"]
+id = "name"
+first = "project"
+keys = { name = "name", description = "description", tools = "tools", model = "model" }
+
 [[contributes.agents]]
 id = "codex"
 name = "Codex"
@@ -98,6 +125,15 @@ install = "npm install -g @openai/codex"
 program = "codex-acp"
 install = "npm install -g @agentclientprotocol/codex-acp"
 command-env = "CODEX_PATH"
+
+[contributes.agents.roles]
+format = "toml"
+user = ".codex/agents"
+user-variable = "CODEX_HOME"
+project = [".codex/agents"]
+id = "name"
+first = "project"
+keys = { name = "name", description = "description", instructions = "developer_instructions", model = "model" }
 
 # It uses the default connection of its settings: the protocol gives no way to sign in.
 # No install line: a script for each system, see docs.snowflake.com.
@@ -136,6 +172,12 @@ icon = "icons/generic.svg"
 icon_dark = "icons/generic-dark.svg"
 program = "cursor-agent"
 args = ["acp"]
+
+[contributes.agents.roles]
+format = "markdown"
+project = [".cursor/agents", ".claude/agents"]
+id = "name-or-path"
+keys = { name = "name", description = "description", model = "model" }
 
 [[contributes.agents]]
 id = "deepagents"
@@ -214,6 +256,14 @@ program = "gemini"
 args = ["--acp"]
 install = "npm install -g @google/gemini-cli"
 
+[contributes.agents.roles]
+format = "markdown"
+user = ".gemini/agents"
+project = [".gemini/agents"]
+id = "name"
+first = "user"
+keys = { name = "name", description = "description", tools = "tools", model = "model" }
+
 # No install line: a script for each system, see docs.gitlab.com/user/gitlab_duo_cli. The package
 # of npm is not updated any more.
 [[contributes.agents]]
@@ -241,6 +291,14 @@ icon_dark = "icons/generic-dark.svg"
 program = "agy"
 args = ["acp", "--process-per-session"]
 
+[contributes.agents.roles]
+format = "markdown"
+user = ".gemini/config/agents"
+project = [".agents/agents"]
+id = "name"
+first = "project"
+keys = { name = "name", description = "description", tools = "tools", model = "model" }
+
 # No install line: a script or Homebrew, see goose-docs.ai/docs/getting-started/installation.
 [[contributes.agents]]
 id = "goose"
@@ -258,6 +316,16 @@ icon_dark = "icons/generic-dark.svg"
 program = "grok"
 args = ["agent", "stdio"]
 install = "npm install -g @xai-official/grok"
+
+[contributes.agents.roles]
+format = "markdown"
+user = ".grok/agents"
+user-variable = "GROK_HOME"
+project = [".grok/agents", ".claude/agents"]
+id = "name"
+first = "project"
+keys = { name = "name", description = "description", tools = "tools", model = "model", colour = "color" }
+colours = ["red", "blue", "green", "yellow", "purple", "orange", "pink", "cyan"]
 
 # No install line: a script or Homebrew, see harnlang.com.
 [[contributes.agents]]
@@ -306,6 +374,16 @@ program = "kilo"
 args = ["acp"]
 install = "npm install -g @kilocode/cli"
 
+[contributes.agents.roles]
+format = "markdown"
+user = ".config/kilo/agents"
+project = [".kilo/agents"]
+id = "name-or-path"
+first = "project"
+keys = { name = "name", description = "description", model = "model", colour = "color" }
+colours = "hex"
+new = { mode = "subagent" }
+
 # No install line: a script or Homebrew, see github.com/getkimchi/kimchi.
 [[contributes.agents]]
 id = "kimchi"
@@ -324,6 +402,15 @@ program = "kimi"
 args = ["acp"]
 install = "npm install -g @moonshot-ai/kimi-code"
 
+[contributes.agents.roles]
+format = "markdown"
+user = ".kimi-code/agents"
+user-variable = "KIMI_CODE_HOME"
+project = [".kimi-code/agents", ".agents/agents"]
+id = "name-or-path"
+first = "project"
+keys = { name = "name", description = "description", tools = "tools" }
+
 # No install line: a script, see kiro.dev/cli.
 [[contributes.agents]]
 id = "kiro"
@@ -332,6 +419,15 @@ icon = "icons/generic.svg"
 icon_dark = "icons/generic-dark.svg"
 program = "kiro-cli"
 args = ["acp"]
+
+[contributes.agents.roles]
+format = "markdown"
+user = ".kiro/agents"
+user-variable = "KIRO_HOME"
+project = [".kiro/agents"]
+id = "name-or-path"
+first = "project"
+keys = { name = "name", description = "description", tools = "tools", model = "model" }
 
 # Minion Code installs a command mcode too.
 [[contributes.agents]]
@@ -363,6 +459,16 @@ program = "vibe-acp"
 install = "uv tool install --python 3.14 mistral-vibe"
 terminal = ["vibe"]
 
+[contributes.agents.roles]
+format = "toml"
+user = ".vibe/agents"
+user-variable = "VIBE_HOME"
+project = [".vibe/agents"]
+id = "path"
+first = "project"
+keys = { name = "display_name", description = "description", instructions = "instructions", tools = "enabled_tools", model = "active_model" }
+new = { agent_type = "subagent" }
+
 # No install line: a script for each system, see dev.meta.ai/docs/muse-code.
 [[contributes.agents]]
 id = "muse-code"
@@ -372,6 +478,14 @@ icon_dark = "icons/generic-dark.svg"
 program = "muse"
 args = ["acp"]
 env = { MUSE_EXPERIMENTAL_ACP = "on" }
+
+[contributes.agents.roles]
+format = "markdown"
+user = ".config/muse/agents"
+project = [".agents/agents"]
+id = "name"
+first = "project"
+keys = { name = "name", description = "description", tools = "tools", model = "model" }
 
 [[contributes.agents]]
 id = "nova"
@@ -390,6 +504,15 @@ program = "omp"
 args = ["acp"]
 install = "bun install -g @oh-my-pi/pi-coding-agent"
 
+[contributes.agents.roles]
+format = "markdown"
+user = ".omp/agent/agents"
+user-variable = "PI_CODING_AGENT_DIR"
+project = [".omp/agents"]
+id = "name"
+first = "project"
+keys = { name = "name", description = "description", tools = "tools", model = "model" }
+
 [[contributes.agents]]
 id = "opencode"
 name = "OpenCode"
@@ -398,6 +521,17 @@ icon_dark = "icons/opencode-dark.svg"
 program = "opencode"
 args = ["acp"]
 install = "npm install -g --allow-scripts=@opencode/cli @opencode/cli"
+
+[contributes.agents.roles]
+format = "markdown"
+user = ".config/opencode/agents"
+user-variable = "OPENCODE_CONFIG_DIR"
+project = [".opencode/agents", ".opencode/agent"]
+id = "name-or-path"
+first = "project"
+keys = { name = "name", description = "description", model = "model", colour = "color" }
+colours = "hex"
+new = { mode = "subagent" }
 
 # An adapter, without its own table: it runs the pi of PATH and cannot be told of another. It
 # needs pi 0.99 or later: npm install -g --ignore-scripts @earendil-works/pi-coding-agent
@@ -429,6 +563,15 @@ program = "qoder"
 args = ["--acp"]
 install = "npm install -g @qoder-ai/qodercli"
 
+[contributes.agents.roles]
+format = "markdown"
+user = ".qoder/agents"
+project = [".qoder/agents"]
+id = "name"
+first = "project"
+keys = { name = "name", description = "description", tools = "tools", model = "model", colour = "color" }
+colours = ["red", "blue", "green", "yellow", "purple", "orange", "pink", "cyan"]
+
 # Its maker keeps the package of npm for those who need it, and prefers a script for each system:
 # docs.qoder.cn/cli/installation.
 [[contributes.agents]]
@@ -447,6 +590,16 @@ icon = "icons/qwen-code.svg"
 program = "qwen"
 args = ["--acp"]
 install = "npm install -g @qwen-code/qwen-code"
+
+[contributes.agents.roles]
+format = "markdown"
+user = ".qwen/agents"
+user-variable = "QWEN_HOME"
+project = [".qwen/agents"]
+id = "name"
+first = "project"
+keys = { name = "name", description = "description", tools = "tools", model = "model", colour = "color" }
+colours = ["red", "blue", "green", "yellow", "purple", "orange", "pink", "cyan"]
 
 [[contributes.agents]]
 id = "sigit"
