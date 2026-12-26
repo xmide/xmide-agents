@@ -1,0 +1,713 @@
+{
+  "amp-acp": {
+    "id": "amp-acp",
+    "name": "Amp",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/tao12345666333/amp-acp",
+    "binary": {
+      "commands": [
+        "amp-acp"
+      ],
+      "args": [],
+      "env": {}
+    }
+  },
+  "antigravity-acp": {
+    "id": "antigravity-acp",
+    "name": "Google Antigravity",
+    "license": "proprietary",
+    "website": "https://antigravity.google/docs/ide/extensions",
+    "binary": {
+      "commands": [
+        "antigravity",
+        "cli_windows_arm64",
+        "cli_windows_x64"
+      ],
+      "args": [
+        "acp",
+        "--process-per-session"
+      ],
+      "env": {}
+    }
+  },
+  "auggie": {
+    "id": "auggie",
+    "name": "Auggie CLI",
+    "license": "proprietary",
+    "repository": "https://github.com/augmentcode/auggie",
+    "website": "https://www.augmentcode.com/",
+    "npx": {
+      "package": "@augmentcode/auggie",
+      "args": [
+        "--acp"
+      ],
+      "env": {
+        "AUGMENT_DISABLE_AUTO_UPDATE": "1"
+      }
+    }
+  },
+  "autohand": {
+    "id": "autohand",
+    "name": "Autohand Code",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/autohandai/code-cli",
+    "website": "https://github.com/autohandai/code-cli/blob/main/docs/guides/ACP.md",
+    "binary": {
+      "commands": [
+        "autohand"
+      ],
+      "args": [
+        "--acp"
+      ],
+      "env": {}
+    }
+  },
+  "bob": {
+    "id": "bob",
+    "name": "Bob",
+    "license": "proprietary",
+    "website": "https://bob.ibm.com",
+    "npx": {
+      "package": "@ibm/bob",
+      "args": [
+        "acp"
+      ],
+      "env": {}
+    }
+  },
+  "claude-acp": {
+    "id": "claude-acp",
+    "name": "Claude Agent",
+    "license": "proprietary",
+    "repository": "https://github.com/agentclientprotocol/claude-agent-acp",
+    "npx": {
+      "package": "@agentclientprotocol/claude-agent-acp",
+      "args": [],
+      "env": {}
+    },
+    "binary": {
+      "commands": [
+        "claude-agent-acp"
+      ],
+      "args": [],
+      "env": {}
+    }
+  },
+  "cline": {
+    "id": "cline",
+    "name": "Cline",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/cline/cline",
+    "website": "https://cline.bot/cli",
+    "npx": {
+      "package": "cline",
+      "args": [
+        "--acp"
+      ],
+      "env": {}
+    }
+  },
+  "codebuddy-code": {
+    "id": "codebuddy-code",
+    "name": "Codebuddy Code",
+    "license": "Proprietary",
+    "website": "https://www.codebuddy.cn/cli/",
+    "npx": {
+      "package": "@tencent-ai/codebuddy-code",
+      "args": [
+        "--acp"
+      ],
+      "env": {}
+    }
+  },
+  "codex-acp": {
+    "id": "codex-acp",
+    "name": "Codex",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/agentclientprotocol/codex-acp",
+    "npx": {
+      "package": "@agentclientprotocol/codex-acp",
+      "args": [],
+      "env": {}
+    }
+  },
+  "cortex-code": {
+    "id": "cortex-code",
+    "name": "Cortex Code",
+    "license": "proprietary",
+    "repository": "https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code",
+    "binary": {
+      "commands": [
+        "cortex"
+      ],
+      "args": [
+        "acp",
+        "serve"
+      ],
+      "env": {}
+    }
+  },
+  "corust-agent": {
+    "id": "corust-agent",
+    "name": "Corust Agent",
+    "license": "GPL-3.0-or-later",
+    "repository": "https://github.com/Corust-ai/corust-agent-release",
+    "website": "https://corust.ai/",
+    "binary": {
+      "commands": [
+        "corust-agent-acp"
+      ],
+      "args": [],
+      "env": {}
+    }
+  },
+  "crow-cli": {
+    "id": "crow-cli",
+    "name": "crow-cli",
+    "license": "MIT",
+    "repository": "https://github.com/crow-cli/crow-cli",
+    "website": "https://crow-ai.dev",
+    "binary": {
+      "commands": [
+        "crow-cli"
+      ],
+      "args": [
+        "acp"
+      ],
+      "env": {}
+    }
+  },
+  "cursor": {
+    "id": "cursor",
+    "name": "Cursor",
+    "license": "proprietary",
+    "website": "https://cursor.com/docs/cli/acp",
+    "binary": {
+      "commands": [
+        "cursor-agent"
+      ],
+      "args": [
+        "acp"
+      ],
+      "env": {}
+    }
+  },
+  "deepagents": {
+    "id": "deepagents",
+    "name": "DeepAgents",
+    "license": "MIT",
+    "repository": "https://github.com/langchain-ai/deepagentsjs",
+    "website": "https://docs.langchain.com/oss/javascript/deepagents/overview",
+    "npx": {
+      "package": "deepagents-acp",
+      "args": [],
+      "env": {}
+    }
+  },
+  "devin": {
+    "id": "devin",
+    "name": "Devin",
+    "license": "proprietary",
+    "repository": "https://github.com/CognitionAI/devin-cli",
+    "website": "https://docs.devin.ai/cli",
+    "binary": {
+      "commands": [
+        "devin"
+      ],
+      "args": [
+        "acp"
+      ],
+      "env": {}
+    }
+  },
+  "dimcode": {
+    "id": "dimcode",
+    "name": "DimCode",
+    "license": "proprietary",
+    "website": "https://dimagent.cn/",
+    "npx": {
+      "package": "dimcode",
+      "args": [
+        "acp"
+      ],
+      "env": {}
+    }
+  },
+  "dirac": {
+    "id": "dirac",
+    "name": "Dirac",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/dirac-run/dirac",
+    "website": "https://dirac.run",
+    "npx": {
+      "package": "dirac-cli",
+      "args": [
+        "--acp"
+      ],
+      "env": {}
+    }
+  },
+  "factory-droid": {
+    "id": "factory-droid",
+    "name": "Factory Droid",
+    "license": "proprietary",
+    "website": "https://factory.ai/product/cli",
+    "npx": {
+      "package": "droid",
+      "args": [
+        "exec",
+        "--output-format",
+        "acp-daemon"
+      ],
+      "env": {
+        "DROID_DISABLE_AUTO_UPDATE": "true",
+        "FACTORY_DROID_AUTO_UPDATE_ENABLED": "false"
+      }
+    }
+  },
+  "fast-agent": {
+    "id": "fast-agent",
+    "name": "fast-agent",
+    "license": "Apache 2.0",
+    "repository": "https://github.com/evalstate/fast-agent",
+    "website": "https://fast-agent.ai",
+    "uvx": {
+      "package": "fast-agent-acp",
+      "args": [
+        "-x"
+      ],
+      "env": {
+        "FAST_AGENT_MODEL": "codexplan"
+      }
+    }
+  },
+  "gemini": {
+    "id": "gemini",
+    "name": "Gemini CLI",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/google-gemini/gemini-cli",
+    "website": "https://geminicli.com",
+    "npx": {
+      "package": "@google/gemini-cli",
+      "args": [
+        "--acp"
+      ],
+      "env": {}
+    }
+  },
+  "github-copilot-cli": {
+    "id": "github-copilot-cli",
+    "name": "GitHub Copilot",
+    "license": "proprietary",
+    "repository": "https://github.com/github/copilot-cli",
+    "website": "https://github.com/features/copilot/cli/",
+    "npx": {
+      "package": "@github/copilot",
+      "args": [
+        "--acp"
+      ],
+      "env": {}
+    }
+  },
+  "gitlab-duo": {
+    "id": "gitlab-duo",
+    "name": "GitLab Duo",
+    "license": "MIT",
+    "repository": "https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp",
+    "website": "https://docs.gitlab.com/user/gitlab_duo_cli/use/#use-the-gitlab-duo-cli-in-an-acp-client",
+    "binary": {
+      "commands": [
+        "duo-darwin-arm64",
+        "duo-darwin-x64-baseline",
+        "duo-linux-arm64",
+        "duo-linux-x64",
+        "duo-windows-arm64",
+        "duo-windows-x64-baseline"
+      ],
+      "args": [
+        "acp"
+      ],
+      "env": {}
+    }
+  },
+  "glm-acp-agent": {
+    "id": "glm-acp-agent",
+    "name": "GLM Agent",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/stefandevo/glm-acp-agent",
+    "npx": {
+      "package": "glm-acp-agent",
+      "args": [],
+      "env": {}
+    }
+  },
+  "goose": {
+    "id": "goose",
+    "name": "goose",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/block/goose",
+    "website": "https://block.github.io/goose/",
+    "binary": {
+      "commands": [
+        "goose"
+      ],
+      "args": [
+        "acp"
+      ],
+      "env": {}
+    }
+  },
+  "grok-build": {
+    "id": "grok-build",
+    "name": "Grok Build",
+    "license": "proprietary",
+    "website": "https://x.ai/cli",
+    "npx": {
+      "package": "@xai-official/grok",
+      "args": [
+        "agent",
+        "stdio"
+      ],
+      "env": {}
+    }
+  },
+  "harn": {
+    "id": "harn",
+    "name": "Harn",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/burin-labs/harn",
+    "website": "https://harnlang.com",
+    "binary": {
+      "commands": [
+        "harn"
+      ],
+      "args": [
+        "serve",
+        "acp"
+      ],
+      "env": {}
+    }
+  },
+  "junie": {
+    "id": "junie",
+    "name": "Junie",
+    "license": "proprietary",
+    "repository": "https://github.com/JetBrains/junie-acp-release",
+    "website": "https://junie.jetbrains.com",
+    "binary": {
+      "commands": [
+        "junie"
+      ],
+      "args": [
+        "--acp=true"
+      ],
+      "env": {}
+    }
+  },
+  "kilo": {
+    "id": "kilo",
+    "name": "Kilo",
+    "license": "MIT",
+    "repository": "https://github.com/Kilo-Org/kilocode",
+    "website": "https://kilo.ai/",
+    "npx": {
+      "package": "@kilocode/cli",
+      "args": [
+        "acp"
+      ],
+      "env": {}
+    },
+    "binary": {
+      "commands": [
+        "kilo"
+      ],
+      "args": [
+        "acp"
+      ],
+      "env": {}
+    }
+  },
+  "kimchi": {
+    "id": "kimchi",
+    "name": "Kimchi",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/getkimchi/kimchi",
+    "website": "https://kimchi.dev",
+    "binary": {
+      "commands": [
+        "kimchi"
+      ],
+      "args": [
+        "--mode",
+        "acp"
+      ],
+      "env": {}
+    }
+  },
+  "kimi": {
+    "id": "kimi",
+    "name": "Kimi CLI (Legacy)",
+    "license": "MIT",
+    "repository": "https://github.com/MoonshotAI/kimi-cli",
+    "website": "https://moonshotai.github.io/kimi-cli/",
+    "binary": {
+      "commands": [
+        "kimi"
+      ],
+      "args": [
+        "acp"
+      ],
+      "env": {}
+    }
+  },
+  "kimi-code": {
+    "id": "kimi-code",
+    "name": "Kimi Code",
+    "license": "MIT",
+    "repository": "https://github.com/MoonshotAI/kimi-code",
+    "website": "https://moonshotai.github.io/kimi-code/",
+    "npx": {
+      "package": "@moonshot-ai/kimi-code",
+      "args": [
+        "acp"
+      ],
+      "env": {}
+    }
+  },
+  "kiro": {
+    "id": "kiro",
+    "name": "Kiro CLI",
+    "license": "proprietary",
+    "repository": "https://github.com/kirodotdev/Kiro",
+    "website": "https://kiro.dev/docs/cli/acp/",
+    "binary": {
+      "commands": [
+        "kiro-cli"
+      ],
+      "args": [
+        "acp"
+      ],
+      "env": {}
+    }
+  },
+  "minimax-code": {
+    "id": "minimax-code",
+    "name": "MiniMax Code",
+    "license": "MIT",
+    "website": "https://agent.minimax.io",
+    "npx": {
+      "package": "@minimax-ai/code-acp",
+      "args": [
+        "acp"
+      ],
+      "env": {}
+    }
+  },
+  "minion-code": {
+    "id": "minion-code",
+    "name": "Minion Code",
+    "license": "AGPL-3.0",
+    "repository": "https://github.com/femto/minion-code",
+    "uvx": {
+      "package": "minion-code",
+      "args": [
+        "acp"
+      ],
+      "env": {}
+    }
+  },
+  "mistral-vibe": {
+    "id": "mistral-vibe",
+    "name": "Mistral Vibe",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/mistralai/mistral-vibe",
+    "website": "https://mistral.ai/products/vibe",
+    "binary": {
+      "commands": [
+        "vibe-acp"
+      ],
+      "args": [],
+      "env": {}
+    }
+  },
+  "muse-code": {
+    "id": "muse-code",
+    "name": "Muse Code",
+    "license": "proprietary",
+    "website": "https://dev.meta.ai/docs/muse-code",
+    "binary": {
+      "commands": [
+        "muse"
+      ],
+      "args": [
+        "acp"
+      ],
+      "env": {
+        "MUSE_EXPERIMENTAL_ACP": "on"
+      }
+    }
+  },
+  "nova": {
+    "id": "nova",
+    "name": "Nova",
+    "license": "proprietary",
+    "repository": "https://github.com/Compass-Agentic-Platform/nova",
+    "website": "https://www.compassap.ai/portfolio/nova.html",
+    "npx": {
+      "package": "@compass-ai/nova",
+      "args": [
+        "acp"
+      ],
+      "env": {}
+    }
+  },
+  "opencode": {
+    "id": "opencode",
+    "name": "OpenCode",
+    "license": "MIT",
+    "repository": "https://github.com/anomalyco/opencode",
+    "website": "https://opencode.ai",
+    "binary": {
+      "commands": [
+        "opencode"
+      ],
+      "args": [
+        "acp"
+      ],
+      "env": {}
+    }
+  },
+  "opencode-v2": {
+    "id": "opencode-v2",
+    "name": "OpenCode (legacy ID)",
+    "license": "MIT",
+    "repository": "https://github.com/anomalyco/opencode",
+    "website": "https://opencode.ai",
+    "binary": {
+      "commands": [
+        "opencode"
+      ],
+      "args": [
+        "acp"
+      ],
+      "env": {}
+    }
+  },
+  "pi-acp": {
+    "id": "pi-acp",
+    "name": "pi ACP",
+    "license": "MIT",
+    "repository": "https://github.com/svkozak/pi-acp",
+    "npx": {
+      "package": "pi-acp",
+      "args": [],
+      "env": {}
+    }
+  },
+  "poolside": {
+    "id": "poolside",
+    "name": "Poolside",
+    "license": "proprietary",
+    "repository": "https://github.com/poolsideai/pool",
+    "website": "https://poolside.ai",
+    "binary": {
+      "commands": [
+        "pool-darwin-amd64",
+        "pool-darwin-arm64",
+        "pool-linux-amd64",
+        "pool-linux-arm64",
+        "pool-windows-amd64",
+        "pool-windows-arm64"
+      ],
+      "args": [
+        "acp"
+      ],
+      "env": {}
+    }
+  },
+  "qoder": {
+    "id": "qoder",
+    "name": "Qoder CLI",
+    "license": "proprietary",
+    "website": "https://qoder.com",
+    "npx": {
+      "package": "@qoder-ai/qodercli",
+      "args": [
+        "--acp"
+      ],
+      "env": {}
+    }
+  },
+  "qwen-code": {
+    "id": "qwen-code",
+    "name": "Qwen Code",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/QwenLM/qwen-code",
+    "website": "https://qwenlm.github.io/qwen-code-docs/en/users/overview",
+    "npx": {
+      "package": "@qwen-code/qwen-code",
+      "args": [
+        "--acp"
+      ],
+      "env": {}
+    }
+  },
+  "sigit": {
+    "id": "sigit",
+    "name": "siGit Code",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/getsigit/sigit",
+    "website": "https://github.com/getsigit/sigit",
+    "npx": {
+      "package": "@smbcloud/sigit",
+      "args": [],
+      "env": {}
+    },
+    "binary": {
+      "commands": [
+        "sigit",
+        "sigit-linux-amd64",
+        "sigit-linux-arm64",
+        "sigit-win-amd64",
+        "sigit-win-arm64"
+      ],
+      "args": [],
+      "env": {}
+    }
+  },
+  "stakpak": {
+    "id": "stakpak",
+    "name": "Stakpak",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/stakpak/agent",
+    "website": "https://stakpak.dev",
+    "binary": {
+      "commands": [
+        "stakpak"
+      ],
+      "args": [
+        "acp"
+      ],
+      "env": {}
+    }
+  },
+  "vtcode": {
+    "id": "vtcode",
+    "name": "VT Code",
+    "license": "MIT",
+    "repository": "https://github.com/vinhnx/VTCode",
+    "website": "https://github.com/vinhnx/VTCode/blob/main/docs/guides/zed-acp.md",
+    "binary": {
+      "commands": [
+        "vtcode"
+      ],
+      "args": [
+        "acp"
+      ],
+      "env": {
+        "VT_ACP_ENABLED": "1",
+        "VT_ACP_ZED_ENABLED": "1"
+      }
+    }
+  }
+}

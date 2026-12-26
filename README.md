@@ -1,0 +1,67 @@
+# xmide-agents
+
+The plugin of xmide that knows the coding agents there are: Claude Agent, Codex, OpenCode, Qwen
+Code and some forty more. For each it says the command that starts it, how to get that command,
+and its icon. xmide does the rest: it finds the ones that are installed, starts them and speaks
+the [Agent Client Protocol](https://agentclientprotocol.com) to them. GitHub Copilot is in a
+plugin of its own, xmide-copilot.
+
+It has no code, brings no agent and installs none: an agent is a program that the user has or
+gets, with its own licence, account and terms.
+
+## Install
+
+In xmide, run **Plugins: Install from Folder...** from the command palette and choose this
+folder. After a change, install it again. xmide asks whether the plugin may run programs: an
+agent is one.
+
+While working on it, xmide can load the plugin from here instead. From `ide/`, this takes
+every plugin whose repository is beside it, and **Plugins: Reload Plugins** takes a change:
+
+```sh
+XMIDE_PLUGINS_DIR=.. cargo run
+```
+
+## What is in it
+
+- `xmide-plugin.toml`: the manifest, with all the agents. It is written by the script.
+- `catalog.toml`: what we say of each agent, and the agents that are left out, with the reason.
+- `registry.json`: what the public [registry](https://github.com/agentclientprotocol/registry) of
+  the protocol says of each agent, reduced to what is used and without versions.
+- `update.py`: joins the two and writes the manifest. `test_update.py`: its tests.
+- `icons/`, `ICONS.md` and `LICENSES`: the icons, what the terms of each are, and their licences.
+- `check/`: loads the plugin with the code of xmide, to see that it takes it.
+
+## Bringing it up to date
+
+```sh
+./update.py          # needs Python 3.11 or later
+git diff             # what the registry changed: to be read before it is committed
+./test_update.py
+(cd check && cargo test)    # needs ide/ beside this folder
+```
+
+Running it again when nothing has changed changes nothing. `./update.py --offline` writes the
+manifest from the `registry.json` that is here, after a change in `catalog.toml`.
+
+**Read the diff as commands that somebody will run: that is the real check.** The registry is
+written by others. The script takes only names, packages, arguments and variables of a few plain
+forms, and refuses the ones it knows to switch off the questions of an agent, to change which
+code runs or to hold a secret. That is a list of known cases, and there are others. It says which
+agents have another command, and writes nothing if something is wrong. It cannot know whether a
+package is the right one: look at whose it is when a name changes. An agent that is new in the
+registry stops the script until `catalog.toml` says something of it.
+
+## The rules of the list
+
+- A command is one that is installed. Nothing is started with `npx` or `uvx`, which would get
+  a package from the network without asking.
+- An install line is one command of npm, bun, uv or cargo, the same on every system. An agent
+  whose maker only has a script for each system, Homebrew or an archive has none, and the
+  manifest says so beside it.
+- Claude is named Claude Agent, as Anthropic asks. Its adapter and that of Codex are told to run
+  the command of the user, not the copy they bring.
+- An agent has the generic icon unless `ICONS.md` says why it may have its own.
+- Commands and install lines were read in the pages of the makers, but for a few that
+  `catalog.toml` names. They were not run, but for OpenCode, which was started with its line and
+  answered.

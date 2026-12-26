@@ -1,0 +1,445 @@
+#!/usr/bin/env python3
+"""Writes xmide-plugin.toml: the coding agents xmide knows.
+
+    ./update.py               the registry as it is now
+    ./update.py --offline     the registry as it was the last time (registry.json)
+
+The agents come from the public registry of the Agent Client Protocol. What it does not say,
+or says in a way that does not serve here, is in catalog.toml, which is ours. Both are read,
+checked and joined. Two files are written, and only if nothing is wrong:
+
+    registry.json       what is taken from the registry, without the versions, which change
+                        every hour, so that a diff shows what it changed
+    xmide-plugin.toml   the manifest
+
+An agent has the icon icons/<id>.svg, and icons/<id>-dark.svg for dark themes, if they are
+there, and the generic one if not. They are put there by hand, after ICONS.md.
+
+What the registry says ends up as a command that a user runs. So nothing of it is taken that
+is not of the few forms checked here, an agent that catalog.toml does not mention stops the
+script, and what it writes is to be read by a person, as a diff, before it is committed. That
+reading is the real check: what is refused here is a list of cases that are known.
+
+Python 3.11 or later, and nothing else.
+"""
+
+import argparse
+import json
+import re
+import sys
+import textwrap
+import tomllib
+import urllib.request
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+REGISTRY = "https://cdn.agentclientprotocol.com/registry/v1/latest/registry.json"
+MAX_REGISTRY = 4 * 1024 * 1024
+MAX_ICON = 32 * 1024
+# As the IDE has it (MAX_INSTALL in xm_plugin_api).
+MAX_INSTALL = 200
+GENERIC = "icons/generic.svg"
+GENERIC_DARK = "icons/generic-dark.svg"
+
+HEAD = """\
+# The coding agents xmide knows. No entry: the plugin has no code. The IDE finds them, starts
+# them and speaks the Agent Client Protocol to them.
+#
+# Written by update.py from the registry of the protocol (registry.json) and catalog.toml.
+# Do not edit: change catalog.toml and run it again.
+id = "xmide.agents"
+name = "Coding Agents"
+version = "0.1.0"
+api_version = "0.1"
+# An agent is a program the IDE runs.
+capabilities = ["process"]
+"""
+
+ID = re.compile(r"[a-z][a-z0-9-]{0,39}")
+NAME = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9 .()+-]{0,38}[A-Za-z0-9.)+])?")
+# A name to look for in PATH, never a path.
+PROGRAM = re.compile(r"[a-z0-9][a-z0-9._-]{0,39}")
+ARGUMENT = re.compile(r"[A-Za-z0-9_./=:-]{1,60}")
+VARIABLE = re.compile(r"[A-Z][A-Z0-9_]{0,59}")
+VALUE = re.compile(r"[A-Za-z0-9_.-]{0,60}")
+NPM = re.compile(r"(?:@[a-z0-9][a-z0-9._-]*/)?[a-z0-9][a-z0-9._-]*")
+PYPI = re.compile(r"[a-z0-9][a-z0-9._-]*")
+VERSION = re.compile(r"[A-Za-z0-9][A-Za-z0-9.+_-]*")
+LICENSE = re.compile(r"[A-Za-z0-9 .()+-]{1,60}")
+URL = re.compile(r"https://[A-Za-z0-9.-]+(?:/[A-Za-z0-9._~/@#?=&%+-]*)?")
+# Words that are in arguments and variables that take the agent's questions away, which is for
+# the user to decide, or that send it to another server or configuration.
+REFUSED_WORDS = re.compile(
+    r"danger|yolo|bypass|skip|unsafe|sandbox|trust|allow|approv|accept|permission|force|never"
+    r"|unattended|unrestricted|full-?access|no-?confirm|dont-?ask"
+    r"|yes|^-y$|auto(?![_-]?update)|url|config|endpoint|proxy"
+)
+# Variables that change which code is run or that hold a secret. A table that everyone can
+# read has no place for them.
+REFUSED_VARIABLES = re.compile(
+    r"(?:LD|DYLD|NODE|NPM|BUN|PYTHON|UV|PIP|RUBY|PERL|JAVA|GIT|SSL).*|IFS|.*(?:ENV|SHELL|HOME"
+    r"|PATH|EXECUTABLE|BIN|COMMAND|OPT|OPTIONS|EDITOR|PAGER|KEY|TOKEN|SECRET|PASSWORD|HOST)"
+)
+# The managers of packages that work the same on every system. An install line is one of these
+# commands with packages and options of this list: there is no room for another command.
+MANAGERS = ("npm install -g ", "bun install -g ", "uv tool install ", "cargo install ")
+OPTION = re.compile(
+    r"-U|--locked|--ignore-scripts(?:=false)?|--include=optional|--python"
+    r"|--allow-scripts=[a-z0-9@/,._-]+|--registry=https://registry\.npmjs\.org/"
+)
+PACKAGE = re.compile(rf"(?:{NPM.pattern})(?:@latest)?")
+
+# What catalog.toml may say of an agent.
+KEYS = {
+    "id", "name", "program", "args", "env", "install", "no-install", "command",
+    "command-env", "command-install", "no-command-install", "note", "read-in",
+}  # fmt: skip
+SVG = "{http://www.w3.org/2000/svg}"
+DRAWN = {
+    "svg", "g", "path", "rect", "circle", "ellipse", "line", "polyline", "polygon", "defs",
+    "linearGradient", "radialGradient", "stop", "clipPath", "mask", "title", "desc",
+}  # fmt: skip
+
+
+class Wrong(Exception):
+    """Something that is not taken, said for whoever runs the script."""
+
+
+def text(what, value, form):
+    """`value`, which must be a text of `form` from its first character to its last."""
+    if not isinstance(value, str) or not form.fullmatch(value):
+        raise Wrong(f"{what}: {value!r} is not taken")
+    return value
+
+
+def a_table(what, value):
+    if not isinstance(value, dict):
+        raise Wrong(f"{what}: {value!r:.60} is not a table")
+    return value
+
+
+def check_args(args):
+    if not isinstance(args, list):
+        raise Wrong(f"args: {args!r} is not a list")
+    for arg in args:
+        if REFUSED_WORDS.search(text("args", arg, ARGUMENT).lower()):
+            raise Wrong(f"args: {arg!r} is not one for a catalog")
+    return args
+
+
+def check_env(env):
+    for name, value in a_table("env", env).items():
+        refused = REFUSED_VARIABLES.fullmatch(text("env", name, VARIABLE))
+        words = f"{name}\n{text(f'env.{name}', value, VALUE)}".lower().split("\n")
+        if refused or any(map(REFUSED_WORDS.search, words)):
+            raise Wrong(f"env: {name}={value} is not one for a catalog")
+    return env
+
+
+def check_install(line):
+    manager = next((it for it in MANAGERS if isinstance(line, str) and line.startswith(it)), None)
+    if manager is None:
+        raise Wrong(f"install: {line!r} is not a command of {', '.join(m.strip() for m in MANAGERS)}")
+    words = line.removeprefix(manager).split(" ")
+    for word in words:
+        if not OPTION.fullmatch(word) and not PACKAGE.fullmatch(word):
+            raise Wrong(f"install: {word!r} is not taken in {line!r}")
+    if not any(PACKAGE.fullmatch(word) for word in words):
+        raise Wrong(f"install: {line!r} names no package")
+    if len(line) > MAX_INSTALL:
+        raise Wrong(f"install: longer than {MAX_INSTALL} characters")
+    return line
+
+
+def without_version(package, form, mark):
+    """The name in `name@1.2.3`: a scope starts with the same mark."""
+    if not isinstance(package, str):
+        raise Wrong(f"package: {package!r} is not taken")
+    name, found, version = package.rpartition(mark)
+    if not found or not name:
+        name, version = package, "0"
+    text("version", version, VERSION)
+    return text("package", name, form)
+
+
+def of_binary(systems):
+    """What the archives of all systems have in common. The archives are not used."""
+    if not a_table("binary", systems):
+        raise Wrong("binary: no system")
+    names, ways = set(), []
+    for system in systems.values():
+        a_table("binary", system)
+        name = str(system.get("cmd")).replace("\\", "/").rsplit("/", 1)[-1]
+        names.add(text("cmd", re.sub(r"\.(?:exe|cmd)$", "", name), PROGRAM))
+        way = {"args": check_args(system.get("args") or [])}
+        way["env"] = check_env(system.get("env") or {})
+        if way not in ways:
+            ways.append(way)
+    if len(ways) > 1:
+        raise Wrong("binary: the arguments are not the same on every system")
+    return {"commands": sorted(names), **ways[0]}
+
+
+def taken(agent):
+    """What is taken from an entry of the registry, checked."""
+    if not isinstance(agent, dict):
+        raise Wrong("not an entry")
+    kept = {"id": text("id", agent.get("id"), ID), "name": text("name", agent.get("name"), NAME)}
+    for key, form in (("license", LICENSE), ("repository", URL), ("website", URL)):
+        if agent.get(key):
+            kept[key] = text(key, agent[key], form)
+    ways = agent.get("distribution")
+    if not isinstance(ways, dict) or not ways or not ways.keys() <= {"npx", "uvx", "binary"}:
+        raise Wrong(f"distribution: {ways!r:.80} is not known")
+    for kind, form, mark in (("npx", NPM, "@"), ("uvx", PYPI, "@")):
+        if kind in ways:
+            way = a_table(kind, ways[kind])
+            package = way.get("package")
+            if kind == "uvx" and isinstance(package, str):
+                package = package.replace("==", "@")
+            kept[kind] = {
+                "package": without_version(package, form, mark),
+                "args": check_args(way.get("args") or []),
+                "env": check_env(way.get("env") or {}),
+            }
+    if "binary" in ways:
+        kept["binary"] = of_binary(ways["binary"])
+    return kept
+
+
+def read_registry(data):
+    """The entries of the registry, each reduced to what is taken from it, by id."""
+    agents = data.get("agents") if isinstance(data, dict) else None
+    if not isinstance(agents, list) or not agents:
+        raise Wrong("the registry has no agents")
+    kept, problems = {}, []
+    for agent in agents:
+        name = agent.get("id") if isinstance(agent, dict) else None
+        try:
+            entry = taken(agent)
+            if entry["id"] in kept:
+                raise Wrong("it is there twice")
+            kept[entry["id"]] = entry
+        except Wrong as wrong:
+            problems.append(f"registry: {name!r:.60}: {wrong}")
+    if problems:
+        raise Wrong("\n".join(problems))
+    return dict(sorted(kept.items()))
+
+
+def joined(key, entry, ours):
+    """An agent of the manifest: `entry` of the registry, if there is one, under `ours`."""
+    if unknown := ours.keys() - KEYS:
+        raise Wrong(f"{sorted(unknown)} are not keys of an agent")
+    # What to install is what npx or uvx would run each time.
+    base = {"id": key, "args": [], "env": {}}
+    if entry:
+        way = entry.get("npx") or entry.get("uvx") or entry["binary"]
+        base |= {"name": entry["name"], "args": way["args"], "env": way["env"]}
+        if "npx" in entry:
+            base["install"] = f"npm install -g {entry['npx']['package']}"
+        elif "uvx" in entry:
+            base["install"] = f"uv tool install {entry['uvx']['package']}"
+        if len(commands := entry.get("binary", {}).get("commands", [])) == 1:
+            base["program"] = commands[0]
+    for field in ("id", "name", "program", "args", "env", "install"):
+        if field in ours and base.get(field) == ours[field]:
+            raise Wrong(f"{field}: is what it would be without saying it")
+    agent = base | ours
+    if "program" not in agent:
+        raise Wrong("program: the registry does not say the name of the installed command")
+
+    text("id", agent["id"], ID)
+    text("name", agent.get("name"), NAME)
+    text("program", agent["program"], PROGRAM)
+    check_args(agent["args"])
+    check_env(agent["env"])
+    if "read-in" in ours:
+        text("read-in", ours["read-in"], URL)
+    if "no-install" in ours:
+        if "install" in ours:
+            raise Wrong("install and no-install are both there")
+        agent.pop("install", None)
+    pairs = [("install", "no-install")]
+    if "command" in agent:
+        text("command", agent["command"], PROGRAM)
+        text("command-env", agent.get("command-env"), VARIABLE)
+        pairs.append(("command-install", "no-command-install"))
+    elif agent.keys() & {"command-env", "command-install", "no-command-install"}:
+        raise Wrong("command: is missing")
+    for line, reason in pairs:
+        if (line in agent) == (reason in agent):
+            raise Wrong(f"{line} or {reason}: one of them is needed")
+        if line in agent:
+            check_install(agent[line])
+    for field in ("note", "no-install", "no-command-install"):
+        if field in agent and not (isinstance(agent[field], str) and agent[field].isprintable()):
+            raise Wrong(f"{field}: must be one line of text")
+    return agent
+
+
+def table(values):
+    return "{ " + ", ".join(f"{key} = {json.dumps(value)}" for key, value in values.items()) + " }"
+
+
+def written(agent, drawn):
+    """The agent as a piece of the manifest. `drawn` are the icons there are."""
+    notes = [agent.get("note")]
+    notes += [f"No install line: {agent[key]}" for key in ("no-command-install", "no-install") if key in agent]
+    lines = [""]
+    for note in filter(None, notes):
+        lines += textwrap.wrap(note, 98, initial_indent="# ", subsequent_indent="# ")
+    light, dark = f"icons/{agent['id']}.svg", f"icons/{agent['id']}-dark.svg"
+    if light not in drawn:
+        light, dark = GENERIC, GENERIC_DARK
+
+    def speaks(install):
+        out = [f"program = {json.dumps(agent['program'])}"]
+        if agent["args"]:
+            out.append(f"args = {json.dumps(agent['args'])}")
+        if agent["env"]:
+            out.append(f"env = {table(agent['env'])}")
+        return out + ([f"install = {json.dumps(agent[install])}"] if install in agent else [])
+
+    lines += ["[[contributes.agents]]", f"id = {json.dumps(agent['id'])}"]
+    lines += [f"name = {json.dumps(agent['name'])}", f"icon = {json.dumps(light)}"]
+    if dark in drawn:
+        lines.append(f"icon_dark = {json.dumps(dark)}")
+    if "command" not in agent:
+        return lines + speaks("install")
+    lines.append(f"program = {json.dumps(agent['command'])}")
+    if "command-install" in agent:
+        lines.append(f"install = {json.dumps(agent['command-install'])}")
+    lines += ["", "[contributes.agents.adapter]", *speaks("install")]
+    return lines + [f"command-env = {json.dumps(agent['command-env'])}"]
+
+
+def joined_all(registry, catalog):
+    """The agents of the manifest, by name. Everything that is wrong is said at once."""
+    if unknown := catalog.keys() - {"agents", "own", "left-out"}:
+        raise Wrong(f"catalog.toml: {sorted(unknown)} are not known")
+    ours, own = catalog.get("agents", {}), catalog.get("own", {})
+    left_out = catalog.get("left-out", {})
+    problems = [f"{key}: is new in the registry: say something of it, or leave it out"
+                for key in registry.keys() - ours.keys() - left_out.keys()]  # fmt: skip
+    problems += [f"{key}: is not in the registry any more" for key in (ours.keys() | left_out.keys()) - registry.keys()]
+    problems += [f"{key}: is left out and is not" for key in ours.keys() & left_out.keys()]
+    problems += [f"{key}: is in the registry now" for key in own.keys() & registry.keys()]
+    agents = []
+    for key, entry, mine in [(key, registry.get(key), it) for key, it in ours.items()] + [
+        (key, None, it) for key, it in own.items()
+    ]:
+        try:
+            agents.append(joined(key, entry, mine))
+        except Wrong as wrong:
+            problems.append(f"{key}: {wrong}")
+    for what in ("id", "name"):
+        seen = [agent[what].lower() for agent in agents]
+        problems += [f"{it}: two agents have this {what}" for it in sorted({it for it in seen if seen.count(it) > 1})]
+    if problems:
+        raise Wrong("\n".join(f"catalog.toml: {it}" for it in sorted(problems)))
+    return sorted(agents, key=lambda agent: (agent["name"].lower(), agent["id"]))
+
+
+def manifest(agents, drawn=(GENERIC, GENERIC_DARK)):
+    return HEAD + "\n".join(line for agent in agents for line in written(agent, drawn)) + "\n"
+
+
+def check_icon(data):
+    """`data` must be a drawing the IDE can draw, and that is nothing but a drawing."""
+    if len(data) > MAX_ICON:
+        raise Wrong(f"it is larger than {MAX_ICON // 1024} KB")
+    # Before it is parsed: entities can make a small file huge.
+    if b"<!" in re.sub(rb"<!--.*?-->", b"", data, flags=re.S):
+        raise Wrong("it has a declaration")
+    try:
+        root = ET.fromstring(data)
+    except ET.ParseError as error:
+        raise Wrong(f"it is not an SVG image: {error}") from None
+    for element in root.iter():
+        name = str(element.tag).removeprefix(SVG)
+        # Text is not drawn, and scripts, styles and pictures are not for an icon.
+        if name not in DRAWN:
+            raise Wrong(f"it has <{name}>, which is not for an icon")
+        for key, value in element.attrib.items():
+            key = key.rsplit("}", 1)[-1].lower()
+            elsewhere = re.search(r"url\((?!#)", value) or (key == "href" and value[:1] != "#")
+            if key.startswith("on") or elsewhere:
+                raise Wrong(f"it has {key}={value!r:.60}")
+    sizes = root.get("viewBox", "").replace(",", " ").split()[2:]
+    try:
+        width, height = map(float, sizes or (root.get("width", ""), root.get("height", "")))
+    except ValueError:
+        raise Wrong("it has no size") from None
+    if width <= 0 or abs(width - height) > 0.01 * width:
+        raise Wrong(f"it is {width} x {height}; it must be square")
+
+
+def fetch(url, limit):
+    """The file at `url`, if it is there and not on another server, and is not too large."""
+    request = urllib.request.Request(url, headers={"User-Agent": "xmide-agents-update"})
+    with urllib.request.urlopen(request, timeout=30) as answer:
+        if answer.url != url:
+            raise Wrong(f"{url}: leads to {answer.url}")
+        data = answer.read(limit + 1)
+    if len(data) > limit:
+        raise Wrong(f"{url}: is larger than {limit // 1024} KB")
+    return data
+
+
+def icons(agents, folder):
+    """The icons there are, checked: each is of an agent, or the generic one."""
+    drawn = {f"icons/{file.name}": file for file in (folder / "icons").iterdir()}
+    named = {f"icons/{agent['id']}{end}.svg" for agent in agents for end in ("", "-dark")}
+    generic = {GENERIC, GENERIC_DARK}
+    if stray := drawn.keys() - named - generic - {"icons/.DS_Store"}:
+        raise Wrong(f"{', '.join(sorted(stray))}: no agent has it")
+    if missing := generic - drawn.keys():
+        raise Wrong(f"{', '.join(sorted(missing))}: is not there")
+    for path in sorted(drawn.keys() & (named | generic)):
+        try:
+            check_icon(drawn[path].read_bytes())
+        except Wrong as wrong:
+            raise Wrong(f"{path}: {wrong}") from None
+    return drawn.keys()
+
+
+def commands(text):
+    """What is run for each agent of a manifest: all but how it looks."""
+    agents = tomllib.loads(text).get("contributes", {}).get("agents", [])
+    return {it["id"]: {key: it[key] for key in it.keys() - {"name", "icon", "icon_dark"}} for it in agents}
+
+
+def update(folder, offline):
+    """Writes the files that change. Their names, and the agents whose commands are others."""
+    kept, plugin = folder / "registry.json", folder / "xmide-plugin.toml"
+    if offline:
+        registry = json.loads(kept.read_text())
+    else:
+        registry = read_registry(json.loads(fetch(REGISTRY, MAX_REGISTRY)))
+    agents = joined_all(registry, tomllib.loads((folder / "catalog.toml").read_text()))
+    texts = {} if offline else {kept: json.dumps(registry, indent=2) + "\n"}
+    texts[plugin] = manifest(agents, icons(agents, folder))
+    before = commands(plugin.read_text() if plugin.is_file() else "")
+    after = commands(texts[plugin])
+    others = sorted(it for it in before.keys() | after.keys() if before.get(it) != after.get(it))
+    changed = [file for file, text in texts.items() if not file.is_file() or file.read_text() != text]
+    for file in changed:
+        file.write_text(texts[file])
+    return [file.name for file in changed], others
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Writes the catalog of coding agents again.")
+    parser.add_argument("--offline", action="store_true", help="from registry.json, without the network")
+    try:
+        changed, others = update(Path(__file__).resolve().parent, parser.parse_args().offline)
+    except (Wrong, OSError, ValueError) as error:
+        sys.exit(f"Nothing was written.\n{error}")
+    print(f"Changed: {', '.join(changed) or 'nothing'}.")
+    if others:
+        print(f"What is run or installed is new or another for: {', '.join(others)}.")
+
+
+if __name__ == "__main__":
+    main()

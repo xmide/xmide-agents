@@ -1,0 +1,289 @@
+# What the registry of the Agent Client Protocol does not say, or says in a way that does not
+# serve here. update.py joins the two and writes xmide-plugin.toml.
+#
+# [agents.<id in the registry>]: every agent of the registry has to be here or in left-out, so
+# that a new one is looked at by a person before it is in the list. All keys are optional, but
+# for the cases where the script says that something is missing:
+#   id, name, program, args, env, install   in place of what the registry gives. `program` is
+#       the installed command: for a package of npm or PyPI the registry does not say it.
+#   no-install    why there is no install line, when the maker has none that is the same on
+#       every system. Scripts to pipe into a shell are not taken: they differ between systems,
+#       and what they run is not in the line that the user reads.
+#   command, command-env, command-install, no-command-install   for an agent whose own command
+#       does not speak the protocol. `program` is then the adapter, `command` is the agent's
+#       own, and `command-env` the variable that tells the adapter where that one is.
+#   note    goes into the manifest as a comment.
+#   read-in the page of the maker where the command and how to install it were read.
+#
+# npm 12 does not run the install scripts of packages, unless --allow-scripts names them: it is
+# in the lines of those that do not work without theirs. npm 11 has the option too
+# (docs.npmjs.com/cli/v11/using-npm/config); its first versions and npm 10 do not know it and go
+# on, 11 with a warning (checkUnknown in workspaces/config/lib/index.js of npm/cli). Cline,
+# Factory Droid, Grok Build, Kilo, Kimi Code and both Qoder have a script and start without it,
+# as their packages have it. Not known: Autohand Code, which has one that was not read, and what
+# the dependencies of the others lose.
+#
+# Everything was read on 2026-12-26. Nothing was run but OpenCode, and nothing installed. The
+# arguments of Corust, Cursor, Kimchi and Muse Code are those of the registry: no page of their
+# makers was found that has them.
+
+[agents.amp-acp]
+id = "amp"
+command = "amp"
+command-env = "AMP_CLI_PATH"
+# Its maker prefers its script, and keeps the package of npm for those who need it.
+command-install = "npm install -g --allow-scripts=@ampcode/cli @ampcode/cli"
+install = "npm install -g amp-acp"
+note = "The adapter is not from the makers of Amp."
+read-in = "https://github.com/tao12345666333/amp-acp"
+
+[agents.antigravity-acp]
+id = "antigravity"
+program = "agy"
+no-install = "a script for each system, see antigravity.google/docs/install."
+read-in = "https://antigravity.google/docs/ide/extensions/acp/"
+
+[agents.auggie]
+program = "auggie"
+read-in = "https://docs.augmentcode.com/cli/acp/agent.md"
+
+[agents.autohand]
+install = "npm install -g autohand-cli"
+read-in = "https://github.com/autohandai/code-cli"
+
+[agents.bob]
+program = "bob"
+install = "npm install -g --registry=https://registry.npmjs.org/ --allow-scripts=@officecli/officecli @ibm/bob"
+read-in = "https://bob.ibm.com/docs/shell/getting-started/install-and-setup"
+
+[agents.claude-acp]
+id = "claude"
+command = "claude"
+command-env = "CLAUDE_CODE_EXECUTABLE"
+# The README of Anthropic calls npm deprecated and prefers its script; its documentation has it.
+command-install = "npm install -g --allow-scripts=@anthropic-ai/claude-code @anthropic-ai/claude-code"
+note = "Named as Anthropic asks of products that use its Agent SDK, as the adapter does. Claude Code is the name of the command only."
+read-in = "https://github.com/agentclientprotocol/claude-agent-acp"
+
+[agents.cline]
+program = "cline"
+read-in = "https://docs.cline.bot/usage/acp.md"
+
+[agents.codebuddy-code]
+program = "codebuddy"
+read-in = "https://www.codebuddy.cn/docs/cli/acp"
+
+[agents.codex-acp]
+id = "codex"
+command = "codex"
+command-env = "CODEX_PATH"
+command-install = "npm install -g @openai/codex"
+program = "codex-acp"
+read-in = "https://github.com/agentclientprotocol/codex-acp"
+
+[agents.cortex-code]
+no-install = "a script for each system, see docs.snowflake.com."
+note = "It uses the default connection of its settings: the protocol gives no way to sign in."
+read-in = "https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code-acp"
+
+[agents.corust-agent]
+no-install = "its maker only has archives to download, and no page about installing them."
+
+[agents.crow-cli]
+install = "uv tool install crow-cli --python 3.13"
+note = "The package crow-cli of npm is another program."
+read-in = "https://github.com/crow-cli/crow-cli"
+
+[agents.cursor]
+no-install = "the pages about its command now lead to Grok Build."
+
+[agents.deepagents]
+# Its README has the package for a project (npm install) and for npx, not with -g.
+program = "deepagents-acp"
+read-in = "https://github.com/langchain-ai/deepagentsjs/blob/main/libs/acp/README.md"
+
+[agents.devin]
+install = "npm install -g devin"
+read-in = "https://github.com/CognitionAI/devin-cli"
+
+[agents.dimcode]
+program = "dimcode"
+read-in = "https://dimagent.cn/docs"
+
+[agents.dirac]
+program = "dirac"
+read-in = "https://github.com/dirac-run/dirac"
+
+[agents.factory-droid]
+program = "droid"
+note = "The documentation has acp where the registry has acp-daemon."
+read-in = "https://docs.factory.com/ide-integrations.md"
+
+[agents.fast-agent]
+program = "fast-agent-acp"
+# The package of the registry only starts this one, which has the same command.
+install = "uv tool install -U fast-agent-mcp"
+note = "The model is used when the user's configuration has none. The command has no interface of its own, with or without -x: that is fast-agent."
+read-in = "https://fast-agent.ai/acp/"
+
+[agents.gemini]
+program = "gemini"
+read-in = "https://github.com/google-gemini/gemini-cli"
+
+[agents.gitlab-duo]
+program = "duo"
+no-install = "a script for each system, see docs.gitlab.com/user/gitlab_duo_cli. The package of npm is not updated any more."
+read-in = "https://docs.gitlab.com/user/gitlab_duo_cli/use/"
+
+[agents.glm-acp-agent]
+# The repository changed hands on 2026-12-20, from stefandevo, whom the registry still names.
+program = "glm-acp-agent"
+read-in = "https://github.com/natchster/glm-acp-agent"
+
+[agents.goose]
+no-install = "a script or Homebrew, see goose-docs.ai/docs/getting-started/installation."
+read-in = "https://goose-docs.ai/docs/oi-kit/acp/"
+
+[agents.grok-build]
+program = "grok"
+# The README has both the script and this package; the arguments are in docs.grok.com.
+read-in = "https://github.com/xai-org/grok-build/blob/HEAD/crates/codegen/xai-grok-pager/npm/grok/README.md"
+
+[agents.harn]
+no-install = "a script or Homebrew, see harnlang.com."
+read-in = "https://github.com/burin-labs/harn/blob/main/docs/src/acp-editor-hosts.md"
+
+[agents.junie]
+# Its script gets the program. On Windows it only says which script of the maker to run instead.
+install = "npm install -g --allow-scripts=@jetbrains/junie @jetbrains/junie"
+read-in = "https://github.com/JetBrains/junie"
+
+[agents.kilo]
+read-in = "https://kilo.ai/docs/code-with-ai/platforms/cli"
+
+[agents.kimchi]
+no-install = "a script or Homebrew, see github.com/getkimchi/kimchi."
+read-in = "https://github.com/getkimchi/kimchi"
+
+[agents.kimi-code]
+program = "kimi"
+read-in = "https://moonshotai.github.io/kimi-code/en/customization/ides"
+
+[agents.kiro]
+no-install = "a script, see kiro.dev/cli."
+read-in = "https://kiro.dev/docs/cli/acp/"
+
+[agents.minimax-code]
+# The package of the registry gets this one by itself, into a folder of its own, when it is
+# started and does not find it.
+program = "mcode"
+install = "npm install -g @minimax-ai/code@latest --registry=https://registry.npmjs.org/ --ignore-scripts=false --include=optional --allow-scripts=@minimax-ai/code,better-sqlite3"
+note = "Minion Code installs a command mcode too."
+read-in = "https://github.com/MiniMax-AI/minimax-code"
+
+[agents.minion-code]
+# The install line is of the package of the registry: the README only installs from the source.
+program = "minion-code"
+note = "Its documentation says mcode, which is the command of MiniMax Code too. This is the same program."
+read-in = "https://github.com/femto/minion-code"
+
+[agents.mistral-vibe]
+install = "uv tool install --python 3.14 mistral-vibe"
+note = "The command for a terminal is another one, vibe, of the same package."
+read-in = "https://github.com/mistralai/mistral-vibe/blob/main/docs/acp-setup.md"
+
+[agents.muse-code]
+no-install = "a script for each system, see dev.meta.ai/docs/muse-code."
+read-in = "https://dev.meta.ai/docs/muse-code"
+
+[agents.nova]
+program = "nova"
+read-in = "https://github.com/Compass-Agentic-Platform/nova"
+
+[agents.opencode]
+install = "npm install -g --allow-scripts=@opencode/cli @opencode/cli"
+read-in = "https://opencode.ai/docs/cli/acp/"
+
+[agents.pi-acp]
+id = "pi"
+name = "Pi"
+program = "pi-acp"
+note = "An adapter, without its own table: it runs the pi of PATH and cannot be told of another. It needs pi 0.99 or later: npm install -g --ignore-scripts @earendil-works/pi-coding-agent"
+read-in = "https://github.com/svkozak/pi-acp"
+
+[agents.poolside]
+program = "pool"
+no-install = "a script, see github.com/poolsideai/pool."
+read-in = "https://github.com/poolsideai/pool"
+
+[agents.qoder]
+program = "qoder"
+note = "Its maker keeps the package of npm for those who need it, and prefers a script for each system: docs.qoder.com/cli/installation."
+read-in = "https://docs.qoder.com/cli/acp.md"
+
+[agents.qwen-code]
+program = "qwen"
+read-in = "https://github.com/QwenLM/qwen-code/blob/main/docs/users/integration-zed.md"
+
+[agents.sigit]
+program = "sigit"
+# The registry has no arguments and another package. Without them it is the interface.
+args = ["--acp"]
+install = "npm install -g @getsigit/sigit"
+read-in = "https://github.com/getsigit/sigit/blob/main/docs/acp.md"
+
+[agents.stakpak]
+no-install = "a script or Homebrew, see github.com/stakpak/agent."
+read-in = "https://github.com/stakpak/agent"
+
+[agents.vtcode]
+install = "cargo install vtcode"
+read-in = "https://github.com/vinhnx/vtcode/blob/main/docs/guides/zed-acp.md"
+
+# Agents that are not in the registry, with the same keys.
+
+[own.deepseek]
+name = "DeepSeek Harness"
+program = "dsh"
+args = ["--profile", "acp"]
+# The README of the repository only has npx, with the same package, for dsh web.
+install = "npm install -g @deepseek-ai/dsh"
+note = "A preview, says its maker. Without arguments it has no interface in a terminal: dsh web opens one in the browser."
+read-in = "https://github.com/deepseek-ai/deepseek-harness/blob/HEAD/packages/acp/acp/README.md"
+
+[own.hermes]
+name = "Hermes Agent"
+program = "hermes"
+args = ["acp"]
+no-install = "a script for each system, and then a step to add the protocol, see hermesagent.com/docs/user-guide/features/acp."
+read-in = "https://hermesagent.com/docs/user-guide/features/acp"
+
+[own.jcode]
+# The first has a page about it, below; the second has it in its code only (src/cli/args.rs).
+name = "Jcode"
+program = "jcode"
+args = ["acp"]
+no-install = "a script for each system."
+note = "Two programs have this name and this command, github.com/cnjack/jcode and github.com/1jehuang/jcode. Both speak the protocol when started like this."
+read-in = "https://github.com/cnjack/jcode/blob/main/site/docs/overview/ide-integration.md"
+
+[own.omp]
+name = "OMP"
+program = "omp"
+args = ["acp"]
+install = "bun install -g @oh-my-pi/pi-coding-agent"
+read-in = "https://github.com/can1357/oh-my-pi"
+
+[own.qoder-cn]
+name = "Qoder CN"
+program = "qodercn"
+args = ["--acp"]
+install = "npm install -g @qodercn-ai/qoderclicn"
+note = "Its maker keeps the package of npm for those who need it, and prefers a script for each system: docs.qoder.cn/cli/installation."
+read-in = "https://docs.qoder.cn/cli/acp.md"
+
+# Agents of the registry that are not in the catalog, and why.
+[left-out]
+github-copilot-cli = "It is in the plugin xmide-copilot, with its suggestions while typing."
+kimi = "The old Kimi CLI. Its command, kimi, is that of Kimi Code, which replaces it: xmide could not tell them apart."
+opencode-v2 = "The same program as opencode, under an id it had before."

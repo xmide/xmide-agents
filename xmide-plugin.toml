@@ -1,0 +1,473 @@
+# The coding agents xmide knows. No entry: the plugin has no code. The IDE finds them, starts
+# them and speaks the Agent Client Protocol to them.
+#
+# Written by update.py from the registry of the protocol (registry.json) and catalog.toml.
+# Do not edit: change catalog.toml and run it again.
+id = "xmide.agents"
+name = "Coding Agents"
+version = "0.1.0"
+api_version = "0.1"
+# An agent is a program the IDE runs.
+capabilities = ["process"]
+
+# The adapter is not from the makers of Amp.
+[[contributes.agents]]
+id = "amp"
+name = "Amp"
+icon = "icons/generic.svg"
+icon_dark = "icons/generic-dark.svg"
+program = "amp"
+install = "npm install -g --allow-scripts=@ampcode/cli @ampcode/cli"
+
+[contributes.agents.adapter]
+program = "amp-acp"
+install = "npm install -g amp-acp"
+command-env = "AMP_CLI_PATH"
+
+[[contributes.agents]]
+id = "auggie"
+name = "Auggie CLI"
+icon = "icons/generic.svg"
+icon_dark = "icons/generic-dark.svg"
+program = "auggie"
+args = ["--acp"]
+env = { AUGMENT_DISABLE_AUTO_UPDATE = "1" }
+install = "npm install -g @augmentcode/auggie"
+
+[[contributes.agents]]
+id = "autohand"
+name = "Autohand Code"
+icon = "icons/generic.svg"
+icon_dark = "icons/generic-dark.svg"
+program = "autohand"
+args = ["--acp"]
+install = "npm install -g autohand-cli"
+
+[[contributes.agents]]
+id = "bob"
+name = "Bob"
+icon = "icons/generic.svg"
+icon_dark = "icons/generic-dark.svg"
+program = "bob"
+args = ["acp"]
+install = "npm install -g --registry=https://registry.npmjs.org/ --allow-scripts=@officecli/officecli @ibm/bob"
+
+# Named as Anthropic asks of products that use its Agent SDK, as the adapter does. Claude Code is
+# the name of the command only.
+[[contributes.agents]]
+id = "claude"
+name = "Claude Agent"
+icon = "icons/generic.svg"
+icon_dark = "icons/generic-dark.svg"
+program = "claude"
+install = "npm install -g --allow-scripts=@anthropic-ai/claude-code @anthropic-ai/claude-code"
+
+[contributes.agents.adapter]
+program = "claude-agent-acp"
+install = "npm install -g @agentclientprotocol/claude-agent-acp"
+command-env = "CLAUDE_CODE_EXECUTABLE"
+
+[[contributes.agents]]
+id = "cline"
+name = "Cline"
+icon = "icons/generic.svg"
+icon_dark = "icons/generic-dark.svg"
+program = "cline"
+args = ["--acp"]
+install = "npm install -g cline"
+
+[[contributes.agents]]
+id = "codebuddy-code"
+name = "Codebuddy Code"
+icon = "icons/generic.svg"
+icon_dark = "icons/generic-dark.svg"
+program = "codebuddy"
+args = ["--acp"]
+install = "npm install -g @tencent-ai/codebuddy-code"
+
+[[contributes.agents]]
+id = "codex"
+name = "Codex"
+icon = "icons/generic.svg"
+icon_dark = "icons/generic-dark.svg"
+program = "codex"
+install = "npm install -g @openai/codex"
+
+[contributes.agents.adapter]
+program = "codex-acp"
+install = "npm install -g @agentclientprotocol/codex-acp"
+command-env = "CODEX_PATH"
+
+# It uses the default connection of its settings: the protocol gives no way to sign in.
+# No install line: a script for each system, see docs.snowflake.com.
+[[contributes.agents]]
+id = "cortex-code"
+name = "Cortex Code"
+icon = "icons/generic.svg"
+icon_dark = "icons/generic-dark.svg"
+program = "cortex"
+args = ["acp", "serve"]
+
+# No install line: its maker only has archives to download, and no page about installing them.
+[[contributes.agents]]
+id = "corust-agent"
+name = "Corust Agent"
+icon = "icons/generic.svg"
+icon_dark = "icons/generic-dark.svg"
+program = "corust-agent-acp"
+
+# The package crow-cli of npm is another program.
+[[contributes.agents]]
+id = "crow-cli"
+name = "crow-cli"
+icon = "icons/generic.svg"
+icon_dark = "icons/generic-dark.svg"
+program = "crow-cli"
+args = ["acp"]
+install = "uv tool install crow-cli --python 3.13"
+
+# No install line: the pages about its command now lead to Grok Build.
+[[contributes.agents]]
+id = "cursor"
+name = "Cursor"
+icon = "icons/generic.svg"
+icon_dark = "icons/generic-dark.svg"
+program = "cursor-agent"
+args = ["acp"]
+
+[[contributes.agents]]
+id = "deepagents"
+name = "DeepAgents"
+icon = "icons/generic.svg"
+icon_dark = "icons/generic-dark.svg"
+program = "deepagents-acp"
+install = "npm install -g deepagents-acp"
+
+# A preview, says its maker. Without arguments it has no interface in a terminal: dsh web opens
+# one in the browser.
+[[contributes.agents]]
+id = "deepseek"
+name = "DeepSeek Harness"
+icon = "icons/generic.svg"
+icon_dark = "icons/generic-dark.svg"
+program = "dsh"
+args = ["--profile", "acp"]
+install = "npm install -g @deepseek-ai/dsh"
+
+[[contributes.agents]]
+id = "devin"
+name = "Devin"
+icon = "icons/generic.svg"
+icon_dark = "icons/generic-dark.svg"
+program = "devin"
+args = ["acp"]
+install = "npm install -g devin"
+
+[[contributes.agents]]
+id = "dimcode"
+name = "DimCode"
+icon = "icons/generic.svg"
+icon_dark = "icons/generic-dark.svg"
+program = "dimcode"
+args = ["acp"]
+install = "npm install -g dimcode"
+
+[[contributes.agents]]
+id = "dirac"
+name = "Dirac"
+icon = "icons/generic.svg"
+icon_dark = "icons/generic-dark.svg"
+program = "dirac"
+args = ["--acp"]
+install = "npm install -g dirac-cli"
+
+# The documentation has acp where the registry has acp-daemon.
+[[contributes.agents]]
+id = "factory-droid"
+name = "Factory Droid"
+icon = "icons/generic.svg"
+icon_dark = "icons/generic-dark.svg"
+program = "droid"
+args = ["exec", "--output-format", "acp-daemon"]
+env = { DROID_DISABLE_AUTO_UPDATE = "true", FACTORY_DROID_AUTO_UPDATE_ENABLED = "false" }
+install = "npm install -g droid"
+
+# The model is used when the user's configuration has none. The command has no interface of its
+# own, with or without -x: that is fast-agent.
+[[contributes.agents]]
+id = "fast-agent"
+name = "fast-agent"
+icon = "icons/fast-agent.svg"
+program = "fast-agent-acp"
+args = ["-x"]
+env = { FAST_AGENT_MODEL = "codexplan" }
+install = "uv tool install -U fast-agent-mcp"
+
+[[contributes.agents]]
+id = "gemini"
+name = "Gemini CLI"
+icon = "icons/generic.svg"
+icon_dark = "icons/generic-dark.svg"
+program = "gemini"
+args = ["--acp"]
+install = "npm install -g @google/gemini-cli"
+
+# No install line: a script for each system, see docs.gitlab.com/user/gitlab_duo_cli. The package
+# of npm is not updated any more.
+[[contributes.agents]]
+id = "gitlab-duo"
+name = "GitLab Duo"
+icon = "icons/generic.svg"
+icon_dark = "icons/generic-dark.svg"
+program = "duo"
+args = ["acp"]
+
+[[contributes.agents]]
+id = "glm-acp-agent"
+name = "GLM Agent"
+icon = "icons/generic.svg"
+icon_dark = "icons/generic-dark.svg"
+program = "glm-acp-agent"
+install = "npm install -g glm-acp-agent"
+
+# No install line: a script for each system, see antigravity.google/docs/install.
+[[contributes.agents]]
+id = "antigravity"
+name = "Google Antigravity"
+icon = "icons/generic.svg"
+icon_dark = "icons/generic-dark.svg"
+program = "agy"
+args = ["acp", "--process-per-session"]
+
+# No install line: a script or Homebrew, see goose-docs.ai/docs/getting-started/installation.
+[[contributes.agents]]
+id = "goose"
+name = "goose"
+icon = "icons/generic.svg"
+icon_dark = "icons/generic-dark.svg"
+program = "goose"
+args = ["acp"]
+
+[[contributes.agents]]
+id = "grok-build"
+name = "Grok Build"
+icon = "icons/generic.svg"
+icon_dark = "icons/generic-dark.svg"
+program = "grok"
+args = ["agent", "stdio"]
+install = "npm install -g @xai-official/grok"
+
+# No install line: a script or Homebrew, see harnlang.com.
+[[contributes.agents]]
+id = "harn"
+name = "Harn"
+icon = "icons/harn.svg"
+program = "harn"
+args = ["serve", "acp"]
+
+# No install line: a script for each system, and then a step to add the protocol, see
+# hermesagent.com/docs/user-guide/features/acp.
+[[contributes.agents]]
+id = "hermes"
+name = "Hermes Agent"
+icon = "icons/generic.svg"
+icon_dark = "icons/generic-dark.svg"
+program = "hermes"
+args = ["acp"]
+
+# Two programs have this name and this command, github.com/cnjack/jcode and
+# github.com/1jehuang/jcode. Both speak the protocol when started like this.
+# No install line: a script for each system.
+[[contributes.agents]]
+id = "jcode"
+name = "Jcode"
+icon = "icons/generic.svg"
+icon_dark = "icons/generic-dark.svg"
+program = "jcode"
+args = ["acp"]
+
+[[contributes.agents]]
+id = "junie"
+name = "Junie"
+icon = "icons/generic.svg"
+icon_dark = "icons/generic-dark.svg"
+program = "junie"
+args = ["--acp=true"]
+install = "npm install -g --allow-scripts=@jetbrains/junie @jetbrains/junie"
+
+[[contributes.agents]]
+id = "kilo"
+name = "Kilo"
+icon = "icons/kilo.svg"
+program = "kilo"
+args = ["acp"]
+install = "npm install -g @kilocode/cli"
+
+# No install line: a script or Homebrew, see github.com/getkimchi/kimchi.
+[[contributes.agents]]
+id = "kimchi"
+name = "Kimchi"
+icon = "icons/generic.svg"
+icon_dark = "icons/generic-dark.svg"
+program = "kimchi"
+args = ["--mode", "acp"]
+
+[[contributes.agents]]
+id = "kimi-code"
+name = "Kimi Code"
+icon = "icons/generic.svg"
+icon_dark = "icons/generic-dark.svg"
+program = "kimi"
+args = ["acp"]
+install = "npm install -g @moonshot-ai/kimi-code"
+
+# No install line: a script, see kiro.dev/cli.
+[[contributes.agents]]
+id = "kiro"
+name = "Kiro CLI"
+icon = "icons/generic.svg"
+icon_dark = "icons/generic-dark.svg"
+program = "kiro-cli"
+args = ["acp"]
+
+# Minion Code installs a command mcode too.
+[[contributes.agents]]
+id = "minimax-code"
+name = "MiniMax Code"
+icon = "icons/generic.svg"
+icon_dark = "icons/generic-dark.svg"
+program = "mcode"
+args = ["acp"]
+install = "npm install -g @minimax-ai/code@latest --registry=https://registry.npmjs.org/ --ignore-scripts=false --include=optional --allow-scripts=@minimax-ai/code,better-sqlite3"
+
+# Its documentation says mcode, which is the command of MiniMax Code too. This is the same
+# program.
+[[contributes.agents]]
+id = "minion-code"
+name = "Minion Code"
+icon = "icons/generic.svg"
+icon_dark = "icons/generic-dark.svg"
+program = "minion-code"
+args = ["acp"]
+install = "uv tool install minion-code"
+
+# The command for a terminal is another one, vibe, of the same package.
+[[contributes.agents]]
+id = "mistral-vibe"
+name = "Mistral Vibe"
+icon = "icons/generic.svg"
+icon_dark = "icons/generic-dark.svg"
+program = "vibe-acp"
+install = "uv tool install --python 3.14 mistral-vibe"
+
+# No install line: a script for each system, see dev.meta.ai/docs/muse-code.
+[[contributes.agents]]
+id = "muse-code"
+name = "Muse Code"
+icon = "icons/generic.svg"
+icon_dark = "icons/generic-dark.svg"
+program = "muse"
+args = ["acp"]
+env = { MUSE_EXPERIMENTAL_ACP = "on" }
+
+[[contributes.agents]]
+id = "nova"
+name = "Nova"
+icon = "icons/generic.svg"
+icon_dark = "icons/generic-dark.svg"
+program = "nova"
+args = ["acp"]
+install = "npm install -g @compass-ai/nova"
+
+[[contributes.agents]]
+id = "omp"
+name = "OMP"
+icon = "icons/omp.svg"
+program = "omp"
+args = ["acp"]
+install = "bun install -g @oh-my-pi/pi-coding-agent"
+
+[[contributes.agents]]
+id = "opencode"
+name = "OpenCode"
+icon = "icons/opencode.svg"
+icon_dark = "icons/opencode-dark.svg"
+program = "opencode"
+args = ["acp"]
+install = "npm install -g --allow-scripts=@opencode/cli @opencode/cli"
+
+# An adapter, without its own table: it runs the pi of PATH and cannot be told of another. It
+# needs pi 0.99 or later: npm install -g --ignore-scripts @earendil-works/pi-coding-agent
+[[contributes.agents]]
+id = "pi"
+name = "Pi"
+icon = "icons/pi.svg"
+program = "pi-acp"
+install = "npm install -g pi-acp"
+
+# No install line: a script, see github.com/poolsideai/pool.
+[[contributes.agents]]
+id = "poolside"
+name = "Poolside"
+icon = "icons/generic.svg"
+icon_dark = "icons/generic-dark.svg"
+program = "pool"
+args = ["acp"]
+
+# Its maker keeps the package of npm for those who need it, and prefers a script for each system:
+# docs.qoder.com/cli/installation.
+[[contributes.agents]]
+id = "qoder"
+name = "Qoder CLI"
+icon = "icons/generic.svg"
+icon_dark = "icons/generic-dark.svg"
+program = "qoder"
+args = ["--acp"]
+install = "npm install -g @qoder-ai/qodercli"
+
+# Its maker keeps the package of npm for those who need it, and prefers a script for each system:
+# docs.qoder.cn/cli/installation.
+[[contributes.agents]]
+id = "qoder-cn"
+name = "Qoder CN"
+icon = "icons/generic.svg"
+icon_dark = "icons/generic-dark.svg"
+program = "qodercn"
+args = ["--acp"]
+install = "npm install -g @qodercn-ai/qoderclicn"
+
+[[contributes.agents]]
+id = "qwen-code"
+name = "Qwen Code"
+icon = "icons/qwen-code.svg"
+program = "qwen"
+args = ["--acp"]
+install = "npm install -g @qwen-code/qwen-code"
+
+[[contributes.agents]]
+id = "sigit"
+name = "siGit Code"
+icon = "icons/generic.svg"
+icon_dark = "icons/generic-dark.svg"
+program = "sigit"
+args = ["--acp"]
+install = "npm install -g @getsigit/sigit"
+
+# No install line: a script or Homebrew, see github.com/stakpak/agent.
+[[contributes.agents]]
+id = "stakpak"
+name = "Stakpak"
+icon = "icons/generic.svg"
+icon_dark = "icons/generic-dark.svg"
+program = "stakpak"
+args = ["acp"]
+
+[[contributes.agents]]
+id = "vtcode"
+name = "VT Code"
+icon = "icons/generic.svg"
+icon_dark = "icons/generic-dark.svg"
+program = "vtcode"
+args = ["acp"]
+env = { VT_ACP_ENABLED = "1", VT_ACP_ZED_ENABLED = "1" }
+install = "cargo install vtcode"
