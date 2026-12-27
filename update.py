@@ -107,10 +107,10 @@ PARTS = {"name", "description", "instructions", "tools", "model", "colour"}
 # In the order in which they are written.
 ROLE_KEYS = (
     "format", "user", "user-variable", "project", "id", "path-separator", "endings", "first",
-    "keys", "colours", "new",
+    "keys", "empty-tools", "colours", "new",
 )  # fmt: skip
 # What is kept in catalog.toml only.
-OUR_ROLE_KEYS = {"empty-tools", "read-in"}
+OUR_ROLE_KEYS = {"read-in"}
 # Why an agent has no roles: it has none, a manifest cannot say them, or not enough is known.
 NO_ROLES = {"none", "cannot", "unknown"}
 

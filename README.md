@@ -11,9 +11,10 @@ gets, with its own licence, account and terms.
 
 ## Install
 
-It needs an xmide built from `ide/` at 57fdaea (2026-12-26) or later, the first that knows the
-table `roles` of an agent. One from before refuses the whole plugin and names what it does not
-know. The manifest cannot say this: it only has the version of the plugin API, which is 0.1 in both.
+It needs an xmide built from `ide/` at 8fb4b18 (2026-12-27) or later. One from before e328373f
+does not know the word `empty-tools` in the `roles` of an agent: it refuses the whole plugin and
+names what it does not know, so install the new xmide first and then the plugin. The manifest cannot say
+this: it only has the version of the plugin API, which is 0.1 in both.
 
 In xmide, run **Plugins: Install from Folder...** from the command palette and choose this
 folder. After a change, install it again. xmide asks whether the plugin may run programs: an
@@ -76,8 +77,10 @@ registry stops the script until `catalog.toml` says something of it.
   pages or the source of its maker and nothing from the registry. An agent has it or a reason in
   `no-roles`: it has none, a manifest cannot say it, or not enough is known. Who wins when the user
   and a project have the same one is always said, never supposed.
-- `empty-tools` says what an agent makes of a list of tools with nothing in it: none, or for some
-  all of them. It stays in `catalog.toml`, as the manifest has no word for it yet.
+- `empty-tools` says what an agent makes of a list of tools with nothing in it, `[]`: `"none"` of
+  its own tools, or for some `"all"` of them. An agent has the word only if its maker says so of
+  such a list, or its source shows it. Without it xmide says that it is not known, and a wrong
+  `"none"` is worse than that.
 - An agent has the generic icon unless `ICONS.md` says why it may have its own.
 - Commands and install lines were read in the pages of the makers, but for a few that
   `catalog.toml` names. They were not run, but for OpenCode, which was started with its line and

@@ -85,6 +85,7 @@ project = [".claude/agents"]
 id = "name"
 first = "project"
 keys = { name = "name", description = "description", tools = "tools", model = "model", colour = "color" }
+empty-tools = "none"
 colours = ["red", "blue", "green", "yellow", "purple", "orange", "pink", "cyan"]
 
 [[contributes.agents]]
@@ -112,6 +113,7 @@ project = [".codebuddy/agents"]
 id = "name"
 first = "project"
 keys = { name = "name", description = "description", tools = "tools", model = "model" }
+empty-tools = "none"
 
 [[contributes.agents]]
 id = "codex"
@@ -263,6 +265,7 @@ project = [".gemini/agents"]
 id = "name"
 first = "user"
 keys = { name = "name", description = "description", tools = "tools", model = "model" }
+empty-tools = "none"
 
 # No install line: a script for each system, see docs.gitlab.com/user/gitlab_duo_cli. The package
 # of npm is not updated any more.
@@ -325,6 +328,7 @@ project = [".grok/agents", ".claude/agents"]
 id = "name"
 first = "project"
 keys = { name = "name", description = "description", tools = "tools", model = "model", colour = "color" }
+empty-tools = "all"
 colours = ["red", "blue", "green", "yellow", "purple", "orange", "pink", "cyan"]
 
 # No install line: a script or Homebrew, see harnlang.com.
@@ -410,6 +414,7 @@ project = [".kimi-code/agents", ".agents/agents"]
 id = "name-or-path"
 first = "project"
 keys = { name = "name", description = "description", tools = "tools" }
+empty-tools = "none"
 
 # No install line: a script, see kiro.dev/cli.
 [[contributes.agents]]
@@ -467,6 +472,7 @@ project = [".vibe/agents"]
 id = "path"
 first = "project"
 keys = { name = "display_name", description = "description", instructions = "instructions", tools = "enabled_tools", model = "active_model" }
+empty-tools = "all"
 new = { agent_type = "subagent" }
 
 # No install line: a script for each system, see dev.meta.ai/docs/muse-code.
@@ -512,6 +518,7 @@ project = [".omp/agents"]
 id = "name"
 first = "project"
 keys = { name = "name", description = "description", tools = "tools", model = "model" }
+empty-tools = "none"
 
 [[contributes.agents]]
 id = "opencode"
@@ -599,6 +606,7 @@ project = [".qwen/agents"]
 id = "name"
 first = "project"
 keys = { name = "name", description = "description", tools = "tools", model = "model", colour = "color" }
+empty-tools = "all"
 colours = ["red", "blue", "green", "yellow", "purple", "orange", "pink", "cyan"]
 
 [[contributes.agents]]

@@ -356,5 +356,24 @@ fn a_role_of_each_agent_is_read_and_made_in_the_form_its_maker_shows() {
             .find(|it| it.1.id.as_deref() == Some("second"))
             .unwrap();
         assert_eq!(second.file.as_deref(), Some(&new), "{agent}");
+
+        // What the manifest says of a list of tools with nothing in it is said of [], so that has to
+        // be what xmide writes, and not a key with nothing after it.
+        if its.empty_tools.is_some() {
+            let key = its.keys.tools.clone().unwrap();
+            let line = match rules.format {
+                RoleFormat::Markdown => format!("\n{key}: []\n"),
+                RoleFormat::Toml => format!("\n{key} = []\n"),
+            };
+            let parts = [
+                (its.keys.description.clone().unwrap(), mark(DESCRIPTION)),
+                (key, RoleValue::List(Vec::new())),
+            ];
+            let new = rules.new_role("third", &parts, WORK).unwrap();
+            let folder = list.folders.iter().find(|it| it.root.is_none()).unwrap();
+            let path = rules.create(folder, "third", &new).unwrap();
+            let text = fs::read_to_string(&path).unwrap();
+            assert!(text.contains(&line), "{agent}: {text}");
+        }
     }
 }

@@ -20,9 +20,10 @@
 #   roles   where its subagents are, each a file, and how they are written: the table roles of the
 #       manifest (decision-128 of xmide), with the same keys. Those without it are in no-roles.
 #       `first` has to be said when the user and a project have a folder: nobody guesses who wins.
-#       Not for the manifest are read-in, the page where it was read, and
-#       empty-tools   what the agent makes of a list of tools with nothing in it, "all" or "none",
-#           if that is known. The manifest has no way to say it yet.
+#       `empty-tools` is what the agent makes of a list of tools with nothing in it, `[]`: "all" its
+#       tools, or "none" of its own. It is only here if the maker says it of such a list, or its
+#       source shows it. Without it xmide says that it is not known: a wrong "none" would be worse.
+#       Not for the manifest is read-in, the page where it was read.
 #
 # npm 12 does not run the install scripts of packages, unless --allow-scripts names them: it is
 # in the lines of those that do not work without theirs. npm 11 has the option too
@@ -115,7 +116,8 @@ first = "project"
 keys = { name = "name", description = "description", tools = "tools", model = "model", colour = "color" }
 colours = ["red", "blue", "green", "yellow", "purple", "orange", "pink", "cyan"]
 # With nothing in the list it starts without tools: code.claude.com/docs/en/errors, "Agent would be
-# spawned with zero tools".
+# spawned with zero tools". But a role with the key `memory` is given Read, Write and Edit by Claude
+# itself, whatever its list says ("Enable persistent memory" in the page below).
 empty-tools = "none"
 read-in = "https://code.claude.com/docs/en/sub-agents"
 
@@ -129,6 +131,7 @@ read-in = "https://www.codebuddy.cn/docs/cli/acp"
 
 [agents.codebuddy-code.roles]
 # CODEBUDDY_CONFIG_DIR is not here: its page does not say that these files move with it.
+# `tools: []` leaves only the tools of its own mcpServers, says the table of that page on both.
 format = "markdown"
 user = ".codebuddy/agents"
 project = [".codebuddy/agents"]
@@ -259,7 +262,8 @@ read-in = "https://github.com/xai-org/grok-build/blob/HEAD/crates/codegen/xai-gr
 
 [agents.grok-build.roles]
 # From its source, crates/codegen/xai-grok-agent/src/discovery.rs and config.rs, where an empty list
-# of tools "means inherit all". It also reads the .claude/agents of the user, after its own.
+# of tools "means inherit all" (builder.rs does so). It also reads the .claude/agents of the user,
+# after its own.
 # It lists one by its name but starts it by its file, <name>.md (load_project_definition_by_name in
 # discovery.rs): both have to be the same, and xmide changes only the name when it renames one.
 format = "markdown"
@@ -313,6 +317,7 @@ read-in = "https://moonshotai.github.io/kimi-code/en/customization/ides"
 [agents.kimi-code.roles]
 # It ignores a model. Of the two folders of a project its own goes first (agentRoots.ts and
 # agentFileDiscovery.ts in packages/agent-core-v2). It also reads .agents/agents of the user.
+# "`tools: []` disables all tools", says its page.
 format = "markdown"
 user = ".kimi-code/agents"
 user-variable = "KIMI_CODE_HOME"
@@ -362,7 +367,8 @@ read-in = "https://github.com/mistralai/mistral-vibe/blob/main/docs/acp-setup.md
 
 [agents.mistral-vibe.roles]
 # It goes by the name of the file; display_name is only shown. The project's are read first and win
-# (vibe/core/agents/registry.py), and an empty list of tools is as none (vibe/core/tools/manager.py).
+# (vibe/core/agents/registry.py). An empty list of tools is as no list, so it gives all:
+# _profile_tools in vibe/app_server/_runtime.py, and vibe/core/tools/manager.py for a main agent.
 # Without agent_type a new one is a main agent.
 format = "toml"
 user = ".vibe/agents"
@@ -516,6 +522,8 @@ install = "bun install -g @oh-my-pi/pi-coding-agent"
 read-in = "https://github.com/can1357/oh-my-pi"
 
 [own.omp.roles]
+# With `tools: []` it has no built-in tool, says its page; those of MCP servers and of extensions,
+# and custom tools, stay.
 format = "markdown"
 user = ".omp/agent/agents"
 user-variable = "PI_CODING_AGENT_DIR"

@@ -209,8 +209,10 @@ class Catalog(unittest.TestCase):
                     keys={"name": "name", "colour": "color"}, colours=["red"], new={"mode": "subagent"})  # fmt: skip
         kept = {key: value for key, value in its.items() if key != "read-in"}
         self.assertEqual(read({"roles": its})["roles"], kept)
-        # What the manifest has no word for stays in the catalog.
-        self.assertNotIn("empty-tools", read({"roles": roles(empty_tools="all")})["roles"])
+        # What an empty list of tools gives is written where it is known, and nothing where it is not.
+        for word in ("all", "none"):
+            self.assertEqual(read({"roles": roles(empty_tools=word)})["roles"]["empty-tools"], word)
+        self.assertNotIn("empty-tools", read({"roles": roles()})["roles"])
         # They are of the agent, not of its adapter, which has a table too.
         adapted = {"program": "acme-acp", "command": "acme", "command-env": "ACME_PATH", "no-command-install": "none."}
         agent = read(adapted | {"roles": its})
@@ -278,6 +280,9 @@ class Catalog(unittest.TestCase):
             ("new.mode", roles(new={"mode": True})),
             ("new: more than", roles(new={f"k{it}": "x" for it in range(21)})),
             ("empty-tools", roles(empty_tools="maybe")),
+            ("empty-tools", roles(empty_tools="None")),
+            ("empty-tools", roles(empty_tools=False)),
+            ("empty-tools", roles(empty_tools=[])),
             ("empty-tools: there is no keys.tools", roles(keys={"name": "name"}, empty_tools="all")),
             ("roles: 'x' is not a table", "x"),
         ]
@@ -476,6 +481,21 @@ class Repository(unittest.TestCase):
         said = {name: agent["roles"] for name, agent in self.agents.items() if "roles" in agent}
         keys = ("user", "user-variable", "project", "first")
         self.assertEqual({name: tuple(map(its.get, keys)) for name, its in said.items()}, read)
+
+    def test_what_an_empty_list_of_tools_gives_is_said_only_where_it_is_known(self):
+        # By hand too: a wrong "none" would tell the user that a role has no tools when it has all.
+        read = {
+            "claude": "none",
+            "codebuddy-code": "none",
+            "gemini": "none",
+            "grok-build": "all",
+            "kimi-code": "none",
+            "mistral-vibe": "all",
+            "omp": "none",
+            "qwen-code": "all",
+        }
+        said = {name: agent.get("roles", {}).get("empty-tools") for name, agent in self.agents.items()}
+        self.assertEqual({name: word for name, word in said.items() if word is not None}, read)
 
     def test_who_has_roles_and_who_has_none(self):
         its = {agent: self.agents[agent]["roles"] for agent in ("claude", "codex", "opencode")}
