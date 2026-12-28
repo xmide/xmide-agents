@@ -29,8 +29,9 @@
 #       Not for the manifest is read-in, the page where it was read.
 #   instructions   the files with instructions that it reads by itself: the table instructions of the
 #       manifest (decision-145 of xmide), with the same keys, and read-in. All of `user` and `project`
-#       are read, and those of a fallback only where there is none of the first. Only of Claude, Codex
-#       and OpenCode yet: that another has none here says nothing of it.
+#       are read, and those of a fallback only where there is none of the first. What the table cannot
+#       say of an agent is written beside it. All with roles have it but Cursor. Those without roles
+#       were not read for this: that they have none here says nothing of them.
 #
 # npm 12 does not run the install scripts of packages, unless --allow-scripts names them: it is
 # in the lines of those that do not work without theirs. npm 11 has the option too
@@ -77,6 +78,15 @@ first = "project"
 keys = { name = "name", description = "description", tools = "tools", model = "model" }
 read-in = "https://antigravity.google/docs/subagents/"
 
+[agents.antigravity-acp.instructions]
+# "Antigravity combines every rule it finds". Its command starts from the folder where it runs and
+# goes up to the root of the repository. It also reads the folders .agents/rules and
+# .gemini/config/rules, those of plugins, and what .agents/rules.json names or leaves out: see
+# antigravity.google/docs/customization-discovery too.
+user = [".gemini/AGENTS.md", ".gemini/GEMINI.md", ".gemini/config/AGENTS.md", ".gemini/config/GEMINI.md"]
+project = ["AGENTS.md", "GEMINI.md", ".agents/AGENTS.md", ".agents/GEMINI.md"]
+read-in = "https://antigravity.google/docs/rules"
+
 [agents.auggie]
 program = "auggie"
 read-in = "https://docs.augmentcode.com/cli/acp/agent.md"
@@ -92,6 +102,16 @@ first = "project"
 keys = { name = "name", description = "description", tools = "tools", model = "model", colour = "color" }
 colours = ["red", "blue", "green", "yellow", "purple", "orange", "pink", "cyan"]
 read-in = "https://docs.augmentcode.com/cli/subagents.md"
+
+[agents.auggie.instructions]
+# From version 1, which npm gives (1.3.1); before, it read both (docs.augmentcode.com/cli/v0/rules.md).
+# In each folder, from the one where it runs up; and those of a folder below when it goes there. That
+# of the user is a folder, .augment/rules, with any names, as is that of the project. Not here either:
+# .augment-guidelines, which does not end in .md, and SYSTEM.md and APPEND_SYSTEM.md in .augment, where
+# the user's is read only if the project has none. --no-rules leaves out the rules.
+project = ["AGENTS.md"]
+project-fallback = ["CLAUDE.md"]
+read-in = "https://docs.augmentcode.com/cli/rules.md"
 
 [agents.autohand]
 install = "npm install -g autohand-cli"
@@ -167,6 +187,14 @@ keys = { name = "name", description = "description", tools = "tools", model = "m
 empty-tools = "none"
 read-in = "https://www.codebuddy.ai/docs/cli/sub-agents"
 
+[agents.codebuddy-code.instructions]
+# Nothing of a project. It has CODEBUDDY.md "or" .codebuddy/CODEBUDDY.md, with CODEBUDDY.local.md, or
+# else AGENTS.md: what it does with both of the first, and with AGENTS.md beside the local one, is not
+# said. That CODEBUDDY_CONFIG_DIR moves that of the user is not said either
+# (www.codebuddy.ai/docs/cli/env-vars).
+user = [".codebuddy/CODEBUDDY.md"]
+read-in = "https://www.codebuddy.ai/docs/cli/memory"
+
 [agents.codex-acp]
 id = "codex"
 command = "codex"
@@ -218,6 +246,8 @@ note = "The package crow-cli of npm is another program."
 read-in = "https://github.com/crow-cli/crow-cli"
 
 [agents.cursor]
+# No instructions: no page of its maker says what its command reads. docs.grok.com/build/agents-window/rules.md
+# says it of the Agents Window and of grok, and that the two differ. 2026-12-28.
 no-install = "the pages about its command now lead to Grok Build."
 
 [agents.cursor.roles]
@@ -282,6 +312,15 @@ keys = { name = "name", description = "description", tools = "tools", model = "m
 empty-tools = "none"
 read-in = "https://github.com/google-gemini/gemini-cli/blob/main/docs/core/subagents.md"
 
+[agents.gemini.instructions]
+# All of them, from the folder where it runs up to the root of the repository, and those of a folder
+# below when a tool goes there. None of a project that is not trusted (packages/core/src/utils/
+# memoryDiscovery.ts and context/memoryContextManager.ts, v0.74.1). `context.fileName` of its settings
+# has other names. GEMINI_CLI_HOME moves that of the user, which a manifest cannot say, as with the roles.
+user = [".gemini/GEMINI.md"]
+project = ["GEMINI.md"]
+read-in = "https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/gemini-md.md"
+
 [agents.gitlab-duo]
 program = "duo"
 no-install = "a script for each system, see docs.gitlab.com/user/gitlab_duo_cli. The package of npm is not updated any more."
@@ -318,6 +357,21 @@ colours = ["red", "blue", "green", "yellow", "purple", "orange", "pink", "cyan"]
 empty-tools = "all"
 read-in = "https://docs.grok.com/build/features/subagents.md"
 
+[agents.grok-build.instructions]
+# All of them, in each folder from the root of the repository to where it runs, but those that
+# .gitignore leaves out, and none of a project that is not trusted. That in .claude is not in the
+# page but in its source (INSTRUCTION_FILENAMES and agent_filenames in crates/codegen/xai-grok-config/
+# src/compat.rs, and xai-grok-agent/src/prompt/agents_md.rs, 2bdd1d6 of 2026-09-29).
+# That of Claude in the user's folder is read too, unless its settings say not (agents_home_dirs there).
+# GROK_HOME moves those in .grok and not that one, which a manifest cannot say: it is left out, as more
+# users have that file than set the variable.
+# Not here: CLAUDE.local.md of a project, which .gitignore mostly has, and then it is not read; Agents.md
+# and Claude.md, which on most disks are the same files as those here; the other names in .claude and
+# .cursor of the user; and the folders of rules.
+user = [".grok/AGENTS.md", ".grok/AGENT.md", ".grok/CLAUDE.md", ".grok/CLAUDE.local.md", ".claude/CLAUDE.md"]
+project = ["AGENTS.md", "AGENT.md", "CLAUDE.md", ".claude/CLAUDE.md"]
+read-in = "https://docs.grok.com/build/features/project-rules.md"
+
 [agents.harn]
 no-install = "a script or Homebrew, see harnlang.com."
 # Alone it prints its help (arg_required_else_help in crates/harn-cli/src/cli/mod.rs). harn chat is
@@ -347,6 +401,22 @@ colours = "hex"
 new = { mode = "subagent" }
 read-in = "https://github.com/Kilo-Org/kilocode/blob/main/packages/kilo-docs/pages/customize/custom-subagents.md"
 
+[agents.kilo.instructions]
+# As version 1 of OpenCode: one name in each place, the first that is there, in the project or a folder
+# above it up to the root of the repository (packages/opencode/src/session/instruction.ts, v7.11.3).
+# In a project CONTEXT.md is the third, which a manifest cannot say. Its page on AGENTS.md has an
+# AGENT.md too, which that file does not look for.
+# That of Claude in the user's folder is read until Kilo has tried to bring over what is of Claude,
+# says the page below. KILO_DISABLE_CLAUDE_CODE_PROMPT leaves out both CLAUDE.md. KILO_CONFIG_DIR stands
+# here for the folder of the user (packages/core/src/global.ts), other than with the roles.
+# XDG_CONFIG_HOME moves it too, which a manifest cannot say.
+user = [".config/kilo/AGENTS.md"]
+user-fallback = [".claude/CLAUDE.md"]
+user-variable = "KILO_CONFIG_DIR"
+project = ["AGENTS.md"]
+project-fallback = ["CLAUDE.md"]
+read-in = "https://github.com/Kilo-Org/kilocode/blob/main/packages/kilo-docs/pages/customize/custom-instructions.md"
+
 [agents.kimchi]
 no-install = "a script or Homebrew, see github.com/getkimchi/kimchi."
 read-in = "https://github.com/getkimchi/kimchi"
@@ -369,6 +439,16 @@ keys = { name = "name", description = "description", tools = "tools" }
 empty-tools = "none"
 read-in = "https://moonshotai.github.io/kimi-code/en/customization/agents.md"
 
+[agents.kimi-code.instructions]
+# All of them, in each folder from the root of the repository to where it runs
+# (packages/agent-core-v2/src/agent/profile/context.ts, @moonshot-ai/kimi-code@2.11.1). Not here:
+# agents.md, which it takes where there is no AGENTS.md, and .agents/AGENTS.md of the user, which it
+# reads too, but KIMI_CODE_HOME does not move.
+user = [".kimi-code/AGENTS.md"]
+user-variable = "KIMI_CODE_HOME"
+project = [".kimi-code/AGENTS.md", "AGENTS.md"]
+read-in = "https://moonshotai.github.io/kimi-code/en/customization/agents.md"
+
 [agents.kiro]
 no-install = "a script, see kiro.dev/cli."
 read-in = "https://kiro.dev/docs/cli/acp/"
@@ -385,6 +465,16 @@ id = "name-or-path"
 first = "project"
 keys = { name = "name", description = "description", tools = "tools", model = "model" }
 read-in = "https://kiro.dev/docs/custom-agents/configuration-reference.md"
+
+[agents.kiro.instructions]
+# AGENTS.md is "always included", and those in folders below too. All of .kiro/steering is read, with any
+# names. Of a project the three are here that its page names and Kiro itself makes: they are "included in
+# every interaction by default", if they do not say another thing at their top. A custom agent gets the
+# files of steering only if it names them. KIRO_HOME moves .kiro, says
+# kiro.dev/docs/reference/cli-commands.md: a manifest cannot say that of a file in a folder below it.
+user = [".kiro/steering/AGENTS.md"]
+project = ["AGENTS.md", ".kiro/steering/product.md", ".kiro/steering/tech.md", ".kiro/steering/structure.md"]
+read-in = "https://kiro.dev/docs/steering.md"
 
 [agents.minimax-code]
 # The package of the registry gets this one by itself, into a folder of its own, when it is
@@ -422,6 +512,16 @@ new = { agent_type = "subagent" }
 empty-tools = "all"
 read-in = "https://docs.mistral.ai/vibe/code/cli/agents.md"
 
+[agents.mistral-vibe.instructions]
+# Both, and those of the folders above up to the one that the user trusts; none of a project that is
+# not trusted. Those of folders below when it reads a file there. The page only names AGENTS.md: where
+# it is, is in its source (load_user_doc and load_project_docs in
+# vibe/core/config/harness_files/_harness_manager.py, v3.2.9).
+user = [".vibe/AGENTS.md"]
+user-variable = "VIBE_HOME"
+project = ["AGENTS.md"]
+read-in = "https://docs.mistral.ai/vibe/code/cli/configuration"
+
 [agents.muse-code]
 no-install = "a script for each system, see dev.meta.ai/docs/muse-code."
 read-in = "https://dev.meta.ai/docs/muse-code"
@@ -436,6 +536,14 @@ id = "name"
 first = "project"
 keys = { name = "name", description = "description", tools = "tools", model = "model" }
 read-in = "https://dev.meta.ai/docs/muse-code/agents.md"
+
+[agents.muse-code.instructions]
+# The first that is there, in each folder up to the root of the repository, and none of a project that
+# is not trusted. The third is .agents/AGENTS.md and the fourth .claude/CLAUDE.md, which a manifest
+# cannot say. Rules of the user "always load", but the page does not say from which file.
+project = ["AGENTS.md"]
+project-fallback = ["CLAUDE.md"]
+read-in = "https://dev.meta.ai/docs/muse-code/configuration.md"
 
 [agents.nova]
 program = "nova"
@@ -509,6 +617,17 @@ keys = { name = "name", description = "description", tools = "tools", model = "m
 colours = ["red", "blue", "green", "yellow", "purple", "orange", "pink", "cyan"]
 read-in = "https://docs.qoder.com/cli/subagent.md"
 
+[agents.qoder.instructions]
+# All of them, from the folder where it runs up to the root of the repository, and those of a folder
+# below when it reads a file there. None of a project that is not trusted. It also reads the folders
+# .qoder/rules. `context.fileName` of its settings has other names than AGENTS.md, and
+# `agentsMdExcludes` leaves files out. That of the user is in the folder that QODER_CONFIG_DIR moves:
+# docs.qoder.com/cli/config-scope.md.
+user = [".qoder/AGENTS.md"]
+user-variable = "QODER_CONFIG_DIR"
+project = ["AGENTS.md", "AGENTS.local.md"]
+read-in = "https://docs.qoder.com/cli/memory.md"
+
 [agents.qwen-code]
 program = "qwen"
 read-in = "https://github.com/QwenLM/qwen-code/blob/main/docs/users/integration-zed.md"
@@ -526,6 +645,16 @@ keys = { name = "name", description = "description", tools = "tools", model = "m
 colours = ["red", "blue", "green", "yellow", "purple", "orange", "pink", "cyan"]
 empty-tools = "all"
 read-in = "https://github.com/QwenLM/qwen-code/blob/main/docs/users/features/sub-agents.md"
+
+[agents.qwen-code.instructions]
+# All of them, from the folder where it runs up to the root of the repository; QWEN.local.md only at
+# that root. None of a project that is not trusted (packages/core/src/memory/memoryDiscovery.ts and
+# utils/memory-constants.ts, v0.33.1). `context.fileName` of its settings has other names than the
+# first two. QWEN_HOME is in docs/users/configuration/settings.md.
+user = [".qwen/QWEN.md", ".qwen/AGENTS.md"]
+user-variable = "QWEN_HOME"
+project = ["QWEN.md", "AGENTS.md", ".qwen/QWEN.local.md"]
+read-in = "https://github.com/QwenLM/qwen-code/blob/main/docs/users/features/memory.md"
 
 [agents.sigit]
 program = "sigit"
@@ -591,6 +720,17 @@ first = "project"
 keys = { name = "name", description = "description", tools = "tools", model = "model" }
 empty-tools = "none"
 read-in = "https://github.com/can1357/oh-my-pi/blob/main/docs/task-agent-discovery.md"
+
+[own.omp.instructions]
+# One of the user: after these two, .agents/AGENTS.md, which a manifest cannot say
+# (packages/coding-agent/src/discovery/agents.ts, v19.8.15).
+# Nothing of a project, of which it takes one too, in this order: AGENTS.md in .omp, .claude/CLAUDE.md,
+# AGENTS.md in .agent and in .agents, AGENTS.md, CLAUDE.md. With only the first two of them here xmide
+# would say of most projects that there is none.
+user = [".omp/agent/AGENTS.md"]
+user-fallback = [".agent/AGENTS.md"]
+user-variable = "PI_CODING_AGENT_DIR"
+read-in = "https://github.com/can1357/oh-my-pi/blob/main/docs/context-files.md"
 
 [own.qoder-cn]
 name = "Qoder CN"

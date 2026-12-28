@@ -92,7 +92,9 @@ registry stops the script until `catalog.toml` says something of it.
   pages or the source of its maker. Only the names that it always looks for in the user's folder or
   that of the project are said, and only where the maker says which goes first. What more it reads,
   as in folders above, by an include or by its settings, is left out: xmide says that there may be
-  more. So far only Claude, Codex and OpenCode have it, and no agent needs a reason for having none.
+  more. An order of three or more, and a variable that moves a folder above that of the file, cannot be
+  said either: `catalog.toml` has it beside the table, and why Cursor has none. The agents without roles
+  were not read for this, and need no reason.
 - An agent has the generic icon unless `ICONS.md` says why it may have its own.
 - Commands and install lines were read in the pages of the makers, but for a few that
   `catalog.toml` names. They were not run, but for OpenCode, which was started with its line and

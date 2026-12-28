@@ -556,18 +556,57 @@ class Repository(unittest.TestCase):
     def test_which_files_with_instructions_are_named_is_as_it_was_read(self):
         # By hand, from the pages of the makers on 2026-12-28.
         read = {
+            "antigravity": {
+                "user": [".gemini/AGENTS.md", ".gemini/GEMINI.md", ".gemini/config/AGENTS.md", ".gemini/config/GEMINI.md"],
+                "project": ["AGENTS.md", "GEMINI.md", ".agents/AGENTS.md", ".agents/GEMINI.md"],
+            },
+            "auggie": {"project": ["AGENTS.md"], "project-fallback": ["CLAUDE.md"]},
             "claude": {
                 "user": [".claude/CLAUDE.md"],
                 "user-variable": "CLAUDE_CONFIG_DIR",
                 "project": ["CLAUDE.md", ".claude/CLAUDE.md", "CLAUDE.local.md"],
                 "project-fallback": ["AGENTS.md", ".claude/AGENTS.md"],
             },
+            "codebuddy-code": {"user": [".codebuddy/CODEBUDDY.md"]},
             "codex": {
                 "user": [".codex/AGENTS.override.md"],
                 "user-fallback": [".codex/AGENTS.md"],
                 "user-variable": "CODEX_HOME",
                 "project": ["AGENTS.override.md"],
                 "project-fallback": ["AGENTS.md"],
+            },
+            "gemini": {"user": [".gemini/GEMINI.md"], "project": ["GEMINI.md"]},
+            "grok-build": {
+                "user": [
+                    ".grok/AGENTS.md", ".grok/AGENT.md", ".grok/CLAUDE.md", ".grok/CLAUDE.local.md",
+                    ".claude/CLAUDE.md",
+                ],
+                "project": ["AGENTS.md", "AGENT.md", "CLAUDE.md", ".claude/CLAUDE.md"],
+            },
+            "kilo": {
+                "user": [".config/kilo/AGENTS.md"],
+                "user-fallback": [".claude/CLAUDE.md"],
+                "user-variable": "KILO_CONFIG_DIR",
+                "project": ["AGENTS.md"],
+                "project-fallback": ["CLAUDE.md"],
+            },
+            "kimi-code": {
+                "user": [".kimi-code/AGENTS.md"],
+                "user-variable": "KIMI_CODE_HOME",
+                "project": [".kimi-code/AGENTS.md", "AGENTS.md"],
+            },
+            "kiro": {
+                "user": [".kiro/steering/AGENTS.md"],
+                "project": [
+                    "AGENTS.md", ".kiro/steering/product.md", ".kiro/steering/tech.md", ".kiro/steering/structure.md",
+                ],
+            },
+            "mistral-vibe": {"user": [".vibe/AGENTS.md"], "user-variable": "VIBE_HOME", "project": ["AGENTS.md"]},
+            "muse-code": {"project": ["AGENTS.md"], "project-fallback": ["CLAUDE.md"]},
+            "omp": {
+                "user": [".omp/agent/AGENTS.md"],
+                "user-fallback": [".agent/AGENTS.md"],
+                "user-variable": "PI_CODING_AGENT_DIR",
             },
             "opencode": {
                 "user": [".config/opencode/AGENTS.md"],
@@ -576,7 +615,17 @@ class Repository(unittest.TestCase):
                 "project": ["AGENTS.md"],
                 "project-fallback": ["CLAUDE.md"],
             },
-        }
+            "qoder": {
+                "user": [".qoder/AGENTS.md"],
+                "user-variable": "QODER_CONFIG_DIR",
+                "project": ["AGENTS.md", "AGENTS.local.md"],
+            },
+            "qwen-code": {
+                "user": [".qwen/QWEN.md", ".qwen/AGENTS.md"],
+                "user-variable": "QWEN_HOME",
+                "project": ["QWEN.md", "AGENTS.md", ".qwen/QWEN.local.md"],
+            },
+        }  # fmt: skip
         said = {name: agent["instructions"] for name, agent in self.agents.items() if "instructions" in agent}
         self.assertEqual(said, read)
 

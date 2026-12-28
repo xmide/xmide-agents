@@ -18,6 +18,12 @@ type Case = (
 
 const CASES: &[Case] = &[
     (
+        "auggie",
+        &["site/AGENTS.md", "site/CLAUDE.md"],
+        &["site/CLAUDE.md"],
+    ),
+    ("auggie", &["site/CLAUDE.md"], &[]),
+    (
         "claude",
         &[
             "home/.claude/CLAUDE.md",
@@ -38,6 +44,7 @@ const CASES: &[Case] = &[
         &[],
     ),
     ("claude", &["moved/CLAUDE.md"], &[]),
+    ("codebuddy-code", &["home/.codebuddy/CODEBUDDY.md"], &[]),
     (
         "codex",
         &[
@@ -56,6 +63,91 @@ const CASES: &[Case] = &[
         ],
         &["site/AGENTS.md"],
     ),
+    ("gemini", &["home/.gemini/GEMINI.md", "site/GEMINI.md"], &[]),
+    (
+        "antigravity",
+        &[
+            "home/.gemini/AGENTS.md",
+            "home/.gemini/config/GEMINI.md",
+            "site/AGENTS.md",
+            "site/GEMINI.md",
+            "site/.agents/AGENTS.md",
+        ],
+        &[],
+    ),
+    (
+        "grok-build",
+        &[
+            "home/.grok/AGENTS.md",
+            "home/.grok/CLAUDE.md",
+            "home/.claude/CLAUDE.md",
+            "site/AGENTS.md",
+            "site/CLAUDE.md",
+            "site/.claude/CLAUDE.md",
+        ],
+        &[],
+    ),
+    (
+        "grok-build",
+        &["home/.claude/CLAUDE.md", "site/AGENT.md"],
+        &[],
+    ),
+    (
+        "kilo",
+        &["home/.claude/CLAUDE.md", "site/AGENTS.md", "site/CLAUDE.md"],
+        &["site/CLAUDE.md"],
+    ),
+    (
+        "kilo",
+        &[
+            "moved/AGENTS.md",
+            "home/.claude/CLAUDE.md",
+            "site/CLAUDE.md",
+        ],
+        &["home/.claude/CLAUDE.md"],
+    ),
+    (
+        "kimi-code",
+        &[
+            "home/.kimi-code/AGENTS.md",
+            "site/.kimi-code/AGENTS.md",
+            "site/AGENTS.md",
+        ],
+        &[],
+    ),
+    ("kimi-code", &["moved/AGENTS.md"], &[]),
+    (
+        "kiro",
+        &[
+            "home/.kiro/steering/AGENTS.md",
+            "site/AGENTS.md",
+            "site/.kiro/steering/tech.md",
+        ],
+        &[],
+    ),
+    (
+        "mistral-vibe",
+        &["home/.vibe/AGENTS.md", "site/AGENTS.md"],
+        &[],
+    ),
+    ("mistral-vibe", &["moved/AGENTS.md"], &[]),
+    (
+        "muse-code",
+        &["site/AGENTS.md", "site/CLAUDE.md"],
+        &["site/CLAUDE.md"],
+    ),
+    ("muse-code", &["site/CLAUDE.md"], &[]),
+    (
+        "omp",
+        &["home/.omp/agent/AGENTS.md", "home/.agent/AGENTS.md"],
+        &["home/.agent/AGENTS.md"],
+    ),
+    // Its variable does not move the second one.
+    (
+        "omp",
+        &["moved/AGENTS.md", "home/.agent/AGENTS.md"],
+        &["home/.agent/AGENTS.md"],
+    ),
     (
         "opencode",
         &["home/.claude/CLAUDE.md", "site/AGENTS.md", "site/CLAUDE.md"],
@@ -71,6 +163,28 @@ const CASES: &[Case] = &[
         ],
         &["home/.claude/CLAUDE.md"],
     ),
+    (
+        "qoder",
+        &[
+            "home/.qoder/AGENTS.md",
+            "site/AGENTS.md",
+            "site/AGENTS.local.md",
+        ],
+        &[],
+    ),
+    ("qoder", &["moved/AGENTS.md"], &[]),
+    (
+        "qwen-code",
+        &[
+            "home/.qwen/QWEN.md",
+            "home/.qwen/AGENTS.md",
+            "site/QWEN.md",
+            "site/AGENTS.md",
+            "site/.qwen/QWEN.local.md",
+        ],
+        &[],
+    ),
+    ("qwen-code", &["moved/QWEN.md"], &[]),
 ];
 
 #[test]

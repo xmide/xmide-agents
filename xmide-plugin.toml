@@ -43,6 +43,10 @@ first = "project"
 keys = { name = "name", description = "description", tools = "tools", model = "model", colour = "color" }
 colours = ["red", "blue", "green", "yellow", "purple", "orange", "pink", "cyan"]
 
+[contributes.agents.instructions]
+project = ["AGENTS.md"]
+project-fallback = ["CLAUDE.md"]
+
 [[contributes.agents]]
 id = "autohand"
 name = "Autohand Code"
@@ -121,6 +125,9 @@ id = "name"
 first = "project"
 keys = { name = "name", description = "description", tools = "tools", model = "model" }
 empty-tools = "none"
+
+[contributes.agents.instructions]
+user = [".codebuddy/CODEBUDDY.md"]
 
 [[contributes.agents]]
 id = "codex"
@@ -281,6 +288,10 @@ first = "user"
 keys = { name = "name", description = "description", tools = "tools", model = "model" }
 empty-tools = "none"
 
+[contributes.agents.instructions]
+user = [".gemini/GEMINI.md"]
+project = ["GEMINI.md"]
+
 # No install line: a script for each system, see docs.gitlab.com/user/gitlab_duo_cli. The package
 # of npm is not updated any more.
 [[contributes.agents]]
@@ -316,6 +327,10 @@ id = "name"
 first = "project"
 keys = { name = "name", description = "description", tools = "tools", model = "model" }
 
+[contributes.agents.instructions]
+user = [".gemini/AGENTS.md", ".gemini/GEMINI.md", ".gemini/config/AGENTS.md", ".gemini/config/GEMINI.md"]
+project = ["AGENTS.md", "GEMINI.md", ".agents/AGENTS.md", ".agents/GEMINI.md"]
+
 # No install line: a script or Homebrew, see goose-docs.ai/docs/getting-started/installation.
 [[contributes.agents]]
 id = "goose"
@@ -344,6 +359,10 @@ first = "project"
 keys = { name = "name", description = "description", tools = "tools", model = "model", colour = "color" }
 empty-tools = "all"
 colours = ["red", "blue", "green", "yellow", "purple", "orange", "pink", "cyan"]
+
+[contributes.agents.instructions]
+user = [".grok/AGENTS.md", ".grok/AGENT.md", ".grok/CLAUDE.md", ".grok/CLAUDE.local.md", ".claude/CLAUDE.md"]
+project = ["AGENTS.md", "AGENT.md", "CLAUDE.md", ".claude/CLAUDE.md"]
 
 # No install line: a script or Homebrew, see harnlang.com.
 [[contributes.agents]]
@@ -402,6 +421,13 @@ keys = { name = "name", description = "description", model = "model", colour = "
 colours = "hex"
 new = { mode = "subagent" }
 
+[contributes.agents.instructions]
+user = [".config/kilo/AGENTS.md"]
+user-fallback = [".claude/CLAUDE.md"]
+user-variable = "KILO_CONFIG_DIR"
+project = ["AGENTS.md"]
+project-fallback = ["CLAUDE.md"]
+
 # No install line: a script or Homebrew, see github.com/getkimchi/kimchi.
 [[contributes.agents]]
 id = "kimchi"
@@ -430,6 +456,11 @@ first = "project"
 keys = { name = "name", description = "description", tools = "tools" }
 empty-tools = "none"
 
+[contributes.agents.instructions]
+user = [".kimi-code/AGENTS.md"]
+user-variable = "KIMI_CODE_HOME"
+project = [".kimi-code/AGENTS.md", "AGENTS.md"]
+
 # No install line: a script, see kiro.dev/cli.
 [[contributes.agents]]
 id = "kiro"
@@ -447,6 +478,10 @@ project = [".kiro/agents"]
 id = "name-or-path"
 first = "project"
 keys = { name = "name", description = "description", tools = "tools", model = "model" }
+
+[contributes.agents.instructions]
+user = [".kiro/steering/AGENTS.md"]
+project = ["AGENTS.md", ".kiro/steering/product.md", ".kiro/steering/tech.md", ".kiro/steering/structure.md"]
 
 # Minion Code installs a command mcode too.
 [[contributes.agents]]
@@ -489,6 +524,11 @@ keys = { name = "display_name", description = "description", instructions = "ins
 empty-tools = "all"
 new = { agent_type = "subagent" }
 
+[contributes.agents.instructions]
+user = [".vibe/AGENTS.md"]
+user-variable = "VIBE_HOME"
+project = ["AGENTS.md"]
+
 # No install line: a script for each system, see dev.meta.ai/docs/muse-code.
 [[contributes.agents]]
 id = "muse-code"
@@ -506,6 +546,10 @@ project = [".agents/agents"]
 id = "name"
 first = "project"
 keys = { name = "name", description = "description", tools = "tools", model = "model" }
+
+[contributes.agents.instructions]
+project = ["AGENTS.md"]
+project-fallback = ["CLAUDE.md"]
 
 [[contributes.agents]]
 id = "nova"
@@ -533,6 +577,11 @@ id = "name"
 first = "project"
 keys = { name = "name", description = "description", tools = "tools", model = "model" }
 empty-tools = "none"
+
+[contributes.agents.instructions]
+user = [".omp/agent/AGENTS.md"]
+user-fallback = [".agent/AGENTS.md"]
+user-variable = "PI_CODING_AGENT_DIR"
 
 [[contributes.agents]]
 id = "opencode"
@@ -601,6 +650,11 @@ first = "project"
 keys = { name = "name", description = "description", tools = "tools", model = "model", colour = "color" }
 colours = ["red", "blue", "green", "yellow", "purple", "orange", "pink", "cyan"]
 
+[contributes.agents.instructions]
+user = [".qoder/AGENTS.md"]
+user-variable = "QODER_CONFIG_DIR"
+project = ["AGENTS.md", "AGENTS.local.md"]
+
 # Its maker keeps the package of npm for those who need it, and prefers a script for each system:
 # docs.qoder.cn/cli/installation.
 [[contributes.agents]]
@@ -630,6 +684,11 @@ first = "project"
 keys = { name = "name", description = "description", tools = "tools", model = "model", colour = "color" }
 empty-tools = "all"
 colours = ["red", "blue", "green", "yellow", "purple", "orange", "pink", "cyan"]
+
+[contributes.agents.instructions]
+user = [".qwen/QWEN.md", ".qwen/AGENTS.md"]
+user-variable = "QWEN_HOME"
+project = ["QWEN.md", "AGENTS.md", ".qwen/QWEN.local.md"]
 
 [[contributes.agents]]
 id = "sigit"
