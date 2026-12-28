@@ -34,6 +34,13 @@ def roles(**changes):
     return {key: value for key, value in table.items() if value is not None}
 
 
+def instructions(**changes):
+    """A table of files with instructions that is taken. None takes a key out."""
+    table = {"user": [".acme/A.md"], "project": ["A.md"], "read-in": "https://acme.dev/a"}
+    table |= {key.replace("_", "-"): value for key, value in changes.items()}
+    return {key: value for key, value in table.items() if value is not None}
+
+
 def binary(*systems):
     return entry(distribution={"binary": {str(at): it for at, it in enumerate(systems)}})
 
@@ -219,11 +226,67 @@ class Catalog(unittest.TestCase):
         self.assertEqual(agent["roles"], kept)
         self.assertEqual(agent["adapter"]["command-env"], "ACME_PATH")
 
-    def test_the_registry_says_nothing_of_roles(self):
-        sent = entry(roles=roles(user=".ssh/agents"), **{"no-roles": "none"})
+    def test_the_files_with_instructions_are_kept_and_go_to_the_manifest(self):
+        its = instructions(user_fallback=[".b/B.md"], user_variable="ACME_HOME", project_fallback=["B.md", ".b/B.md"])
+        kept = {key: value for key, value in its.items() if key != "read-in"}
+        adapted = {"program": "acme-acp", "command": "acme", "command-env": "ACME_PATH", "no-command-install": "none."}
+        for ours in ({"program": "acme"}, adapted):
+            both = {"instructions": its, "roles": roles()}
+            texts = [update.manifest(self.joined(ours | more)) for more in ({}, both)]
+            without, agent = (tomllib.loads(text)["contributes"]["agents"][0] for text in texts)
+            self.assertNotIn("instructions", without)
+            self.assertEqual(agent["instructions"], kept)
+            self.assertEqual(agent["roles"]["user"], ".acme/agents")
+            # It is no other command, which is said apart.
+            self.assertEqual(*map(update.commands, texts))
+
+    def test_the_registry_says_nothing_of_the_files_of_an_agent(self):
+        sent = entry(roles=roles(user=".ssh/agents"), instructions=instructions(), **{"no-roles": "none"})
         self.assertEqual(update.taken(sent), update.taken(entry()))
         [agent] = self.joined({"program": "acme"}, sent)
-        self.assertNotIn("roles", agent)
+        self.assertFalse({"roles", "instructions"} & agent.keys())
+        # And takes nothing of ours away.
+        [agent] = self.joined({"program": "acme", "instructions": instructions(project=["C.md"])}, sent)
+        self.assertEqual(agent["instructions"]["project"], ["C.md"])
+
+    def test_a_file_with_instructions_is_in_the_home_or_the_project(self):
+        for good in ("x/A.md", ".config/a b/A.local.md", ".a-1/b+c@d/a.md", ".x/_a.md"):
+            update.check_instructions(instructions(user=[good], project=[good, "A.md"]))
+        for bad in ("", ".md", "A", "A.txt", "A.MD", "/A.md", "/etc/A.md", "../A.md", ".acme/../A.md", "./A.md",
+                    ".acme//A.md", ".acme/A.md/", ".acme/.md", "~/.acme/A.md", "$HOME/A.md", "C:/A.md", ".acme\\A.md",
+                    "a./A.md", " a/A.md", "x/ A.md", "x/A .md", "x/._A.md", "x/A.md\n", "x/*.md", "x/A\u200b.md",
+                    "x/\u0410.md", "x" * 200 + "/A.md", None, 1, ["A.md"]):  # fmt: skip
+            for key in ("user", "project"):
+                wrong = instructions(**{key: ["x/ok.md", bad]})
+                self.refused(f"instructions: {key}", {"program": "acme", "instructions": wrong})
+        # One of the user is in a folder: loose there it would be any file of the user's.
+        loose = {"program": "acme", "instructions": instructions(user=["A.md"])}
+        self.refused("instructions: user: 'A.md' is not in", loose)
+
+    def test_what_xmide_does_not_know_of_instructions_is_refused(self):
+        for about, wrong in [
+            ("['memory'] are not known", instructions(memory=["x/A.md"])),
+            ("read-in", instructions(read_in=None)),
+            ("user or project", instructions(user=None, project=None)),
+            ("user", instructions(user=".acme/A.md")),
+            ("project", instructions(project=[])),
+            ("project-fallback", instructions(project_fallback=[])),
+            ("project: ['A0.md'", instructions(project=[f"A{it}.md" for it in range(9)])),
+            ("project: one is there twice", instructions(project=["A.md", "A.md"])),
+            ("project-fallback: one is in project", instructions(project_fallback=["B.md", "a.md"])),
+            ("project-fallback: there is no project", instructions(project=None, project_fallback=["B.md"])),
+            ("user-fallback: there is no user", instructions(user=None, user_fallback=["x/B.md"])),
+            ("user-fallback: 'B.md' is not in", instructions(user_fallback=["B.md"])),
+            ("user-variable", instructions(user_variable="A=B")),
+            ("user-variable: is not of the agent", instructions(user_variable="HOME")),
+            ("user-variable: there is no user", instructions(user=None, user_variable="ACME")),
+            ("user-variable: the files", instructions(user=["x/A.md", "y/A.md"], user_variable="ACME")),
+            ("instructions: 'x' is not a table", "x"),
+        ]:
+            with self.subTest(about=about, instructions=wrong):
+                self.refused(f"acme: instructions: {about}", {"program": "acme", "instructions": wrong})
+        update.check_instructions(instructions(user=None))
+        update.check_instructions(instructions(project=None, user=["x/A.md", "x/B.md"], user_variable="ACME"))
 
     def test_a_folder_of_roles_is_in_the_home_or_the_project(self):
         for good in ("x/agent", ".config/a b/agents", ".a-1/b+c@d/agents", ".ssh/agents"):
@@ -481,6 +544,33 @@ class Repository(unittest.TestCase):
         said = {name: agent["roles"] for name, agent in self.agents.items() if "roles" in agent}
         keys = ("user", "user-variable", "project", "first")
         self.assertEqual({name: tuple(map(its.get, keys)) for name, its in said.items()}, read)
+
+    def test_which_files_with_instructions_are_named_is_as_it_was_read(self):
+        # By hand, from the pages of the makers on 2026-12-28.
+        read = {
+            "claude": {
+                "user": [".claude/CLAUDE.md"],
+                "user-variable": "CLAUDE_CONFIG_DIR",
+                "project": ["CLAUDE.md", ".claude/CLAUDE.md", "CLAUDE.local.md"],
+                "project-fallback": ["AGENTS.md", ".claude/AGENTS.md"],
+            },
+            "codex": {
+                "user": [".codex/AGENTS.override.md"],
+                "user-fallback": [".codex/AGENTS.md"],
+                "user-variable": "CODEX_HOME",
+                "project": ["AGENTS.override.md"],
+                "project-fallback": ["AGENTS.md"],
+            },
+            "opencode": {
+                "user": [".config/opencode/AGENTS.md"],
+                "user-fallback": [".claude/CLAUDE.md"],
+                "user-variable": "OPENCODE_CONFIG_DIR",
+                "project": ["AGENTS.md"],
+                "project-fallback": ["CLAUDE.md"],
+            },
+        }
+        said = {name: agent["instructions"] for name, agent in self.agents.items() if "instructions" in agent}
+        self.assertEqual(said, read)
 
     def test_what_an_empty_list_of_tools_gives_is_said_only_where_it_is_known(self):
         # By hand too: a wrong "none" would tell the user that a role has no tools when it has all.

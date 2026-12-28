@@ -1,0 +1,139 @@
+//! That the code of xmide takes, of the files with instructions, those that the pages of the makers
+//! say, by the keys of the manifest. The files are ours, in a folder of the test: nothing of the
+//! user is looked at, and no agent is started.
+
+use std::path::{Path, PathBuf};
+
+use xm_agents::{InstructionList, InstructionRule, InstructionRules, InstructionState};
+
+use crate::roles::{Folder, put};
+
+/// An agent, the files that are there, and those of them that it does not take. Those of the user
+/// are in `home`, or in `moved`, where the agent's variable leads.
+type Case = (
+    &'static str,
+    &'static [&'static str],
+    &'static [&'static str],
+);
+
+const CASES: &[Case] = &[
+    (
+        "claude",
+        &[
+            "home/.claude/CLAUDE.md",
+            "site/.claude/CLAUDE.md",
+            "site/CLAUDE.local.md",
+            "site/AGENTS.md",
+        ],
+        &["site/AGENTS.md"],
+    ),
+    // That of the user keeps it from nothing of the project.
+    (
+        "claude",
+        &[
+            "home/.claude/CLAUDE.md",
+            "site/AGENTS.md",
+            "site/.claude/AGENTS.md",
+        ],
+        &[],
+    ),
+    ("claude", &["moved/CLAUDE.md"], &[]),
+    (
+        "codex",
+        &[
+            "home/.codex/AGENTS.override.md",
+            "home/.codex/AGENTS.md",
+            "site/AGENTS.md",
+        ],
+        &["home/.codex/AGENTS.md"],
+    ),
+    (
+        "codex",
+        &[
+            "moved/AGENTS.md",
+            "site/AGENTS.override.md",
+            "site/AGENTS.md",
+        ],
+        &["site/AGENTS.md"],
+    ),
+    (
+        "opencode",
+        &["home/.claude/CLAUDE.md", "site/AGENTS.md", "site/CLAUDE.md"],
+        &["site/CLAUDE.md"],
+    ),
+    // Its variable does not move the file of Claude.
+    (
+        "opencode",
+        &[
+            "moved/AGENTS.md",
+            "home/.claude/CLAUDE.md",
+            "site/CLAUDE.md",
+        ],
+        &["home/.claude/CLAUDE.md"],
+    ),
+];
+
+#[test]
+fn the_files_that_an_agent_takes_are_those_its_maker_says() {
+    let plugin = crate::loaded();
+    let agents = plugin.manifest().agents.iter();
+    let agents: Vec<_> = agents.filter(|it| it.instructions.is_some()).collect();
+    let with: Vec<_> = agents.iter().map(|it| it.id.as_str()).collect();
+    let mut tried: Vec<_> = CASES.iter().map(|it| it.0).collect();
+    tried.dedup();
+    assert_eq!(tried, with);
+
+    let all = Folder::new("instructions");
+    for (at, (agent, there, not_taken)) in CASES.iter().enumerate() {
+        let its = agents.iter().find(|it| it.id == *agent).unwrap();
+        let its = its.instructions.clone().unwrap();
+        let rules = InstructionRules {
+            user: its.user,
+            user_fallback: its.user_fallback,
+            user_variable: its.user_variable,
+            project: its.project,
+            project_fallback: its.project_fallback,
+        };
+        let folder = all.0.join(at.to_string());
+        put(&folder.join("site"), "readme.txt", "x");
+        for file in *there {
+            let path = folder.join(file);
+            let name = path.file_name().unwrap().to_str().unwrap();
+            put(path.parent().unwrap(), name, "Be kind.\n");
+        }
+        let moved = folder.join("moved");
+        let variable = moved.is_dir().then(|| moved.into_os_string());
+        let home = folder.join("home");
+        let roots = [folder.join("site")];
+        let list = InstructionList::look(&rules, Some(&home), Ok(variable), &roots);
+
+        let files = list.places.iter().flat_map(|it| &it.files);
+        let files = files.filter(|it| it.state != InstructionState::NotThere);
+        let said = |path: &Path| path.strip_prefix(&folder).unwrap().to_path_buf();
+        let (counts, rest): (Vec<_>, Vec<_>) =
+            files.partition(|it| it.rule == Some(InstructionRule::Counts));
+        let sorted = |files: Vec<PathBuf>| {
+            let mut files = files;
+            files.sort();
+            files
+        };
+        let found = |files: Vec<&xm_agents::InstructionFile>| {
+            sorted(files.iter().map(|it| said(&it.path)).collect())
+        };
+        for file in &rest {
+            let is_beside = matches!(file.rule, Some(InstructionRule::NotBeside(_)));
+            assert!(is_beside, "{agent}: {file:?}");
+        }
+        let taken = there.iter().filter(|it| !not_taken.contains(it));
+        assert_eq!(
+            found(counts),
+            sorted(taken.map(PathBuf::from).collect()),
+            "{agent}, {at}"
+        );
+        assert_eq!(
+            found(rest),
+            sorted(not_taken.iter().map(PathBuf::from).collect()),
+            "{agent}, {at}"
+        );
+    }
+}

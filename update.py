@@ -109,8 +109,14 @@ ROLE_KEYS = (
     "format", "user", "user-variable", "project", "id", "path-separator", "endings", "first",
     "keys", "empty-tools", "colours", "new",
 )  # fmt: skip
+# The files with instructions that an agent reads by itself (manifest/agent_instructions.rs there). In
+# the order in which they are written.
+INSTRUCTION_KEYS = ("user", "user-fallback", "user-variable", "project", "project-fallback")
+INSTRUCTION_FILE = re.compile(
+    r"(?:(?! )[A-Za-z0-9 ._+@-]*[A-Za-z0-9_+@-]/)*(?! |\._)[A-Za-z0-9 ._+@-]*[A-Za-z0-9_+@-]\.md"
+)
 # What is kept in catalog.toml only.
-OUR_ROLE_KEYS = {"read-in"}
+OUR_KEYS = {"read-in"}
 # Why an agent has no roles: it has none, a manifest cannot say them, or not enough is known.
 NO_ROLES = {"none", "cannot", "unknown"}
 
@@ -118,7 +124,7 @@ NO_ROLES = {"none", "cannot", "unknown"}
 KEYS = {
     "id", "name", "program", "args", "env", "install", "no-install", "command",
     "command-env", "command-install", "no-command-install", "terminal", "note", "read-in",
-    "roles",
+    "roles", "instructions",
 }  # fmt: skip
 SVG = "{http://www.w3.org/2000/svg}"
 DRAWN = {
@@ -197,9 +203,16 @@ def a_list(what, values, most):
     return values
 
 
-def check_folder(what, folder):
-    if len(text(what, folder, FOLDER)) > MAX_FOLDER:
+def check_folder(what, folder, form=FOLDER):
+    if len(text(what, folder, form)) > MAX_FOLDER:
         raise Wrong(f"{what}: longer than {MAX_FOLDER} characters")
+
+
+def check_user_variable(its):
+    if text("user-variable", its["user-variable"], VARIABLE) in {"HOME", "PATH"}:
+        raise Wrong("user-variable: is not of the agent")
+    if "user" not in its:
+        raise Wrong("user-variable: there is no user")
 
 
 def check_role_keys(roles, ending):
@@ -234,7 +247,7 @@ def check_role_keys(roles, ending):
 
 def check_roles(roles):
     """Where the subagents of an agent are and how they are written: the IDE reads and writes there."""
-    if unknown := a_table("roles", roles).keys() - OUR_ROLE_KEYS - set(ROLE_KEYS):
+    if unknown := a_table("roles", roles).keys() - OUR_KEYS - set(ROLE_KEYS):
         raise Wrong(f"{sorted(unknown)} are not known")
     ending = ENDINGS[one_of("format", roles.get("format"), ENDINGS)]
     one_of("id", roles.get("id"), {"name", "path", "name-or-path"})
@@ -244,10 +257,7 @@ def check_roles(roles):
     if "user" in roles:
         check_folder("user", roles["user"])
     if "user-variable" in roles:
-        if text("user-variable", roles["user-variable"], VARIABLE) in {"HOME", "PATH"}:
-            raise Wrong("user-variable: is not of the agent")
-        if "user" not in roles:
-            raise Wrong("user-variable: there is no user")
+        check_user_variable(roles)
     if "project" in roles:
         for folder in a_list("project", roles["project"], MAX_FOLDERS):
             check_folder("project", folder)
@@ -262,6 +272,32 @@ def check_roles(roles):
             if not text("endings", end, WORD).startswith(".") or not end.endswith(ending):
                 raise Wrong(f"endings: {end!r} does not start with . and end in {ending}")
     check_role_keys(roles, ending)
+
+
+def check_instructions(its):
+    """Which files an agent reads by itself: the IDE looks whether they are there, and opens them."""
+    if unknown := a_table("instructions", its).keys() - OUR_KEYS - set(INSTRUCTION_KEYS):
+        raise Wrong(f"{sorted(unknown)} are not known")
+    text("read-in", its.get("read-in"), URL)
+    if not its.keys() & {"user", "project"}:
+        raise Wrong("user or project: one of them is needed")
+    for key in INSTRUCTION_KEYS:
+        if key in its and key != "user-variable":
+            for file in a_list(key, its[key], MAX_FOLDERS):
+                check_folder(key, file, INSTRUCTION_FILE)
+                if key.startswith("user") and "/" not in file:
+                    raise Wrong(f"{key}: {file!r} is not in a folder of the user's")
+    for key in ("user", "project"):
+        if other := its.get(f"{key}-fallback"):
+            if key not in its:
+                raise Wrong(f"{key}-fallback: there is no {key}")
+            # On most disks of macOS and Windows they are one also if they are written another way.
+            if {it.lower() for it in its[key]} & {it.lower() for it in other}:
+                raise Wrong(f"{key}-fallback: one is in {key} already")
+    if "user-variable" in its:
+        check_user_variable(its)
+        if len({file.rsplit("/", 1)[0] for file in its["user"]}) > 1:
+            raise Wrong("user-variable: the files of user are not in one folder")
 
 
 def check_install(line):
@@ -397,11 +433,12 @@ def joined(key, entry, ours):
         raise Wrong("command: is missing")
     if "terminal" in agent:
         check_terminal(agent)
-    if "roles" in agent:
-        try:
-            check_roles(agent["roles"])
-        except Wrong as wrong:
-            raise Wrong(f"roles: {wrong}") from None
+    for key, check in (("roles", check_roles), ("instructions", check_instructions)):
+        if key in agent:
+            try:
+                check(agent[key])
+            except Wrong as wrong:
+                raise Wrong(f"{key}: {wrong}") from None
     for line, reason in pairs:
         if (line in agent) == (reason in agent):
             raise Wrong(f"{line} or {reason}: one of them is needed")
@@ -415,6 +452,15 @@ def joined(key, entry, ours):
 
 def table(values):
     return "{ " + ", ".join(f"{key} = {json.dumps(value)}" for key, value in values.items()) + " }"
+
+
+def its_table(agent, name, keys):
+    """The lines of the table `name` of an agent, if it has one."""
+    if name not in agent:
+        return []
+    said = [(key, agent[name][key]) for key in keys if key in agent[name]]
+    said = [f"{key} = {table(it) if isinstance(it, dict) else json.dumps(it)}" for key, it in said]
+    return ["", f"[contributes.agents.{name}]", *said]
 
 
 def written(agent, drawn):
@@ -441,18 +487,14 @@ def written(agent, drawn):
     if dark in drawn:
         lines.append(f"icon_dark = {json.dumps(dark)}")
     terminal = [f"terminal = {json.dumps(agent['terminal'])}"] if "terminal" in agent else []
-    roles = agent.get("roles", {})
-    if roles:
-        said = [(key, roles[key]) for key in ROLE_KEYS if key in roles]
-        said = [f"{key} = {table(it) if isinstance(it, dict) else json.dumps(it)}" for key, it in said]
-        roles = ["", "[contributes.agents.roles]", *said]
+    files = its_table(agent, "roles", ROLE_KEYS) + its_table(agent, "instructions", INSTRUCTION_KEYS)
     if "command" not in agent:
-        return [*lines, *speaks("install"), *terminal, *roles]
+        return [*lines, *speaks("install"), *terminal, *files]
     lines.append(f"program = {json.dumps(agent['command'])}")
     if "command-install" in agent:
         lines.append(f"install = {json.dumps(agent['command-install'])}")
     lines += [*terminal, "", "[contributes.agents.adapter]", *speaks("install")]
-    return [*lines, f"command-env = {json.dumps(agent['command-env'])}", *roles]
+    return [*lines, f"command-env = {json.dumps(agent['command-env'])}", *files]
 
 
 def without_roles(reasons, ours):
@@ -563,9 +605,10 @@ def icons(agents, folder):
 
 
 def commands(text):
-    """What is run for each agent of a manifest: all but how it looks and its roles."""
+    """What is run for each agent of a manifest: all but how it looks and where its files are."""
     agents = tomllib.loads(text).get("contributes", {}).get("agents", [])
-    return {it["id"]: {key: it[key] for key in it.keys() - {"name", "icon", "icon_dark", "roles"}} for it in agents}
+    others = {"name", "icon", "icon_dark", "roles", "instructions"}
+    return {it["id"]: {key: it[key] for key in it.keys() - others} for it in agents}
 
 
 def other_interfaces(before, after):

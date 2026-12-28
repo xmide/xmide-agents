@@ -2,6 +2,7 @@
 //! that does it in xmide. What is in the catalog is checked by `test_update.py`.
 #![cfg(test)]
 
+mod instructions;
 mod roles;
 
 use std::path::Path;

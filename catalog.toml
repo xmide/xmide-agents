@@ -24,6 +24,10 @@
 #       tools, or "none" of its own. It is only here if the maker says it of such a list, or its
 #       source shows it. Without it xmide says that it is not known: a wrong "none" would be worse.
 #       Not for the manifest is read-in, the page where it was read.
+#   instructions   the files with instructions that it reads by itself: the table instructions of the
+#       manifest (decision-145 of xmide), with the same keys, and read-in. All of `user` and `project`
+#       are read, and those of a fallback only where there is none of the first. Only of Claude, Codex
+#       and OpenCode yet: that another has none here says nothing of it.
 #
 # npm 12 does not run the install scripts of packages, unless --allow-scripts names them: it is
 # in the lines of those that do not work without theirs. npm 11 has the option too
@@ -33,9 +37,9 @@
 # as their packages have it. Not known: Autohand Code, which has one that was not read, and what
 # the dependencies of the others lose.
 #
-# Everything was read on 2026-12-26. Nothing was run but OpenCode, and nothing installed. The
-# arguments of Corust, Cursor, Kimchi and Muse Code are those of the registry: no page of their
-# makers was found that has them.
+# Everything was read on 2026-12-26, but the files with instructions on 2026-12-28. Nothing was run
+# but OpenCode, and nothing installed. The arguments of Corust, Cursor, Kimchi and Muse Code are those
+# of the registry: no page of their makers was found that has them.
 #
 # The own interface was looked at for all. Those without terminal here open it with their command
 # alone, as their makers write, but for: DeepAgents and GLM Agent, whose programs only speak the
@@ -121,6 +125,19 @@ colours = ["red", "blue", "green", "yellow", "purple", "orange", "pink", "cyan"]
 empty-tools = "none"
 read-in = "https://code.claude.com/docs/en/sub-agents"
 
+[agents.claude-acp.instructions]
+# From 2.1.277, in some sessions only from 2.1.281, it reads both AGENTS.md if there is none of the
+# three, here or in a folder above, says "When Claude Code reads AGENTS.md" in the page below. Its
+# setting Project instructions changes that.
+# The adapter finds none itself: it runs the user's own claude, with the settings of the user, the
+# project and local ones (settingSources in src/v1/acp-agent.ts, 0.120.1), unless who speaks to it says
+# others, which xmide does not. So they are the same files, by the source; it was not tried.
+user = [".claude/CLAUDE.md"]
+user-variable = "CLAUDE_CONFIG_DIR"
+project = ["CLAUDE.md", ".claude/CLAUDE.md", "CLAUDE.local.md"]
+project-fallback = ["AGENTS.md", ".claude/AGENTS.md"]
+read-in = "https://code.claude.com/docs/en/memory"
+
 [agents.cline]
 program = "cline"
 read-in = "https://docs.cline.bot/usage/acp.md"
@@ -159,6 +176,19 @@ id = "name"
 first = "project"
 keys = { name = "name", description = "description", instructions = "developer_instructions", model = "model" }
 read-in = "https://learn.chatgpt.com/docs/agent-configuration/subagents"
+
+[agents.codex-acp.instructions]
+# One of the two in each place. Of the user it is the first with something in it
+# (codex-rs/codex-home/src/instructions/mod.rs), of a project the first that is there, and none if the
+# user said not to trust it (codex-rs/core/src/agents_md.rs, rust-v0.180.0).
+# The adapter finds none itself: it runs the user's own codex as app-server (CODEX_PATH in
+# src/index.ts, 2.18.0). So they are the same files, by the source; it was not tried.
+user = [".codex/AGENTS.override.md"]
+user-fallback = [".codex/AGENTS.md"]
+user-variable = "CODEX_HOME"
+project = ["AGENTS.override.md"]
+project-fallback = ["AGENTS.md"]
+read-in = "https://learn.chatgpt.com/docs/agent-configuration/agents-md"
 
 [agents.cortex-code]
 no-install = "a script for each system, see docs.snowflake.com."
@@ -419,6 +449,18 @@ keys = { name = "name", description = "description", model = "model", colour = "
 colours = "hex"
 new = { mode = "subagent" }
 read-in = "https://opencode.ai/docs/agents"
+
+[agents.opencode.instructions]
+# Version 2, as the roles: one in each place, also if there is nothing in it. That of Claude is in the
+# user's folder whatever CLAUDE_CONFIG_DIR says (packages/core/src/config/plugin/instruction.ts and
+# session/instructions.ts, v2.6.7). XDG_CONFIG_HOME moves its own too, which a manifest cannot say.
+# OPENCODE_DISABLE_CLAUDE_CODE_PROMPT leaves out both CLAUDE.md.
+user = [".config/opencode/AGENTS.md"]
+user-fallback = [".claude/CLAUDE.md"]
+user-variable = "OPENCODE_CONFIG_DIR"
+project = ["AGENTS.md"]
+project-fallback = ["CLAUDE.md"]
+read-in = "https://opencode.ai/docs/instructions"
 
 [agents.pi-acp]
 id = "pi"

@@ -218,6 +218,7 @@ fn rules(its: &AgentRolesContribution) -> RoleRules {
         path_separator: its.path_separator.clone(),
         endings: its.endings.clone(),
         is_user_first: its.first == AgentRoleOwner::User,
+        session_option: its.session_option.clone(),
     }
 }
 
@@ -234,10 +235,10 @@ fn whole(head: &str, format: RoleFormat) -> String {
 }
 
 /// A folder that goes with the test.
-struct Folder(PathBuf);
+pub(crate) struct Folder(pub(crate) PathBuf);
 
 impl Folder {
-    fn new(name: &str) -> Self {
+    pub(crate) fn new(name: &str) -> Self {
         let path = env::temp_dir().join(format!("xmide-agents-check-{name}-{}", process::id()));
         fs::create_dir_all(&path).unwrap();
         Self(path.canonicalize().unwrap())
@@ -250,7 +251,7 @@ impl Drop for Folder {
     }
 }
 
-fn put(folder: &Path, name: &str, text: &str) {
+pub(crate) fn put(folder: &Path, name: &str, text: &str) {
     fs::create_dir_all(folder).unwrap();
     fs::write(folder.join(name), text).unwrap();
 }

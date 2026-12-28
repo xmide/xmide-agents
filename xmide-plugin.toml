@@ -88,6 +88,12 @@ keys = { name = "name", description = "description", tools = "tools", model = "m
 empty-tools = "none"
 colours = ["red", "blue", "green", "yellow", "purple", "orange", "pink", "cyan"]
 
+[contributes.agents.instructions]
+user = [".claude/CLAUDE.md"]
+user-variable = "CLAUDE_CONFIG_DIR"
+project = ["CLAUDE.md", ".claude/CLAUDE.md", "CLAUDE.local.md"]
+project-fallback = ["AGENTS.md", ".claude/AGENTS.md"]
+
 [[contributes.agents]]
 id = "cline"
 name = "Cline"
@@ -136,6 +142,13 @@ project = [".codex/agents"]
 id = "name"
 first = "project"
 keys = { name = "name", description = "description", instructions = "developer_instructions", model = "model" }
+
+[contributes.agents.instructions]
+user = [".codex/AGENTS.override.md"]
+user-fallback = [".codex/AGENTS.md"]
+user-variable = "CODEX_HOME"
+project = ["AGENTS.override.md"]
+project-fallback = ["AGENTS.md"]
 
 # It uses the default connection of its settings: the protocol gives no way to sign in.
 # No install line: a script for each system, see docs.snowflake.com.
@@ -539,6 +552,13 @@ first = "project"
 keys = { name = "name", description = "description", model = "model", colour = "color" }
 colours = "hex"
 new = { mode = "subagent" }
+
+[contributes.agents.instructions]
+user = [".config/opencode/AGENTS.md"]
+user-fallback = [".claude/CLAUDE.md"]
+user-variable = "OPENCODE_CONFIG_DIR"
+project = ["AGENTS.md"]
+project-fallback = ["CLAUDE.md"]
 
 # An adapter, without its own table: it runs the pi of PATH and cannot be told of another. It
 # needs pi 0.99 or later: npm install -g --ignore-scripts @earendil-works/pi-coding-agent
