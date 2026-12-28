@@ -107,7 +107,7 @@ PARTS = {"name", "description", "instructions", "tools", "model", "colour"}
 # In the order in which they are written.
 ROLE_KEYS = (
     "format", "user", "user-variable", "project", "id", "path-separator", "endings", "first",
-    "keys", "empty-tools", "colours", "new",
+    "session-option", "keys", "empty-tools", "colours", "new",
 )  # fmt: skip
 # The files with instructions that an agent reads by itself (manifest/agent_instructions.rs there). In
 # the order in which they are written.
@@ -265,6 +265,8 @@ def check_roles(roles):
     if ("first" in roles) != ("user" in roles and "project" in roles):
         raise Wrong("first: is needed with user and project, and only then")
     one_of("first", roles.get("first", "project"), {"user", "project"})
+    if "session-option" in roles:
+        text("session-option", roles["session-option"], WORD)
     if "path-separator" in roles:
         text("path-separator", roles["path-separator"], SEPARATOR)
     if "endings" in roles:

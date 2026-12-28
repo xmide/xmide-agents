@@ -23,6 +23,9 @@
 #       `empty-tools` is what the agent makes of a list of tools with nothing in it, `[]`: "all" its
 #       tools, or "none" of its own. It is only here if the maker says it of such a list, or its
 #       source shows it. Without it xmide says that it is not known: a wrong "none" would be worse.
+#       `session-option` is the id of the option of a session by which a chat takes a role, in the
+#       source of what speaks the protocol. Only of Claude and OpenCode yet: that another has none
+#       here says nothing of it, but for Codex.
 #       Not for the manifest is read-in, the page where it was read.
 #   instructions   the files with instructions that it reads by itself: the table instructions of the
 #       manifest (decision-145 of xmide), with the same keys, and read-in. All of `user` and `project`
@@ -37,9 +40,9 @@
 # as their packages have it. Not known: Autohand Code, which has one that was not read, and what
 # the dependencies of the others lose.
 #
-# Everything was read on 2026-12-26, but the files with instructions on 2026-12-28. Nothing was run
-# but OpenCode, and nothing installed. The arguments of Corust, Cursor, Kimchi and Muse Code are those
-# of the registry: no page of their makers was found that has them.
+# Everything was read on 2026-12-26, but the files with instructions and session-option on 2026-12-28.
+# Nothing was run but OpenCode, and nothing installed. The arguments of Corust, Cursor, Kimchi and
+# Muse Code are those of the registry: no page of their makers was found that has them.
 #
 # The own interface was looked at for all. Those without terminal here open it with their command
 # alone, as their makers write, but for: DeepAgents and GLM Agent, whose programs only speak the
@@ -117,6 +120,12 @@ user-variable = "CLAUDE_CONFIG_DIR"
 project = [".claude/agents"]
 id = "name"
 first = "project"
+# AGENT_CONFIG_ID in src/session-config-ids.ts, github.com/agentclientprotocol/claude-agent-acp,
+# v0.120.1. Its values (buildConfigOptions in src/session-config-options.ts) are the names of the roles
+# as Claude gives them, that of the file for those of the user and of the project, and
+# "plugin:name" for one of a plugin. "default" is none of them. One named as a role that Claude has
+# itself, as Explore, is not offered there, and without any other the option is not there either.
+session-option = "agent"
 keys = { name = "name", description = "description", tools = "tools", model = "model", colour = "color" }
 colours = ["red", "blue", "green", "yellow", "purple", "orange", "pink", "cyan"]
 # With nothing in the list it starts without tools: code.claude.com/docs/en/errors, "Agent would be
@@ -168,6 +177,8 @@ read-in = "https://github.com/agentclientprotocol/codex-acp"
 
 [agents.codex-acp.roles]
 # It has no list of tools: features.* and skills.config take some away.
+# Nor has it an option for a role: that called mode is about permissions (src/AgentMode.ts and
+# src/SessionConfigOptions.ts, github.com/agentclientprotocol/codex-acp, d595b1d).
 format = "toml"
 user = ".codex/agents"
 user-variable = "CODEX_HOME"
@@ -445,6 +456,11 @@ user-variable = "OPENCODE_CONFIG_DIR"
 project = [".opencode/agents", ".opencode/agent"]
 id = "name-or-path"
 first = "project"
+# packages/cli/src/acp/config-option.ts, github.com/anomalyco/opencode, v2.6.7. Its values are the ids
+# of the roles (catalog.ts beside it): the name in the file, or without one its path. Those of its own,
+# as build, and of its settings are among them. One with mode = "subagent", as each that xmide makes,
+# or hidden is not.
+session-option = "mode"
 keys = { name = "name", description = "description", model = "model", colour = "color" }
 colours = "hex"
 new = { mode = "subagent" }

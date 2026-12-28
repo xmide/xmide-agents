@@ -220,6 +220,10 @@ class Catalog(unittest.TestCase):
         for word in ("all", "none"):
             self.assertEqual(read({"roles": roles(empty_tools=word)})["roles"]["empty-tools"], word)
         self.assertNotIn("empty-tools", read({"roles": roles()})["roles"])
+        # So is the option of a session that takes a role.
+        for its_option in ({}, {"session-option": "acme.role-1"}):
+            said = read({"roles": roles() | its_option})["roles"]
+            self.assertEqual({key: said[key] for key in said if key == "session-option"}, its_option)
         # They are of the agent, not of its adapter, which has a table too.
         adapted = {"program": "acme-acp", "command": "acme", "command-env": "ACME_PATH", "no-command-install": "none."}
         agent = read(adapted | {"roles": its})
@@ -320,6 +324,10 @@ class Catalog(unittest.TestCase):
             ("first: is needed", roles(first=None)),
             ("first: is needed", roles(user=None)),
             ("first", roles(first="both")),
+            ("session-option", roles(session_option="")),
+            ("session-option", roles(session_option="the mode")),
+            ("session-option", roles(session_option="a" * 61)),
+            ("session-option", roles(session_option=["mode"])),
             ("path-separator", roles(path_separator="a")),
             ("path-separator", roles(path_separator="\u200b")),
             ("endings", roles(endings=[".toml"])),
@@ -586,6 +594,13 @@ class Repository(unittest.TestCase):
         }
         said = {name: agent.get("roles", {}).get("empty-tools") for name, agent in self.agents.items()}
         self.assertEqual({name: word for name, word in said.items() if word is not None}, read)
+
+    def test_which_option_takes_a_role_is_as_it_was_read(self):
+        # By hand too, from the source of the adapters. With another one xmide says nothing, or says of
+        # something else that no role was found.
+        said = {name: agent.get("roles", {}).get("session-option") for name, agent in self.agents.items()}
+        said = {name: option for name, option in said.items() if option is not None}
+        self.assertEqual(said, {"claude": "agent", "opencode": "mode"})
 
     def test_who_has_roles_and_who_has_none(self):
         its = {agent: self.agents[agent]["roles"] for agent in ("claude", "codex", "opencode")}

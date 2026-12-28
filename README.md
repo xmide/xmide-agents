@@ -82,6 +82,12 @@ registry stops the script until `catalog.toml` says something of it.
   its own tools, or for some `"all"` of them. An agent has the word only if its maker says so of
   such a list, or its source shows it. Without it xmide says that it is not known, and a wrong
   `"none"` is worse than that.
+- `session-option` is the id of the option by which a whole chat takes a role, read in the source of
+  the adapter, or of the agent if it speaks the protocol itself. Its values have to be what `id` says
+  that a role is known by. So far only Claude and OpenCode have it. **An id that changes is not noticed
+  by the script**: the registry does not have it. xmide then says nothing of roles, or, if the id is now
+  that of another option, takes the values of that for roles. So when one of the two has a new version,
+  look at the files that `catalog.toml` names beside it.
 - Which files with instructions an agent reads by itself is `instructions`, read as `roles` in the
   pages or the source of its maker. Only the names that it always looks for in the user's folder or
   that of the project are said, and only where the maker says which goes first. What more it reads,

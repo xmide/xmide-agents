@@ -84,6 +84,7 @@ user-variable = "CLAUDE_CONFIG_DIR"
 project = [".claude/agents"]
 id = "name"
 first = "project"
+session-option = "agent"
 keys = { name = "name", description = "description", tools = "tools", model = "model", colour = "color" }
 empty-tools = "none"
 colours = ["red", "blue", "green", "yellow", "purple", "orange", "pink", "cyan"]
@@ -549,6 +550,7 @@ user-variable = "OPENCODE_CONFIG_DIR"
 project = [".opencode/agents", ".opencode/agent"]
 id = "name-or-path"
 first = "project"
+session-option = "mode"
 keys = { name = "name", description = "description", model = "model", colour = "color" }
 colours = "hex"
 new = { mode = "subagent" }
