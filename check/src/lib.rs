@@ -4,6 +4,7 @@
 
 mod instructions;
 mod roles;
+mod skills;
 
 use std::path::Path;
 

@@ -41,6 +41,13 @@ def instructions(**changes):
     return {key: value for key, value in table.items() if value is not None}
 
 
+def skills(**changes):
+    """A table of folders of skills that is taken. None takes a key out."""
+    table = {"user": [".acme/skills"], "project": [".acme/skills"], "id": "name", "read-in": "https://acme.dev/a"}
+    table |= {key.replace("_", "-"): value for key, value in changes.items()}
+    return {key: value for key, value in table.items() if value is not None}
+
+
 def binary(*systems):
     return entry(distribution={"binary": {str(at): it for at, it in enumerate(systems)}})
 
@@ -390,11 +397,11 @@ class Catalog(unittest.TestCase):
         self.assertEqual(agent["instructions"], {key: value for key, value in its.items() if key != "read-in"})
 
     def test_the_registry_says_nothing_of_the_files_of_an_agent(self):
-        sent = entry(roles=roles(user=".ssh/agents"), instructions=instructions(),
+        sent = entry(roles=roles(user=".ssh/agents"), instructions=instructions(), skills=skills(command="/rm-{id}"),
                      **{"no-roles": "none", "terminal-resume": ["{id}"], "connector-sign-in": True})  # fmt: skip
         self.assertEqual(update.taken(sent), update.taken(entry()))
         [agent] = self.joined({"program": "acme"}, sent)
-        self.assertFalse({"roles", "instructions", "terminal-resume", "connector-sign-in"} & agent.keys())
+        self.assertFalse({"roles", "instructions", "skills", "terminal-resume", "connector-sign-in"} & agent.keys())
         # And takes nothing of ours away.
         [agent] = self.joined({"program": "acme", "instructions": instructions(project=["C.md"])}, sent)
         self.assertEqual(agent["instructions"]["project"], ["C.md"])
@@ -441,6 +448,73 @@ class Catalog(unittest.TestCase):
                 self.refused(f"acme: instructions: {about}", {"program": "acme", "instructions": wrong})
         update.check_instructions(instructions(user=None))
         update.check_instructions(instructions(project=None, user=["x/A.md", "x/B.md"], user_variable="ACME"))
+
+    def test_the_folders_of_skills_are_kept_and_go_to_the_manifest(self):
+        its = skills(user=[".acme/skills", ".b/skills"], user_variable="ACME_HOME", first="both", command="/${id}")
+        kept = {key: value for key, value in its.items() if key != "read-in"}
+        adapted = {"program": "acme-acp", "command": "acme", "command-env": "ACME_PATH", "no-command-install": "none."}
+        for ours in ({"program": "acme"}, adapted):
+            all_three = {"instructions": instructions(), "roles": roles(), "skills": its}
+            texts = [update.manifest(self.joined(ours | more)) for more in ({}, all_three)]
+            without, agent = (tomllib.loads(text)["contributes"]["agents"][0] for text in texts)
+            self.assertNotIn("skills", without)
+            self.assertEqual(agent["skills"], kept)
+            self.assertEqual((agent["roles"]["id"], agent["instructions"]["project"]), ("name", ["A.md"]))
+            # What the user writes to have one used is no command that xmide runs, which is said apart.
+            self.assertEqual(*map(update.commands, texts))
+        # What is not known is not written, so xmide says that it is not known.
+        [agent] = tomllib.loads(update.manifest(self.joined({"program": "acme", "skills": skills()})))["contributes"]["agents"]
+        self.assertEqual(agent["skills"].keys(), {"user", "project", "id"})
+
+    def test_a_folder_of_skills_is_in_the_home_or_the_project(self):
+        for good in ("x/skills", ".config/a b/skills", ".a-1/b+c@d/skills", ".gemini/antigravity-cli/skills"):
+            update.check_skills(skills(user=[good], project=[good]))
+        for bad in ("skills", "", "/skills", "/etc/skills", "../skills", ".acme/../skills", "./skills", ".acme/agents",
+                    ".acme/skill", ".acme//skills", ".acme/skills/", ".acme/skills/x", ".acme/Skills", ".ssh",
+                    "~/.acme/skills", "$HOME/skills", "C:/skills", ".acme\\skills", "a./skills", " a/skills",
+                    ".acme/skills\n", ".ac\u200bme/skills", ".\u0430cme/skills", "x" * 200 + "/skills", None, 1,
+                    ["x/skills"]):  # fmt: skip
+            for key in ("user", "project"):
+                wrong = skills(**{key: ["x/skills", bad]})
+                self.refused(f"skills: {key}", {"program": "acme", "skills": wrong})
+
+    def test_what_xmide_does_not_know_of_skills_is_refused(self):
+        for about, wrong in [
+            ("['format'] are not known", skills(format="markdown")),
+            ("read-in", skills(read_in=None)),
+            ("id", skills(id=None)),
+            ("id", skills(id="folder")),
+            ("user or project", skills(user=None, project=None)),
+            ("user", skills(user=".acme/skills")),
+            ("project", skills(project=[])),
+            ("project: ['x0/skills'", skills(project=[f"x{it}/skills" for it in range(9)])),
+            ("project: one is there twice", skills(project=["x/skills", "x/skills"])),
+            ("user-variable", skills(user_variable="A=B")),
+            ("user-variable: is not of the agent", skills(user_variable="HOME")),
+            ("user-variable: there is no user", skills(user=None, user_variable="ACME")),
+            ("first", skills(first="last")),
+            ("first", skills(first=True)),
+            ("first: is only for", skills(user=None, first="project")),
+            ("first: is only for", skills(project=None, first="user")),
+            ("command", skills(command="{id}")),
+            ("command", skills(command="${id}")),
+            ("command", skills(command="/skills")),
+            ("command", skills(command="/{id}{id}")),
+            ("command", skills(command="/{name}")),
+            ("command", skills(command="/use {id}")),
+            ("command", skills(command="/{id}\n")),
+            ("command", skills(command="/\u202e{id}")),
+            ("command: longer than", skills(command=f"/{'a' * 56}{{id}}")),
+            ("skills: 'x' is not a table", "x"),
+        ]:
+            with self.subTest(about=about, skills=wrong):
+                self.refused(f"acme: skills: {about}", {"program": "acme", "skills": wrong})
+        for good in ("/{id}", "/${id}", "/skill:{id}", f"/{'a' * 55}{{id}}"):
+            update.check_skills(skills(command=good))
+        for first in ("user", "project", "both"):
+            update.check_skills(skills(first=first))
+        update.check_skills(skills(user=None))
+        update.check_skills(skills(project=None, user=["x/skills", "y/skills"], user_variable="ACME"))
 
     def test_a_folder_of_roles_is_in_the_home_or_the_project(self):
         for good in ("x/agent", ".config/a b/agents", ".a-1/b+c@d/agents", ".ssh/agents"):
@@ -538,6 +612,9 @@ class Catalog(unittest.TestCase):
             ({}, {"unknown": {"acme": "a", "old": "a"}}, "no-terminal-resume: old: is not an agent"),
         ]:
             self.refused(about, {"program": "acme"} | ours, **{"no-terminal-resume": said})
+        about = "acme: needs skills, or a reason in no-skills, and not both"
+        self.refused(about, {"program": "acme"}, **{"no-skills": {}})
+        self.refused(about, {"program": "acme", "skills": skills()}, **{"no-skills": {"unknown": {"acme": "a"}}})
         about = "acme: needs connector-sign-in, or a reason in no-connector-sign-in, and not both"
         self.refused(about, {"program": "acme"}, **{"no-connector-sign-in": {}})
         for can in (True, False):
@@ -908,6 +985,66 @@ class Repository(unittest.TestCase):
         }  # fmt: skip
         said = {name: agent["instructions"] for name, agent in self.agents.items() if "instructions" in agent}
         self.assertEqual(said, read)
+
+    def test_where_the_skills_are_and_whose_go_first_is_as_it_was_read(self):
+        # By hand, from the pages and the source of the makers on 2026-12-30: the folders above skills, those of
+        # the user, its variable and those of the project; what one is known by; whose go first, None where that
+        # is not known or the order goes across the two; and how one is written in a chat.
+        both = "name-or-path"
+        read = {
+            "amp": (".config/agents .agents .config/amp .claude", None, ".agents .claude", "name", None, None),
+            "antigravity": (".gemini/antigravity-cli .gemini .gemini/config .agents", None, ".agents", both, None, "/{id}"),
+            "auggie": (".augment .claude .agents", None, ".augment .claude .agents", "name", None, "/skill:{id}"),
+            "autohand": (".autohand .agents .agent .claude .codex", "AUTOHAND_HOME", ".autohand .agents .agent .claude", "name", "project", None),
+            "bob": (".bob", None, ".bob", "path", "project", None),
+            "claude": (".claude", "CLAUDE_CONFIG_DIR", ".claude", both, "user", "/{id}"),
+            "cline": (".agents .cline", None, ".agents .claude .cline .clinerules", both, "user", None),
+            "codebuddy-code": (".codebuddy .agents", None, ".codebuddy .agents", both, "project", "/{id}"),
+            "codex": (".codex .agents", "CODEX_HOME", ".agents .codex", both, "both", "/${id}"),
+            "crow-cli": (".agents", None, ".agent .agents .claude .codex .cursor .gemini .github .opencode", "name", "project", None),
+            "deepagents": (None, None, ".deepagents", "name", None, None),
+            "deepseek": (".dsh .agents", "DSH_HOME", ".dsh .agents", "name", "project", None),
+            "devin": (".config/devin .agents .claude .codex .copilot .kiro", None, ".devin .agents .claude .codex .github .windsurf .codeium .kiro", "path", None, "/{id}"),
+            "dirac": (".ai .claude .agents .dirac", None, ".agents .ai .claude .dirac .diracrules", "name", "user", "/{id}"),
+            "factory-droid": (".factory .agents .agent", None, ".factory .agents .agent", "name", "project", "/{id}"),
+            "fast-agent": (None, None, ".claude .agents .fast-agent", "name", None, None),
+            "gemini": (".agents .gemini", None, ".agents .gemini", "name", "project", None),
+            "gitlab-duo": (None, None, ".agents", "name", None, None),
+            "glm-acp-agent": (".claude", None, ".claude", "path", "project", "/{id}"),
+            "goose": (".agents .config/goose .claude .config/agents", None, ".agents .goose .claude", "name", "project", "/{id}"),
+            "grok-build": (".grok .agents .claude .cursor", "GROK_HOME", ".grok .agents .claude .cursor", both, "project", "/{id}"),
+            "harn": (".harn", None, ".harn", both, "project", None),
+            "hermes": (".hermes", "HERMES_HOME", ".hermes .agents", both, "project", "/{id}"),
+            "junie": (".junie .agents", None, ".junie .agents", "name", "project", "/{id}"),
+            "kilo": (".kilo .kilocode .config/kilo .agents .claude", None, ".kilo .kilocode .agents .claude", "name", None, "/{id}"),
+            "kimchi": (".config/kimchi/harness", "KIMCHI_CODING_AGENT_DIR", ".kimchi", both, None, "/skill:{id}"),
+            "kimi-code": (".kimi-code .agents", "KIMI_CODE_HOME", ".kimi-code .agents", "name", "project", "/skill:{id}"),
+            "kiro": (".kiro .agents", "KIRO_HOME", ".kiro .agents", "name", "project", "/{id}"),
+            "minimax-code": (".minimax .claude .codex .agents", "MINIMAX_DATA_DIR", ".minimax .claude .agents", both, "project", None),
+            "minion-code": (".claude .minion", None, ".claude .minion", "name", "project", None),
+            "mistral-vibe": (".vibe .agents", "VIBE_HOME", ".vibe .agents", "name", "project", "/{id}"),
+            "muse-code": (".config/muse .agents .claude .codex", None, ".agents", "path", None, "/{id}"),
+            "omp": (".omp/agent .agent .agents", "PI_CODING_AGENT_DIR", ".omp .claude .agent .agents .codex .opencode", "name", None, "/skill:{id}"),
+            "opencode": (".config/opencode .agents .claude", "OPENCODE_CONFIG_DIR", ".opencode .agents .claude", "path", None, "/{id}"),
+            "pi": (".pi/agent .agents", "PI_CODING_AGENT_DIR", ".pi .agents", both, "project", "/skill:{id}"),
+            "poolside": (".config/poolside .agents", None, ".poolside .agents", "name", None, "/{id}"),
+            "qoder": (".qoder", "QODER_CONFIG_DIR", ".qoder", "name", "user", "/{id}"),
+            "qoder-cn": (".qoder-cn", "QODERCN_CONFIG_DIR", ".qoder", "name", "user", "/{id}"),
+            "qwen-code": (".qwen .agents", "QWEN_HOME", ".qwen .agents", "name", "project", "/{id}"),
+            "sigit": (".config/sigit .claude", "SIGIT_CONFIG_DIR", ".sigit .claude", "name", "project", "/{id}"),
+            "stakpak": (".stakpak", None, ".stakpak", "name", "project", None),
+            "vtcode": (".agents .claude", None, ".agents .claude", "name", "project", None),
+        }  # fmt: skip
+
+        def as_read(its):
+            lists = (its.get(key) for key in ("user", "project"))
+            user, project = (it and " ".join(folder.removesuffix("/skills") for folder in it) for it in lists)
+            return (user, its.get("user-variable"), project, its["id"], its.get("first"), its.get("command"))
+
+        said = {name: as_read(agent["skills"]) for name, agent in self.agents.items() if "skills" in agent}
+        self.assertEqual(said, read)
+        none = {"cortex-code", "corust-agent", "cursor", "dimcode", "jcode", "nova"}
+        self.assertEqual(self.agents.keys() - said.keys(), none)
 
     def test_what_an_empty_list_of_tools_gives_is_said_only_where_it_is_known(self):
         # By hand too: a wrong "none" would tell the user that a role has no tools when it has all.

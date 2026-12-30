@@ -57,6 +57,15 @@
 #       `user-variable` has the folder of the first of `user`, and moves those in that folder only. What
 #       the table cannot say of an agent is written beside it. All with roles have it but Cursor. Those
 #       without roles were not read for this: that they have none here says nothing of them.
+#   skills   the folders where it looks for skills by itself: the table skills of the manifest (decision-153
+#       of xmide), with the same keys, and read-in. In each list the folder that goes first is first, as its
+#       maker says or its source shows. Where the order of the folders of one place is not said, only the
+#       agent's own is here, and the comment names the others. `user-variable` is as with instructions.
+#       `first` is whose goes first if the user and the project have one with the same name: "user",
+#       "project", or "both" if the agent has the two. It is only here if a page or the source says it, and
+#       it is not if the order goes across the two lists: the comment beside it then has the order.
+#       `command` is how a skill is written in a chat, {id} being its name, and only if a page or the source
+#       has it. A page may say it of the agent's own interface only. Those without skills are in no-skills.
 #
 # npm 12 does not run the install scripts of packages, unless --allow-scripts names them: it is
 # in the lines of those that do not work without theirs. npm 11 has the option too
@@ -67,7 +76,7 @@
 # the dependencies of the others lose.
 #
 # Everything was read on 2026-12-26, but the files with instructions and session-option on 2026-12-28,
-# and terminal-resume and connector-sign-in on 2026-12-30, as registry-args and registry-env, and the files with
+# and skills, terminal-resume and connector-sign-in on 2026-12-30, as registry-args and registry-env, and the files with
 # instructions of Grok Build, Kilo, Kimi Code, Muse Code and OMP again.
 # Nothing was run but OpenCode, and nothing installed. The arguments of Corust, Cursor and
 # Muse Code are those of the registry: no page of their makers was found that has them. Those of Kimchi are
@@ -89,6 +98,14 @@ note = "The adapter is not from the makers of Amp."
 # unasked: src/server.ts of the adapter, 936e3b2, the words of its option Permissions.
 unasked = "Runs commands, changes files and goes to the web, unless you have set up permissions in Amp."
 read-in = "https://github.com/tao12345666333/amp-acp"
+
+[agents.amp-acp.skills]
+# The order is that of its page: ~/.claude/skills goes after those of the project, and the rest of the
+# user's before them, so first is not said. That a skill is written as a command is not said.
+user = [".config/agents/skills", ".agents/skills", ".config/amp/skills", ".claude/skills"]
+project = [".agents/skills", ".claude/skills"]
+id = "name"
+read-in = "https://ampcode.com/docs/customize/skills"
 
 [agents.antigravity-acp]
 id = "antigravity"
@@ -118,6 +135,16 @@ user = [".gemini/AGENTS.md", ".gemini/GEMINI.md", ".gemini/config/AGENTS.md", ".
 project = ["AGENTS.md", "GEMINI.md", ".agents/AGENTS.md", ".agents/GEMINI.md"]
 read-in = "https://antigravity.google/docs/rules"
 
+[agents.antigravity-acp.skills]
+# The order is in antigravity.google/docs/customization-discovery: the first two of the user, then the
+# project's, then the rest of the user's, so first is not said. Of the first two it only says both, in
+# this order.
+user = [".gemini/antigravity-cli/skills", ".gemini/skills", ".gemini/config/skills", ".agents/skills"]
+project = [".agents/skills"]
+id = "name-or-path"
+command = "/{id}"
+read-in = "https://antigravity.google/docs/skills"
+
 [agents.auggie]
 program = "auggie"
 registry-env = { env = { AUGMENT_DISABLE_AUTO_UPDATE = "1" }, why = "It does not change by itself: docs.augmentcode.com/cli/reference.md." }
@@ -145,6 +172,15 @@ project = ["AGENTS.md"]
 project-fallback = ["CLAUDE.md"]
 read-in = "https://docs.augmentcode.com/cli/rules.md"
 
+[agents.auggie.skills]
+# Those in .augment go before all others, the user's first, and then the user's others before the
+# project's, so first is not said. It writes /skill:name of its own interface.
+user = [".augment/skills", ".claude/skills", ".agents/skills"]
+project = [".augment/skills", ".claude/skills", ".agents/skills"]
+id = "name"
+command = "/skill:{id}"
+read-in = "https://docs.augmentcode.com/cli/skills.md"
+
 [agents.autohand]
 install = "npm install -g autohand-cli"
 # src/startup/resumeCommand.ts. The id is that of its own session in src/modes/acp/adapter.ts
@@ -152,12 +188,32 @@ install = "npm install -g autohand-cli"
 terminal-resume = ["--resume", "{id}"]
 read-in = "https://github.com/autohandai/code-cli"
 
+[agents.autohand.skills]
+# The page has them in the order in which they are read, and the last one wins: here it is turned round.
+# Between the first two of the project it has the folders of some thirty other agents, and before that
+# of Claude one called skills in the project itself, which a manifest cannot say. A skill without a name
+# is refused (src/skills/SkillParser.ts, e278a4c). It is written $name, and not as a command.
+user = [".autohand/skills", ".agents/skills", ".agent/skills", ".claude/skills", ".codex/skills"]
+user-variable = "AUTOHAND_HOME"
+project = [".autohand/skills", ".agents/skills", ".agent/skills", ".claude/skills"]
+id = "name"
+first = "project"
+read-in = "https://github.com/autohandai/code-cli/blob/HEAD/docs/agent-skills.md"
+
 [agents.bob]
 program = "bob"
 # bob.ibm.com/docs/shell/getting-started/start-bobshell-interactive
 terminal = ["bob", "chat"]
 install = "npm install -g --registry=https://registry.npmjs.org/ --allow-scripts=@officecli/officecli @ibm/bob"
 read-in = "https://bob.ibm.com/docs/shell/getting-started/install-and-setup"
+
+[agents.bob.skills]
+# Only the list that /skills opens puts one into a message.
+user = [".bob/skills"]
+project = [".bob/skills"]
+id = "path"
+first = "project"
+read-in = "https://bob.ibm.com/docs/shell/features/skills"
 
 [agents.claude-acp]
 id = "claude"
@@ -211,12 +267,36 @@ project = ["CLAUDE.md", ".claude/CLAUDE.md", "CLAUDE.local.md"]
 project-fallback = ["AGENTS.md", ".claude/AGENTS.md"]
 read-in = "https://code.claude.com/docs/en/memory"
 
+[agents.claude-acp.skills]
+# The page has the folder of the user before that of the project, the other way round than with roles.
+# The name is that of the file, or of the folder without one, and the folder's is taken too. That the
+# variable moves this folder is in code.claude.com/docs/en/env-vars, of ~/.claude as a whole.
+user = [".claude/skills"]
+user-variable = "CLAUDE_CONFIG_DIR"
+project = [".claude/skills"]
+id = "name-or-path"
+first = "user"
+command = "/{id}"
+read-in = "https://code.claude.com/docs/en/skills"
+
 [agents.cline]
 program = "cline"
 # docs/cli/cli-reference.mdx. A chat is kept "under the ACP session id", says
 # apps/cli/src/acp/acpAgent.ts (cline/cline, 9989d14, v4.1.30).
 terminal-resume = ["--id", "{id}"]
 read-in = "https://docs.cline.bot/usage/acp.md"
+
+[agents.cline.skills]
+# The page and the source have the user's before the project's. Of the folders of one place the last
+# that is read wins (resolveSkillsConfigSearchPaths in sdk/packages/shared/src/storage/paths.ts and
+# loadDefinition in sdk/packages/core/src/extensions/config/unified-config-file-watcher.ts, 9989d14):
+# here it is turned round. CLINE_DIR moves the second of the user, which a manifest cannot say. Its chat
+# takes /name, and in what speaks the protocol nothing of it was found (apps/cli/src/acp).
+user = [".agents/skills", ".cline/skills"]
+project = [".agents/skills", ".claude/skills", ".cline/skills", ".clinerules/skills"]
+id = "name-or-path"
+first = "user"
+read-in = "https://docs.cline.bot/customization/skills"
 
 [agents.codebuddy-code]
 program = "codebuddy"
@@ -241,6 +321,15 @@ read-in = "https://www.codebuddy.ai/docs/cli/sub-agents"
 # (www.codebuddy.ai/docs/cli/env-vars).
 user = [".codebuddy/CODEBUDDY.md"]
 read-in = "https://www.codebuddy.ai/docs/cli/memory"
+
+[agents.codebuddy-code.skills]
+# CODEBUDDY_CONFIG_DIR is not said of them.
+user = [".codebuddy/skills", ".agents/skills"]
+project = [".codebuddy/skills", ".agents/skills"]
+id = "name-or-path"
+first = "project"
+command = "/{id}"
+read-in = "https://www.codebuddy.ai/docs/cli/skills"
 
 [agents.codex-acp]
 id = "codex"
@@ -289,6 +378,20 @@ project = ["AGENTS.override.md"]
 project-fallback = ["AGENTS.md"]
 read-in = "https://learn.chatgpt.com/docs/agent-configuration/agents-md"
 
+[agents.codex-acp.skills]
+# Two with one name are not joined, says the page, and both can be chosen. The first of the user is
+# deprecated, and read (codex-rs/ext/skills/src/host_roots.rs, cfbdbdc). Without a name it is that of
+# the folder (codex-rs/skills/src/parser.rs). The adapter lists one as $name, which follows the / of a
+# command (src/CodexCommands.ts, 2525afa); for Codex $name is then the first of its list, the project's
+# (loader/host_merge.rs).
+user = [".codex/skills", ".agents/skills"]
+user-variable = "CODEX_HOME"
+project = [".agents/skills", ".codex/skills"]
+id = "name-or-path"
+first = "both"
+command = "/${id}"
+read-in = "https://learn.chatgpt.com/docs/build-skills"
+
 [agents.cortex-code]
 no-install = "a script for each system, see docs.snowflake.com."
 note = "It uses the default connection of its settings: the protocol gives no way to sign in."
@@ -308,6 +411,19 @@ terminal = ["crow-cli", "run", "-i"]
 note = "The package crow-cli of npm is another program."
 # unasked: nothing in src/crow_cli asks the editor for a permission, 4f9eecd.
 unasked = "Runs commands, changes files and goes to the web. It has no questions before it does something."
+read-in = "https://github.com/crow-cli/crow-cli"
+
+[agents.crow-cli.skills]
+# In the project it looks in every folder that begins with a dot and has skills, by the names of the
+# folders: a manifest cannot say all, and here are the usual ones, in that order. The user's is skills_dir
+# of its settings (src/crow_cli/agent/prompt.py, 4f9eecd).
+user = [".agents/skills"]
+project = [
+    ".agent/skills", ".agents/skills", ".claude/skills", ".codex/skills", ".cursor/skills", ".gemini/skills",
+    ".github/skills", ".opencode/skills",
+]
+id = "name"
+first = "project"
 read-in = "https://github.com/crow-cli/crow-cli"
 
 [agents.cursor]
@@ -331,11 +447,35 @@ program = "deepagents-acp"
 unasked = "Changes files. It cannot run commands."
 read-in = "https://github.com/langchain-ai/deepagentsjs/blob/main/libs/acp/README.md"
 
+[agents.deepagents.skills]
+# What its program takes without the option --skills (libs/acp/src/cli.ts, 608bbe7). It also reads
+# skills in the project itself, which goes before and which a manifest cannot say. The name has to be
+# that of the folder. None of the user is read.
+project = [".deepagents/skills"]
+id = "name"
+read-in = "https://github.com/langchain-ai/deepagentsjs/blob/HEAD/libs/acp/README.md"
+
 [agents.devin]
 install = "npm install -g devin"
 # unasked: docs.devin.ai/cli/reference/permissions.md.
 unasked = "What a file of the project allows, .devin/config.json. It asks before the rest, but for what only reads."
 read-in = "https://github.com/CognitionAI/devin-cli"
+
+[agents.devin.skills]
+# The folders of others are read if its settings do not switch that off, says
+# docs.devin.ai/cli/reference/configuration/read-config-from.md. In which order, and whether the user's or
+# the project's goes first, is not said: its own is put first here. Of the user there are also those in
+# .codeium, by its channel. COPILOT_HOME moves that of Copilot, which a manifest cannot say.
+user = [
+    ".config/devin/skills", ".agents/skills", ".claude/skills", ".codex/skills", ".copilot/skills", ".kiro/skills",
+]
+project = [
+    ".devin/skills", ".agents/skills", ".claude/skills", ".codex/skills", ".github/skills", ".windsurf/skills",
+    ".codeium/skills", ".kiro/skills",
+]
+id = "path"
+command = "/{id}"
+read-in = "https://docs.devin.ai/cli/extensibility/skills/overview.md"
 
 [agents.dimcode]
 program = "dimcode"
@@ -348,12 +488,35 @@ program = "dirac"
 unasked = "Commands that a file of the project allows, .dirac/permissions.json, or that it takes for harmless. It asks before the rest, and before it changes a file."
 read-in = "https://github.com/dirac-run/dirac"
 
+[agents.dirac.skills]
+# The user's go before the project's, and of the folders of one place the last that is read wins
+# (getAvailableSkills in src/core/context/instructions/user-instructions/skills.ts,
+# src/core/storage/skillsStorage.ts, 0846c9f): here it is turned round. DIRAC_DIR moves the last of the
+# user, which a manifest cannot say. The name has to be that of the folder. The command:
+# src/core/slash-commands/SkillCommandExecutor.ts.
+user = [".ai/skills", ".claude/skills", ".agents/skills", ".dirac/skills"]
+project = [".agents/skills", ".ai/skills", ".claude/skills", ".dirac/skills", ".diracrules/skills"]
+id = "name"
+first = "user"
+command = "/{id}"
+read-in = "https://github.com/dirac-run/dirac"
+
 [agents.factory-droid]
 program = "droid"
 note = "The documentation has acp where the registry has acp-daemon."
 registry-args = { args = ["exec", "--output-format", "acp-daemon"], why = "exec runs it without its interface, and --auto, which lets it do more without asking, is not there: docs.factory.com/droid-exec/overview.md. Its pages have acp, and nothing of acp-daemon." }
 registry-env = { env = { DROID_DISABLE_AUTO_UPDATE = "true", FACTORY_DROID_AUTO_UPDATE_ENABLED = "false" }, why = "It does not change by itself. The second is in docs.factory.com/droid-cli/cli-reference.md; the first is in none of its pages, and says the same by its name." }
 read-in = "https://docs.factory.com/ide-integrations.md"
+
+[agents.factory-droid.skills]
+# The page has the three folders of each, and says that the project's goes first. Which of those of one
+# place does is not said: its own is put first here.
+user = [".factory/skills", ".agents/skills", ".agent/skills"]
+project = [".factory/skills", ".agents/skills", ".agent/skills"]
+id = "name"
+first = "project"
+command = "/{id}"
+read-in = "https://docs.factory.com/harness/skills.md"
 
 [agents.fast-agent]
 program = "fast-agent-acp"
@@ -379,6 +542,14 @@ note = "The model is used when the user's configuration has none. Started with -
 terminal-resume = ["go", "--resume", "{id}"]
 registry-env = { env = { FAST_AGENT_MODEL = "codexplan" }, why = "The model, of the plan of Codex, where the user has set none, as without one it does not start: docs/docs/models/index.md, Precedence, 02ce8c5." }
 read-in = "https://fast-agent.ai/acp/"
+
+[agents.fast-agent.skills]
+# The page has them in the order in which they are read, and the last one wins: here it is turned round.
+# None of the user is read without a setting (DEFAULT_SKILLS_PATHS in src/fast_agent/constants.py,
+# 02ce8c5).
+project = [".claude/skills", ".agents/skills", ".fast-agent/skills"]
+id = "name"
+read-in = "https://github.com/evalstate/fast-agent/blob/HEAD/docs/docs/guides/skills.md"
 
 [agents.gemini]
 program = "gemini"
@@ -418,16 +589,44 @@ user = [".gemini/GEMINI.md"]
 project = ["GEMINI.md"]
 read-in = "https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/gemini-md.md"
 
+[agents.gemini.skills]
+# In each place that of .agents goes before its own. GEMINI_CLI_HOME has the folder above, which a
+# manifest cannot say. Its commands of the protocol have none for a skill
+# (packages/cli/src/acp/commands, d27a931).
+user = [".agents/skills", ".gemini/skills"]
+project = [".agents/skills", ".gemini/skills"]
+id = "name"
+first = "project"
+read-in = "https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/skills.md"
+
 [agents.gitlab-duo]
 program = "duo"
 no-install = "a script for each system, see docs.gitlab.com/user/gitlab_duo_cli. The package of npm is not updated any more."
 read-in = "https://docs.gitlab.com/user/gitlab_duo_cli/use/"
+
+[agents.gitlab-duo.skills]
+# It also reads skills in the project itself, which goes after and which a manifest cannot say. Those of
+# the user, ~/.gitlab/duo/skills and ~/.agents/skills, are read only with an option of its command, so
+# they are not here. One is a command only if its file says slash-command: enabled.
+project = [".agents/skills"]
+id = "name"
+read-in = "https://docs.gitlab.com/user/duo_agent_platform/customize/agent_skills/"
 
 [agents.glm-acp-agent]
 # The repository changed hands on 2026-12-20, from stefandevo, whom the registry still names.
 program = "glm-acp-agent"
 # unasked: README.md, Session Modes, 9c912f1.
 unasked = "Searches the web and uses the connectors that a chat has. It asks before it opens a page, runs a command or changes a file."
+read-in = "https://github.com/natchster/glm-acp-agent"
+
+[agents.glm-acp-agent.skills]
+# It takes them as commands, by the name of the folder (src/protocol/slash-commands.ts, 9c912f1). That
+# CLAUDE_CONFIG_DIR moves that of the user is not said.
+user = [".claude/skills"]
+project = [".claude/skills"]
+id = "path"
+first = "project"
+command = "/{id}"
 read-in = "https://github.com/natchster/glm-acp-agent"
 
 [agents.goose]
@@ -443,6 +642,17 @@ connector-sign-in = true
 # 250d77d.
 unasked = "Begins in its mode Auto, unless your settings of goose have another: it runs commands, changes and deletes files and goes to the web."
 read-in = "https://goose-docs.ai/docs/oi-kit/acp/"
+
+[agents.goose.skills]
+# The page has the first of each, and the source the rest and the order (all_skill_dirs_with_config in
+# crates/goose/src/skills/mod.rs, 250d77d). The command is in small letters
+# (crates/goose/src/slash_commands/skill_slash_command.rs).
+user = [".agents/skills", ".config/goose/skills", ".claude/skills", ".config/agents/skills"]
+project = [".agents/skills", ".goose/skills", ".claude/skills"]
+id = "name"
+first = "project"
+command = "/{id}"
+read-in = "https://github.com/aaif-goose/goose/blob/HEAD/documentation/docs/guides/context-engineering/using-skills.md"
 
 [agents.grok-build]
 program = "grok"
@@ -485,6 +695,18 @@ user-variable = "GROK_HOME"
 project = ["AGENTS.md", "AGENT.md", "CLAUDE.md", ".claude/CLAUDE.md"]
 read-in = "https://docs.grok.com/build/features/project-rules.md"
 
+[agents.grok-build.skills]
+# The order is in xai-grok-agent/src/prompt/skills.rs and xai-grok-config/src/compat.rs, in
+# crates/codegen (2bdd1d6). Its settings can switch off those of others. One with the name of a command
+# of its own is listed with more before it (xai-grok-shell/src/session/slash_commands.rs).
+user = [".grok/skills", ".agents/skills", ".claude/skills", ".cursor/skills"]
+user-variable = "GROK_HOME"
+project = [".grok/skills", ".agents/skills", ".claude/skills", ".cursor/skills"]
+id = "name-or-path"
+first = "project"
+command = "/{id}"
+read-in = "https://github.com/xai-org/grok-build/blob/HEAD/crates/codegen/xai-grok-pager/docs/user-guide/08-skills.md"
+
 [agents.harn]
 no-install = "a script or Homebrew, see harnlang.com."
 # Alone it prints its help (arg_required_else_help in crates/harn-cli/src/cli/mod.rs). harn chat is
@@ -493,6 +715,14 @@ terminal = []
 registry-args = { args = ["serve", "acp"], why = "It only starts the protocol: docs/src/acp-editor-hosts.md." }
 read-in = "https://github.com/burin-labs/harn/blob/main/docs/src/acp-editor-hosts.md"
 
+[agents.harn.skills]
+# That a skill is written as a command is not said.
+user = [".harn/skills"]
+project = [".harn/skills"]
+id = "name-or-path"
+first = "project"
+read-in = "https://github.com/burin-labs/harn/blob/HEAD/docs/src/skills.md"
+
 [agents.junie]
 # Its script gets the program. On Windows it only says which script of the maker to run instead.
 install = "npm install -g --allow-scripts=@jetbrains/junie @jetbrains/junie"
@@ -500,6 +730,16 @@ registry-args = { args = ["--acp=true"], why = "It only starts the protocol: jun
 # unasked: junie.jetbrains.com/docs/junie-cli.html, Command approval, which is of its terminal.
 unasked = "Changes files of the project. It asks before most commands and before it changes a file outside the project. Its page says this of its terminal, and nothing of a chat in an editor."
 read-in = "https://github.com/JetBrains/junie"
+
+[agents.junie.skills]
+# The page has both folders of each, and says that the project's goes first. Which of the two of one place
+# does is not said: its own is put first here. It reads .agents of the project only if that is trusted in it.
+user = [".junie/skills", ".agents/skills"]
+project = [".junie/skills", ".agents/skills"]
+id = "name"
+first = "project"
+command = "/{id}"
+read-in = "https://junie.jetbrains.com/docs/agent-skills.html"
 
 [agents.kilo]
 # packages/kilo-docs/pages/code-with-ai/platforms/cli-reference.md. The id is the same one in
@@ -542,6 +782,18 @@ user-variable = "KILO_CONFIG_DIR"
 project = ["AGENTS.md", "CLAUDE.md", "CONTEXT.md"]
 read-in = "https://github.com/Kilo-Org/kilocode/blob/main/packages/kilo-docs/pages/customize/custom-instructions.md"
 
+[agents.kilo.skills]
+# The last that is read wins (discoverSkills in packages/opencode/src/skill/index.ts and
+# packages/opencode/src/config/paths.ts, da7399e): here it is turned round. The first two of the user go
+# before the project's, .config/kilo between those of .kilo and the others of the project, and the rest
+# of the user's last, so first is not said. KILO_CONFIG_DIR has one more folder, and moves none. With
+# the name of another command it is /name:skill.
+user = [".kilo/skills", ".kilocode/skills", ".config/kilo/skills", ".agents/skills", ".claude/skills"]
+project = [".kilo/skills", ".kilocode/skills", ".agents/skills", ".claude/skills"]
+id = "name"
+command = "/{id}"
+read-in = "https://github.com/Kilo-Org/kilocode/blob/HEAD/packages/kilo-docs/pages/customize/skills.md"
+
 [agents.kimchi]
 no-install = "a script or Homebrew, see github.com/getkimchi/kimchi."
 # src/cli-args.ts. The id is that of its own session, a UUID, in src/modes/acp/server.ts
@@ -551,6 +803,18 @@ registry-args = { args = ["--mode", "acp"], why = "It only starts the protocol: 
 # unasked: docs/permission-modes.md, 8e334d5.
 unasked = "Begins in its mode Auto, unless you have saved another in it: it does what it takes for safe, a second model decides about the rest, and you are asked only about what that one does not clear."
 read-in = "https://github.com/getkimchi/kimchi"
+
+[agents.kimchi.skills]
+# No page has them. The source has one order for its list
+# (src/shared/skill-discovery/resolve-skill-roots.ts, 8e334d5), the project's first, and takes those of
+# a chat from Pi, on which it is built and which has its own (src/modes/acp/skill-commands.ts): so first
+# is not said.
+user = [".config/kimchi/harness/skills"]
+user-variable = "KIMCHI_CODING_AGENT_DIR"
+project = [".kimchi/skills"]
+id = "name-or-path"
+command = "/skill:{id}"
+read-in = "https://github.com/getkimchi/kimchi/blob/HEAD/src/skill-paths.ts"
 
 [agents.kimi-code]
 program = "kimi"
@@ -586,6 +850,17 @@ user-variable = "KIMI_CODE_HOME"
 project = [".kimi-code/AGENTS.md", "AGENTS.md"]
 read-in = "https://moonshotai.github.io/kimi-code/en/customization/agents.md"
 
+[agents.kimi-code.skills]
+# The order of the two is in packages/agent-core-v2/src/features/skill/catalog/skillRoots.ts and
+# registry.ts, f191972. The command of the protocol is in packages/acp-server/src/slash.ts there.
+user = [".kimi-code/skills", ".agents/skills"]
+user-variable = "KIMI_CODE_HOME"
+project = [".kimi-code/skills", ".agents/skills"]
+id = "name"
+first = "project"
+command = "/skill:{id}"
+read-in = "https://moonshotai.github.io/kimi-code/en/customization/skills"
+
 [agents.kiro]
 no-install = "a script, see kiro.dev/cli."
 read-in = "https://kiro.dev/docs/cli/acp/"
@@ -613,6 +888,17 @@ user = [".kiro/steering/AGENTS.md"]
 project = ["AGENTS.md", ".kiro/steering/product.md", ".kiro/steering/tech.md", ".kiro/steering/structure.md"]
 read-in = "https://kiro.dev/docs/steering.md"
 
+[agents.kiro.skills]
+# .agents is read from 3.7.1 of its command. That the variable moves the folder is in
+# kiro.dev/docs/reference/cli-commands. The name has to be that of the folder.
+user = [".kiro/skills", ".agents/skills"]
+user-variable = "KIRO_HOME"
+project = [".kiro/skills", ".agents/skills"]
+id = "name"
+first = "project"
+command = "/{id}"
+read-in = "https://kiro.dev/docs/skills"
+
 [agents.minimax-code]
 # The package of the registry gets this one by itself, into a folder of its own, when it is
 # started and does not find it.
@@ -621,6 +907,19 @@ install = "npm install -g @minimax-ai/code@latest --registry=https://registry.np
 note = "Minion Code installs a command mcode too."
 read-in = "https://github.com/MiniMax-AI/minimax-code"
 
+[agents.minimax-code.skills]
+# No page has them. The source has the project's before the user's, its own folder of the user before
+# those of others, and these by a number that the settings can change
+# (packages/local-runtime-v2/src/service/skill/registry/roots.ts, packages/config/src/skills-config.ts
+# and SOURCE_RANK in packages/agent-modules/skills/src/registry.ts, 209a50b). The variable is in
+# docs/installation.md. That one is written as a command was not found.
+user = [".minimax/skills", ".claude/skills", ".codex/skills", ".agents/skills"]
+user-variable = "MINIMAX_DATA_DIR"
+project = [".minimax/skills", ".claude/skills", ".agents/skills"]
+id = "name-or-path"
+first = "project"
+read-in = "https://github.com/MiniMax-AI/minimax-code/blob/HEAD/packages/local-runtime-v2/src/service/skill/registry/roots.ts"
+
 [agents.minion-code]
 # The install line is of the package of the registry: the README only installs from the source.
 program = "minion-code"
@@ -628,6 +927,14 @@ note = "Its documentation says mcode, which is the command of MiniMax Code too. 
 # unasked: minion_code/acp_server/hooks.py, SAFE_TOOLS, bd4cf59.
 unasked = "Goes to the web. It asks before it runs a command or changes a file."
 read-in = "https://github.com/femto/minion-code"
+
+[agents.minion-code.skills]
+# No page has them. That one is written as a command was not found.
+user = [".claude/skills", ".minion/skills"]
+project = [".claude/skills", ".minion/skills"]
+id = "name"
+first = "project"
+read-in = "https://github.com/femto/minion-code/blob/HEAD/minion_code/skills/skill_loader.py"
 
 [agents.mistral-vibe]
 install = "uv tool install --python 3.14 mistral-vibe"
@@ -669,6 +976,18 @@ user-variable = "VIBE_HOME"
 project = ["AGENTS.md"]
 read-in = "https://docs.mistral.ai/vibe/code/cli/configuration"
 
+[agents.mistral-vibe.skills]
+# The order of the two is in vibe/core/config/harness_files/_harness_manager.py and
+# vibe/core/paths/_local_config_files.py, 41cad90. The folders in skill_paths of its settings go before
+# all.
+user = [".vibe/skills", ".agents/skills"]
+user-variable = "VIBE_HOME"
+project = [".vibe/skills", ".agents/skills"]
+id = "name"
+first = "project"
+command = "/{id}"
+read-in = "https://docs.mistral.ai/vibe/code/cli/skills"
+
 [agents.muse-code]
 no-install = "a script for each system, see dev.meta.ai/docs/muse-code."
 registry-env = { env = { MUSE_EXPERIMENTAL_ACP = "on" }, why = "It switches the protocol on, by its name. In none of its pages: dev.meta.ai/docs/muse-code/changelog.md says that muse acp is on by default now." }
@@ -694,6 +1013,16 @@ read-in = "https://dev.meta.ai/docs/muse-code/agents.md"
 reads = "first"
 project = ["AGENTS.md", "CLAUDE.md", ".agents/AGENTS.md", ".claude/CLAUDE.md"]
 read-in = "https://dev.meta.ai/docs/muse-code/configuration.md"
+
+[agents.muse-code.skills]
+# In which order, and whether the user's or the project's goes first, is not said: its own is put first
+# here. Those of Claude and Codex can be switched off in it. XDG_CONFIG_HOME moves the first of the user
+# and CODEX_HOME the last, which a manifest cannot say.
+user = [".config/muse/skills", ".agents/skills", ".claude/skills", ".codex/skills"]
+project = [".agents/skills"]
+id = "path"
+command = "/{id}"
+read-in = "https://dev.meta.ai/docs/muse-code/extending"
 
 [agents.nova]
 program = "nova"
@@ -746,6 +1075,18 @@ project = ["AGENTS.md"]
 project-fallback = ["CLAUDE.md"]
 read-in = "https://opencode.ai/docs/instructions"
 
+[agents.opencode.skills]
+# Version 2, as the roles. The order is under "Precedence" in services/site/src/docs/content/skills.mdx,
+# 7445d27: each folder of the project goes before the same one of the user, and .opencode and
+# .config/opencode of both before .agents, and that before .claude, so first is not said. It also reads
+# skill/ beside skills/. The command: packages/cli/src/acp/catalog.ts.
+user = [".config/opencode/skills", ".agents/skills", ".claude/skills"]
+user-variable = "OPENCODE_CONFIG_DIR"
+project = [".opencode/skills", ".agents/skills", ".claude/skills"]
+id = "path"
+command = "/{id}"
+read-in = "https://opencode.ai/docs/skills"
+
 [agents.pi-acp]
 id = "pi"
 name = "Pi"
@@ -763,10 +1104,34 @@ connector-sign-in = false
 unasked = "Runs commands and changes files. It has no questions before it does something, unless an extension of it asks."
 read-in = "https://github.com/svkozak/pi-acp"
 
+[agents.pi-acp.skills]
+# The project's go before the user's (resourcePrecedenceRank in
+# packages/coding-agent/src/core/package-manager.ts, 6549fef), if the user trusts the project, and of
+# the folders of one place the first that is read wins (addAutoDiscoveredResources there). Without a
+# name it is that of the folder (skills.ts beside it). The adapter hands the commands of Pi on, says its
+# README (17f7243).
+user = [".pi/agent/skills", ".agents/skills"]
+user-variable = "PI_CODING_AGENT_DIR"
+project = [".pi/skills", ".agents/skills"]
+id = "name-or-path"
+first = "project"
+command = "/skill:{id}"
+read-in = "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/skills.md"
+
 [agents.poolside]
 program = "pool"
 no-install = "a script, see github.com/poolsideai/pool."
 read-in = "https://github.com/poolsideai/pool"
+
+[agents.poolside.skills]
+# In which order, and whether the user's or the project's goes first, is not said: its own is put first
+# here. The page says that it reads folders of other tools too, and not which. The name has to be that of
+# the folder. The page says that an editor can show them as commands.
+user = [".config/poolside/skills", ".agents/skills"]
+project = [".poolside/skills", ".agents/skills"]
+id = "name"
+command = "/{id}"
+read-in = "https://docs.poolside.ai/skills"
 
 [agents.qoder]
 program = "qoder"
@@ -795,6 +1160,18 @@ user = [".qoder/AGENTS.md"]
 user-variable = "QODER_CONFIG_DIR"
 project = ["AGENTS.md", "AGENTS.local.md"]
 read-in = "https://docs.qoder.com/cli/memory.md"
+
+[agents.qoder.skills]
+# That the user's go first is in docs.qoder.com/cli/troubleshoot-loading.md. The variable moves its
+# folder of the user, in docs.qoder.com/cli/config-scope.md, which does not name the skills by
+# themselves.
+user = [".qoder/skills"]
+user-variable = "QODER_CONFIG_DIR"
+project = [".qoder/skills"]
+id = "name"
+first = "user"
+command = "/{id}"
+read-in = "https://docs.qoder.com/cli/Skills.md"
 
 [agents.qwen-code]
 program = "qwen"
@@ -835,6 +1212,18 @@ user-variable = "QWEN_HOME"
 project = ["QWEN.md", "AGENTS.md", ".qwen/QWEN.local.md"]
 read-in = "https://github.com/QwenLM/qwen-code/blob/main/docs/users/features/memory.md"
 
+[agents.qwen-code.skills]
+# The order of the two is SKILL_PROVIDER_CONFIG_DIRS in packages/core/src/config/storage.ts, 4d23c38.
+# That the variable moves the folder is in docs/users/configuration/settings.md. The command of the
+# protocol: packages/cli/src/acp-integration/session/Session.ts.
+user = [".qwen/skills", ".agents/skills"]
+user-variable = "QWEN_HOME"
+project = [".qwen/skills", ".agents/skills"]
+id = "name"
+first = "project"
+command = "/{id}"
+read-in = "https://github.com/QwenLM/qwen-code/blob/main/docs/users/features/skills.md"
+
 [agents.sigit]
 program = "sigit"
 # The registry has no arguments and another package. Without them it is the interface.
@@ -844,12 +1233,31 @@ install = "npm install -g @getsigit/sigit"
 unasked = "Reads pages of the web. It asks before it runs a command or changes a file."
 read-in = "https://github.com/getsigit/sigit/blob/main/docs/acp.md"
 
+[agents.sigit.skills]
+# The order is in crates/cli/src/skills.rs, e053199, and the command in main.rs beside it.
+user = [".config/sigit/skills", ".claude/skills"]
+user-variable = "SIGIT_CONFIG_DIR"
+project = [".sigit/skills", ".claude/skills"]
+id = "name"
+first = "project"
+command = "/{id}"
+read-in = "https://github.com/getsigit/sigit/blob/HEAD/examples/skills/README.md"
+
 [agents.stakpak]
 no-install = "a script or Homebrew, see github.com/stakpak/agent."
 # cli/src/main.rs: from the last point that it kept. The id is that of its own session in
 # cli/src/commands/acp/server.rs (760cd2b).
 terminal-resume = ["--session", "{id}"]
 read-in = "https://github.com/stakpak/agent"
+
+[agents.stakpak.skills]
+# No page has them. The name has to be that of the folder. That one is written as a command was not
+# found (760cd2b).
+user = [".stakpak/skills"]
+project = [".stakpak/skills"]
+id = "name"
+first = "project"
+read-in = "https://github.com/stakpak/agent/blob/HEAD/libs/api/src/local/skills/mod.rs"
 
 [agents.vtcode]
 install = "cargo install vtcode"
@@ -865,6 +1273,16 @@ install = "cargo install vtcode"
 # (crates/codegen/vtcode-config/data/default_config.toml). docs/guides/zed-acp.md; all at 71eb86f.
 env = { VT_ACP_ENABLED = "1", VT_ACP_ZED_ENABLED = "1", VT_ACP_ZED_WORKSPACE_TRUST = "tools_policy" }
 read-in = "https://github.com/vinhnx/vtcode/blob/main/docs/guides/zed-acp.md"
+
+[agents.vtcode.skills]
+# The page has .agents, and the source that of Claude after it (skill_roots_with_home_dir in
+# crates/codegen/vtcode-core/src/skills/loader/discovery.rs, 118674b), and after those of the user
+# others of its own. That one is written as a command is not said.
+user = [".agents/skills", ".claude/skills"]
+project = [".agents/skills", ".claude/skills"]
+id = "name"
+first = "project"
+read-in = "https://github.com/vinhnx/vtcode/blob/main/docs/skills/skills_guide.md"
 
 # Agents that are not in the registry, with the same keys.
 
@@ -882,6 +1300,17 @@ note = "A preview, says its maker. It has no interface in a terminal: dsh web op
 unasked = "Goes to the web, also to addresses of your own network. It says that it writes only in the project and asks before risky actions, and not which those are."
 read-in = "https://github.com/deepseek-ai/deepseek-harness/blob/HEAD/packages/acp/acp/README.md"
 
+[own.deepseek.skills]
+# The order is under "Local discovery priority" in the page. DSH_AGENTS_HOME moves the second of the
+# user, which a manifest cannot say. The variable: packages/skill/skill-filesystem/src/index.ts,
+# c66d095. In the protocol it has no commands, says the README of that part.
+user = [".dsh/skills", ".agents/skills"]
+user-variable = "DSH_HOME"
+project = [".dsh/skills", ".agents/skills"]
+id = "name"
+first = "project"
+read-in = "https://github.com/deepseek-ai/deepseek-harness/blob/HEAD/docs/subsystems/skills.md"
+
 [own.hermes]
 name = "Hermes Agent"
 program = "hermes"
@@ -890,6 +1319,19 @@ no-install = "a script for each system, and then a step to add the protocol, see
 # unasked: acp_adapter/modes.py and user-guide/security.md, 86a9e2f.
 unasked = "Runs commands, unless one looks dangerous to it; about most of those a second model decides, not you. It asks before it changes a file."
 read-in = "https://hermesagent.com/docs/user-guide/features/acp"
+
+[own.hermes.skills]
+# Those of the project are read only if the user trusts it in Hermes. Of the user it finds them deeper
+# too, in folders by subject, where xmide does not look. Without a name it is that of the folder
+# (agent/skill_utils.py, 4596b6b). In the command it is in small letters, with - for a blank or a _
+# (agent/skill_commands.py).
+user = [".hermes/skills"]
+user-variable = "HERMES_HOME"
+project = [".hermes/skills", ".agents/skills"]
+id = "name-or-path"
+first = "project"
+command = "/{id}"
+read-in = "https://hermesagent.com/docs/user-guide/features/skills"
 
 [own.jcode]
 # The first has a page about it, below; the second has it in its code only (src/cli/args.rs).
@@ -944,6 +1386,18 @@ user-variable = "PI_CODING_AGENT_DIR"
 project = [".omp/AGENTS.md", ".claude/CLAUDE.md", ".agent/AGENTS.md", ".agents/AGENTS.md", "AGENTS.md", "CLAUDE.md"]
 read-in = "https://github.com/can1357/oh-my-pi/blob/main/docs/context-files.md"
 
+[own.omp.skills]
+# The order is under "Built-in skill providers and precedence" in the page, and of .agent and .agents in
+# packages/coding-agent/src/discovery/agents.ts, 0e29f2b: .omp of the project and then of the user go
+# before all others, and the rest of the project's before the user's, so first is not said. A second one
+# with the same name stays, with more before its name.
+user = [".omp/agent/skills", ".agent/skills", ".agents/skills"]
+user-variable = "PI_CODING_AGENT_DIR"
+project = [".omp/skills", ".claude/skills", ".agent/skills", ".agents/skills", ".codex/skills", ".opencode/skills"]
+id = "name"
+command = "/skill:{id}"
+read-in = "https://github.com/can1357/oh-my-pi/blob/main/docs/skills.md"
+
 [own.qoder-cn]
 name = "Qoder CN"
 program = "qodercn"
@@ -951,6 +1405,18 @@ args = ["--acp"]
 install = "npm install -g @qodercn-ai/qoderclicn"
 note = "Its maker keeps the package of npm for those who need it, and prefers a script for each system: docs.qoder.cn/cli/installation."
 read-in = "https://docs.qoder.cn/cli/acp.md"
+
+[own.qoder-cn.skills]
+# The folders are those in the page of its editor, docs.qoder.cn/user-guide/skills.md, which has the
+# project's first. That the user's go first in its command is in the page below. The variable is in
+# docs.qoder.cn/cli/settings-reference.md, which has names as they are written after a /.
+user = [".qoder-cn/skills"]
+user-variable = "QODERCN_CONFIG_DIR"
+project = [".qoder/skills"]
+id = "name"
+first = "user"
+command = "/{id}"
+read-in = "https://docs.qoder.cn/cli/troubleshoot-loading.md"
 
 # Agents of the registry that are not in the catalog, and why.
 [left-out]
@@ -1085,3 +1551,13 @@ qoder-cn = "As Qoder."
 sigit = "Its page about the protocol has nothing of it."
 stakpak = "Its README has nothing of it."
 vtcode = "Its page about the protocol has nothing of it."
+
+# Agents without the table skills, and why: of each something was looked for, on 2026-12-30, and not enough
+# was found. xmide says nothing of their skills.
+[no-skills.unknown]
+cortex-code = "It has .cortex/skills and .claude/skills, and ~/.snowflake/cortex/skills and ~/.claude/skills. Which of two in one place goes first, and whether it knows one by its name or its folder, is not said: docs.snowflake.com/en/user-guide/cortex-code/extensibility."
+corust-agent = "No page could be read."
+cursor = "Its page has the folders of the Agents Window and those of Grok Build, says that the two differ, and has nothing of its command: docs.grok.com/build/agents-window/skills."
+dimcode = "Its page has nothing of them."
+jcode = "Two programs have this name. That of cnjack has them in ~/.jcode/skills, ~/.agents/skills and .jcode/skills: site/docs/overview/skills.md. The other was not looked at."
+nova = "Its README has a picture of a folder skills, and not where that is."

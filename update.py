@@ -123,20 +123,25 @@ INSTRUCTION_KEYS = ("reads", "user", "user-fallback", "user-variable", "project"
 INSTRUCTION_FILE = re.compile(
     r"(?:(?! )[A-Za-z0-9 ._+@-]*[A-Za-z0-9_+@-]/)*(?! |\._)[A-Za-z0-9 ._+@-]*[A-Za-z0-9_+@-]\.md"
 )
+# Where an agent looks for skills (manifest/agent_skills.rs there). In the order in which they are written.
+SKILL_KEYS = ("user", "user-variable", "project", "id", "first", "command")
+SKILL_FOLDER = re.compile(FOLDER.pattern.removesuffix("agents?") + "skills")
+SKILL_COMMAND = re.compile(r"/[!-z|~]*\{id\}[!-z|~]*")
+MAX_SKILL_COMMAND = 60
 # What is kept in catalog.toml only.
 OUR_KEYS = {"read-in"}
 # Why an agent has none of the keys below: there is none, it cannot be said in a manifest or done, or not
 # enough is known.
 NO_REASONS = {"none", "cannot", "unknown"}
 # The keys that an agent has, or a reason in the table no-<key> of catalog.toml.
-NEED_REASONS = ("roles", "terminal-resume", "connector-sign-in")
+NEED_REASONS = ("roles", "skills", "terminal-resume", "connector-sign-in")
 
 # What catalog.toml may say of an agent.
 KEYS = {
     "id", "name", "program", "args", "registry-args", "env", "registry-env", "install",
     "no-install", "command",
     "command-env", "command-install", "no-command-install", "terminal", "terminal-resume",
-    "connector-sign-in", "note", "unasked", "read-in", "roles", "instructions",
+    "connector-sign-in", "note", "unasked", "read-in", "roles", "instructions", "skills",
 }  # fmt: skip
 SVG = "{http://www.w3.org/2000/svg}"
 DRAWN = {
@@ -357,6 +362,29 @@ def check_instructions(its):
         check_user_variable(its)
 
 
+def check_skills(its):
+    """Where an agent looks for skills: the IDE reads the names of what is there and each SKILL.md."""
+    if unknown := a_table("skills", its).keys() - OUR_KEYS - set(SKILL_KEYS):
+        raise Wrong(f"{sorted(unknown)} are not known")
+    text("read-in", its.get("read-in"), URL)
+    one_of("id", its.get("id"), {"name", "path", "name-or-path"})
+    places = its.keys() & {"user", "project"}
+    if not places:
+        raise Wrong("user or project: one of them is needed")
+    for key in places:
+        for folder in a_list(key, its[key], MAX_FOLDERS):
+            check_folder(key, folder, SKILL_FOLDER)
+    if "user-variable" in its:
+        check_user_variable(its)
+    # Without it the IDE says that it is not known, which may be so.
+    if "first" in its:
+        one_of("first", its["first"], {"user", "project", "both"})
+        if len(places) < 2:
+            raise Wrong("first: is only for user and project")
+    if "command" in its and len(text("command", its["command"], SKILL_COMMAND)) > MAX_SKILL_COMMAND:
+        raise Wrong(f"command: longer than {MAX_SKILL_COMMAND} characters")
+
+
 def check_install(line):
     manager = next((it for it in MANAGERS if isinstance(line, str) and line.startswith(it)), None)
     if manager is None:
@@ -498,7 +526,7 @@ def joined(key, entry, ours):
         check_terminal_resume(agent)
     if not isinstance(agent.get("connector-sign-in", True), bool):
         raise Wrong(f"connector-sign-in: {agent['connector-sign-in']!r:.60} is not true or false")
-    for key, check in (("roles", check_roles), ("instructions", check_instructions)):
+    for key, check in (("roles", check_roles), ("instructions", check_instructions), ("skills", check_skills)):
         if key in agent:
             try:
                 check(agent[key])
@@ -553,7 +581,8 @@ def written(agent, drawn):
         lines.append(f"icon_dark = {json.dumps(dark)}")
     own = ("terminal", "terminal-resume", "connector-sign-in")
     its_own = [f"{key} = {json.dumps(agent[key])}" for key in own if key in agent]
-    files = its_table(agent, "roles", ROLE_KEYS) + its_table(agent, "instructions", INSTRUCTION_KEYS)
+    tables = (("roles", ROLE_KEYS), ("instructions", INSTRUCTION_KEYS), ("skills", SKILL_KEYS))
+    files = [line for name, keys in tables for line in its_table(agent, name, keys)]
     if "command" not in agent:
         return [*lines, *speaks("install"), *its_own, *files]
     lines.append(f"program = {json.dumps(agent['command'])}")
@@ -675,7 +704,7 @@ def icons(agents, folder):
 def commands(text):
     """What is run for each agent of a manifest: all but how it looks, what is known and where its files are."""
     agents = tomllib.loads(text).get("contributes", {}).get("agents", [])
-    others = {"name", "icon", "icon_dark", "connector-sign-in", "roles", "instructions"}
+    others = {"name", "icon", "icon_dark", "connector-sign-in", "roles", "instructions", "skills"}
     return {it["id"]: {key: it[key] for key in it.keys() - others} for it in agents}
 
 

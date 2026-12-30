@@ -11,8 +11,8 @@ gets, with its own licence, account and terms.
 
 ## Install
 
-It needs an xmide built from `ide/` at 4192d1d (2026-12-30) or later. One from before does not know
-the key `terminal-resume` of an agent: it refuses the whole plugin and names what it does not know, so
+It needs an xmide built from `ide/` at 42b3b0e (2026-12-30) or later. One from before does not know
+the table `skills` of an agent: it refuses the whole plugin and names what it does not know, so
 install the new xmide first and then the plugin. The manifest cannot say this: it only has the
 version of the plugin API, which is 0.1 in both.
 
@@ -37,8 +37,9 @@ XMIDE_PLUGINS_DIR=.. cargo run
 - `icons/`, `ICONS.md` and `LICENSES`: the icons, what the terms of each are, and their licences.
 - `check/`: loads the plugin with the code of xmide, to see that it takes it, and has that read and
   make a subagent of each agent in the form its maker shows, in a folder of the test, and say which
-  files with instructions each takes. It takes the folders and who wins from the manifest:
-  `test_update.py` has those, written by hand.
+  files with instructions each takes. It has a skill found in each folder, and of two with one name said
+  what the maker says. It takes the folders and who wins from the manifest: `test_update.py` has those,
+  written by hand.
 
 ## Bringing it up to date
 
@@ -195,6 +196,21 @@ with a variable that is against this. The variable does nothing if a `vtcode.tom
   more. A variable that moves a folder above that of the file cannot be said either: `catalog.toml`
   has it beside the table, and why Cursor has none. The agents without roles
   were not read for this, and need no reason.
+- Where an agent looks for skills by itself is `skills`, read as `roles` in the pages or the source of its
+  maker. An agent has it or a reason in `no-skills`. The first folder of each list goes first. Where the
+  maker names several and not their order, all are there, the agent's own first, and `catalog.toml` says so:
+  a folder left out would hide skills of a stranger's project, and a wrong order only matters for two with
+  one name in one place. xmide says that there may be more. A folder called `skills` in the project itself, which a few agents read,
+  cannot be said.
+- `first` says whose skill goes first if the user and the project have one with the same name, or `"both"`
+  if the agent has the two. It is there only if a page or the source of the maker says it: they differ, and
+  Claude has the user's first where for its subagents it has the project's. It is not there either if the
+  order goes across the two lists, as that of OpenCode, which `catalog.toml` then has beside the table.
+  xmide says of such a skill that it is not known.
+- `command` is how a skill is written in a chat, with `{id}` for its name, and only where the maker says it.
+  Some pages say it of the agent's own interface, and not of a chat over the protocol. It is only shown to
+  the user as something to write, and an agent whose maker does not have one, or where none was found, has
+  no `command`. **A change of any of these is not noticed by the script**, as with the other files.
 - An agent has the generic icon unless `ICONS.md` says why it may have its own.
 - Commands and install lines were read in the pages of the makers, but for a few that
   `catalog.toml` names. They were not run, but for OpenCode, which was started with its line and
