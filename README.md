@@ -56,8 +56,8 @@ manifest from the `registry.json` that is here, after a change in `catalog.toml`
 written by others. The script takes only names, packages, arguments and variables of a few plain
 forms, and refuses the ones it knows to switch off the questions of an agent, to change which
 code runs or to hold a secret. That is a list of known cases, and there are others. So arguments of the
-registry other than `acp`, `--acp` or none stop it too, until `catalog.toml` has them in
-`registry-args` with the reason, or others in `args`; of variables there is only that list. It says which
+registry other than `acp`, `--acp` or none stop it too, and so does any variable, until `catalog.toml` has
+them in `registry-args` or `registry-env` with the reason, or others in `args` or `env`. It says which
 agents have another command, which now have an interface that is another program than their
 command, and which have their subagents in another folder, where xmide reads and writes, and
 writes nothing if something is wrong. It cannot know whether a

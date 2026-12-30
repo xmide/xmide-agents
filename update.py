@@ -79,9 +79,11 @@ REFUSED_WORDS = re.compile(
     r"|unattended|unrestricted|full-?access|no-?confirm|dont-?ask"
     r"|yes|^-y$|auto(?![_-]?update)|url|config|endpoint|proxy"
 )
-# The arguments of the registry that are taken as they are: they only say that the protocol is spoken. Others
-# have to be in catalog.toml, whole and with the reason, so what is not known here does not get through.
+# What is taken of the arguments and variables of the registry as it is: it only says that the protocol is
+# spoken. The rest has to be in catalog.toml, whole and with the reason, so what is not known here does not
+# get through.
 PLAIN_ARGS = ([], ["acp"], ["--acp"])
+PLAIN = {"args": PLAIN_ARGS, "env": ({},)}
 # Variables that change which code is run or that hold a secret. A table that everyone can
 # read has no place for them.
 REFUSED_VARIABLES = re.compile(
@@ -128,7 +130,8 @@ NEED_REASONS = ("roles", "terminal-resume", "connector-sign-in")
 
 # What catalog.toml may say of an agent.
 KEYS = {
-    "id", "name", "program", "args", "registry-args", "env", "install", "no-install", "command",
+    "id", "name", "program", "args", "registry-args", "env", "registry-env", "install",
+    "no-install", "command",
     "command-env", "command-install", "no-command-install", "terminal", "terminal-resume",
     "connector-sign-in", "note", "read-in", "roles", "instructions",
 }  # fmt: skip
@@ -171,25 +174,26 @@ def check_args(args, what="args"):
     return args
 
 
-def check_registry_args(args, ours):
-    """`args` of the registry, which a person has looked at if they are not plain. `ours` is from catalog.toml."""
-    if "args" in ours:
-        if "registry-args" in ours:
-            raise Wrong("registry-args: args says others")
+def check_registry(what, sent, ours):
+    """`sent`, the args or the env of the registry: a person has looked at it if it is not plain, in `ours`."""
+    key, plain = f"registry-{what}", sent in PLAIN[what]
+    if what in ours:
+        if key in ours:
+            raise Wrong(f"{key}: {what} says others")
         return
-    if "registry-args" not in ours:
-        if args not in PLAIN_ARGS:
-            raise Wrong(f"args: the registry has {args}: say in registry-args why they are taken, or others in args")
+    if key not in ours:
+        if not plain:
+            raise Wrong(f"{what}: the registry has {sent}: say in {key} why they are taken, or others in {what}")
         return
-    said = a_table("registry-args", ours["registry-args"])
-    if said.keys() != {"args", "why"}:
-        raise Wrong("registry-args: has args and why, and nothing else")
+    said = a_table(key, ours[key])
+    if said.keys() != {what, "why"}:
+        raise Wrong(f"{key}: has {what} and why, and nothing else")
     if not (isinstance(said["why"], str) and said["why"].strip() and said["why"].isprintable()):
-        raise Wrong("registry-args.why: must be one line of text")
-    if args in PLAIN_ARGS:
-        raise Wrong(f"registry-args: the registry has {args}, which needs no reason")
-    if said["args"] != args:
-        raise Wrong(f"registry-args: the registry has {args} now, and not {said['args']!r:.200}")
+        raise Wrong(f"{key}.why: must be one line of text")
+    if plain:
+        raise Wrong(f"{key}: the registry has {sent}, which needs no reason")
+    if said[what] != sent:
+        raise Wrong(f"{key}: the registry has {sent} now, and not {said[what]!r:.200}")
 
 
 def without_the_key(agent):
@@ -447,7 +451,8 @@ def joined(key, entry, ours):
     base = {"id": key, "args": [], "env": {}}
     if entry:
         way = entry.get("npx") or entry.get("uvx") or entry["binary"]
-        check_registry_args(way["args"], ours)
+        for what in PLAIN:
+            check_registry(what, way[what], ours)
         base |= {"name": entry["name"], "args": way["args"], "env": way["env"]}
         if "npx" in entry:
             base["install"] = f"npm install -g {entry['npx']['package']}"
@@ -455,8 +460,8 @@ def joined(key, entry, ours):
             base["install"] = f"uv tool install {entry['uvx']['package']}"
         if len(commands := entry.get("binary", {}).get("commands", [])) == 1:
             base["program"] = commands[0]
-    elif "registry-args" in ours:
-        raise Wrong("registry-args: the agent is not in the registry")
+    elif said := [key for key in ("registry-args", "registry-env") if key in ours]:
+        raise Wrong(f"{said[0]}: the agent is not in the registry")
     for field in ("id", "name", "program", "args", "env", "install"):
         if field in ours and base.get(field) == ours[field]:
             raise Wrong(f"{field}: is what it would be without saying it")

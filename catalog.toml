@@ -10,6 +10,8 @@
 #       why. Without it only `acp`, `--acp` or none are taken: any other may take the agent's questions away,
 #       give its model a shell or run something else, and no list of such words is ever whole. It is needed
 #       again when the registry changes them. Instead of it `args` can say others.
+#   registry-env   the same for the variables of the registry, a table with env and why. None is taken
+#       without it. Instead of it `env` can say others.
 #   no-install    why there is no install line, when the maker has none that is the same on
 #       every system. Scripts to pipe into a shell are not taken: they differ between systems,
 #       and what they run is not in the line that the user reads.
@@ -59,7 +61,7 @@
 # the dependencies of the others lose.
 #
 # Everything was read on 2026-12-26, but the files with instructions and session-option on 2026-12-28,
-# and terminal-resume and connector-sign-in on 2026-12-30, as registry-args, and the files with
+# and terminal-resume and connector-sign-in on 2026-12-30, as registry-args and registry-env, and the files with
 # instructions of Grok Build, Kilo, Kimi Code, Muse Code and OMP again.
 # Nothing was run but OpenCode, and nothing installed. The arguments of Corust, Cursor and
 # Muse Code are those of the registry: no page of their makers was found that has them. Those of Kimchi are
@@ -110,6 +112,7 @@ read-in = "https://antigravity.google/docs/rules"
 
 [agents.auggie]
 program = "auggie"
+registry-env = { env = { AUGMENT_DISABLE_AUTO_UPDATE = "1" }, why = "It does not change by itself: docs.augmentcode.com/cli/reference.md." }
 read-in = "https://docs.augmentcode.com/cli/acp/agent.md"
 
 [agents.auggie.roles]
@@ -322,6 +325,7 @@ read-in = "https://github.com/dirac-run/dirac"
 program = "droid"
 note = "The documentation has acp where the registry has acp-daemon."
 registry-args = { args = ["exec", "--output-format", "acp-daemon"], why = "exec runs it without its interface, and --auto, which lets it do more without asking, is not there: docs.factory.com/droid-exec/overview.md. Its pages have acp, and nothing of acp-daemon." }
+registry-env = { env = { DROID_DISABLE_AUTO_UPDATE = "true", FACTORY_DROID_AUTO_UPDATE_ENABLED = "false" }, why = "It does not change by itself. The second is in docs.factory.com/droid-cli/cli-reference.md; the first is in none of its pages, and says the same by its name." }
 read-in = "https://docs.factory.com/ide-integrations.md"
 
 [agents.fast-agent]
@@ -346,6 +350,7 @@ note = "The model is used when the user's configuration has none. Started with -
 # fast-agent.ai/ref/go_command, which has a word on sessions that come from the protocol: it gives
 # them no shell. The id is the same one in src/fast_agent/acp/server/session_store.py (02ce8c5).
 terminal-resume = ["go", "--resume", "{id}"]
+registry-env = { env = { FAST_AGENT_MODEL = "codexplan" }, why = "The model, of the plan of Codex, where the user has set none, as without one it does not start: docs/docs/models/index.md, Precedence, 02ce8c5." }
 read-in = "https://fast-agent.ai/acp/"
 
 [agents.gemini]
@@ -617,6 +622,7 @@ read-in = "https://docs.mistral.ai/vibe/code/cli/configuration"
 
 [agents.muse-code]
 no-install = "a script for each system, see dev.meta.ai/docs/muse-code."
+registry-env = { env = { MUSE_EXPERIMENTAL_ACP = "on" }, why = "It switches the protocol on, by its name. In none of its pages: dev.meta.ai/docs/muse-code/changelog.md says that muse acp is on by default now." }
 read-in = "https://dev.meta.ai/docs/muse-code"
 
 [agents.muse-code.roles]
@@ -786,6 +792,7 @@ read-in = "https://github.com/stakpak/agent"
 
 [agents.vtcode]
 install = "cargo install vtcode"
+registry-env = { env = { VT_ACP_ENABLED = "1", VT_ACP_ZED_ENABLED = "1" }, why = "They switch the protocol on, and its way for editors: docs/guides/zed-acp.md, 71eb86f." }
 read-in = "https://github.com/vinhnx/vtcode/blob/main/docs/guides/zed-acp.md"
 
 # Agents that are not in the registry, with the same keys.
