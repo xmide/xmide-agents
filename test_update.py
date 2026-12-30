@@ -285,6 +285,11 @@ class Catalog(unittest.TestCase):
             self.assertEqual(agent["roles"]["user"], ".acme/agents")
             # It is no other command, which is said apart.
             self.assertEqual(*map(update.commands, texts))
+        # The first of several, and those of the user in more than one folder.
+        its = instructions(reads="first", user=[".acme/A.md", ".b/B.md"], user_variable="ACME_HOME",
+                           project=["A.md", "B.md", ".b/B.md"])  # fmt: skip
+        [agent] = tomllib.loads(update.manifest(self.joined({"program": "acme", "instructions": its})))["contributes"]["agents"]
+        self.assertEqual(agent["instructions"], {key: value for key, value in its.items() if key != "read-in"})
 
     def test_the_registry_says_nothing_of_the_files_of_an_agent(self):
         sent = entry(roles=roles(user=".ssh/agents"), instructions=instructions(),
@@ -327,7 +332,11 @@ class Catalog(unittest.TestCase):
             ("user-variable", instructions(user_variable="A=B")),
             ("user-variable: is not of the agent", instructions(user_variable="HOME")),
             ("user-variable: there is no user", instructions(user=None, user_variable="ACME")),
-            ("user-variable: the files", instructions(user=["x/A.md", "y/A.md"], user_variable="ACME")),
+            ("reads: 'all' is not", instructions(reads="all")),
+            ("reads: 'First' is not", instructions(reads="First")),
+            ("reads: ['first'] is not", instructions(reads=["first"])),
+            ("project-fallback: is not for reads", instructions(reads="first", project_fallback=["B.md"])),
+            ("user-fallback: is not for reads", instructions(reads="first", user_fallback=["x/B.md"])),
             ("instructions: 'x' is not a table", "x"),
         ]:
             with self.subTest(about=about, instructions=wrong):
@@ -644,7 +653,8 @@ class Repository(unittest.TestCase):
         self.assertEqual({name: tuple(map(its.get, keys)) for name, its in said.items()}, read)
 
     def test_which_files_with_instructions_are_named_is_as_it_was_read(self):
-        # By hand, from the pages of the makers on 2026-12-28.
+        # By hand, from the pages of the makers on 2026-12-28, and those of Grok Build, Kilo, Kimi Code, Muse
+        # Code and OMP on 2026-12-30.
         read = {
             "antigravity": {
                 "user": [".gemini/AGENTS.md", ".gemini/GEMINI.md", ".gemini/config/AGENTS.md", ".gemini/config/GEMINI.md"],
@@ -671,17 +681,17 @@ class Repository(unittest.TestCase):
                     ".grok/AGENTS.md", ".grok/AGENT.md", ".grok/CLAUDE.md", ".grok/CLAUDE.local.md",
                     ".claude/CLAUDE.md",
                 ],
+                "user-variable": "GROK_HOME",
                 "project": ["AGENTS.md", "AGENT.md", "CLAUDE.md", ".claude/CLAUDE.md"],
             },
             "kilo": {
-                "user": [".config/kilo/AGENTS.md"],
-                "user-fallback": [".claude/CLAUDE.md"],
+                "reads": "first",
+                "user": [".config/kilo/AGENTS.md", ".claude/CLAUDE.md"],
                 "user-variable": "KILO_CONFIG_DIR",
-                "project": ["AGENTS.md"],
-                "project-fallback": ["CLAUDE.md"],
+                "project": ["AGENTS.md", "CLAUDE.md", "CONTEXT.md"],
             },
             "kimi-code": {
-                "user": [".kimi-code/AGENTS.md"],
+                "user": [".kimi-code/AGENTS.md", ".agents/AGENTS.md"],
                 "user-variable": "KIMI_CODE_HOME",
                 "project": [".kimi-code/AGENTS.md", "AGENTS.md"],
             },
@@ -692,11 +702,18 @@ class Repository(unittest.TestCase):
                 ],
             },
             "mistral-vibe": {"user": [".vibe/AGENTS.md"], "user-variable": "VIBE_HOME", "project": ["AGENTS.md"]},
-            "muse-code": {"project": ["AGENTS.md"], "project-fallback": ["CLAUDE.md"]},
+            "muse-code": {
+                "reads": "first",
+                "project": ["AGENTS.md", "CLAUDE.md", ".agents/AGENTS.md", ".claude/CLAUDE.md"],
+            },
             "omp": {
-                "user": [".omp/agent/AGENTS.md"],
-                "user-fallback": [".agent/AGENTS.md"],
+                "reads": "first",
+                "user": [".omp/agent/AGENTS.md", ".agent/AGENTS.md", ".agents/AGENTS.md"],
                 "user-variable": "PI_CODING_AGENT_DIR",
+                "project": [
+                    ".omp/AGENTS.md", ".claude/CLAUDE.md", ".agent/AGENTS.md", ".agents/AGENTS.md", "AGENTS.md",
+                    "CLAUDE.md",
+                ],
             },
             "opencode": {
                 "user": [".config/opencode/AGENTS.md"],

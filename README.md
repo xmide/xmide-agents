@@ -102,10 +102,11 @@ registry stops the script until `catalog.toml` says something of it.
   look at the files that `catalog.toml` names beside it.
 - Which files with instructions an agent reads by itself is `instructions`, read as `roles` in the
   pages or the source of its maker. Only the names that it always looks for in the user's folder or
-  that of the project are said, and only where the maker says which goes first. What more it reads,
+  that of the project are said, and only where the maker says which goes first. An agent that takes only
+  the first that is there has `reads = "first"`, and all of them in their order. What more it reads,
   as in folders above, by an include or by its settings, is left out: xmide says that there may be
-  more. An order of three or more, and a variable that moves a folder above that of the file, cannot be
-  said either: `catalog.toml` has it beside the table, and why Cursor has none. The agents without roles
+  more. A variable that moves a folder above that of the file cannot be said either: `catalog.toml`
+  has it beside the table, and why Cursor has none. The agents without roles
   were not read for this, and need no reason.
 - An agent has the generic icon unless `ICONS.md` says why it may have its own.
 - Commands and install lines were read in the pages of the makers, but for a few that

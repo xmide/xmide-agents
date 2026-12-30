@@ -111,7 +111,7 @@ ROLE_KEYS = (
 )  # fmt: skip
 # The files with instructions that an agent reads by itself (manifest/agent_instructions.rs there). In
 # the order in which they are written.
-INSTRUCTION_KEYS = ("user", "user-fallback", "user-variable", "project", "project-fallback")
+INSTRUCTION_KEYS = ("reads", "user", "user-fallback", "user-variable", "project", "project-fallback")
 INSTRUCTION_FILE = re.compile(
     r"(?:(?! )[A-Za-z0-9 ._+@-]*[A-Za-z0-9_+@-]/)*(?! |\._)[A-Za-z0-9 ._+@-]*[A-Za-z0-9_+@-]\.md"
 )
@@ -303,13 +303,18 @@ def check_instructions(its):
     if not its.keys() & {"user", "project"}:
         raise Wrong("user or project: one of them is needed")
     for key in INSTRUCTION_KEYS:
-        if key in its and key != "user-variable":
+        if key in its and key not in {"reads", "user-variable"}:
             for file in a_list(key, its[key], MAX_FOLDERS):
                 check_folder(key, file, INSTRUCTION_FILE)
                 if key.startswith("user") and "/" not in file:
                     raise Wrong(f"{key}: {file!r} is not in a folder of the user's")
+    # "all" is what it is without the key.
+    if "reads" in its and its["reads"] != "first":
+        raise Wrong(f"reads: {its['reads']!r:.60} is not \"first\"")
     for key in ("user", "project"):
         if other := its.get(f"{key}-fallback"):
+            if "reads" in its:
+                raise Wrong(f"{key}-fallback: is not for reads = \"first\", which has all in {key}")
             if key not in its:
                 raise Wrong(f"{key}-fallback: there is no {key}")
             # On most disks of macOS and Windows they are one also if they are written another way.
@@ -317,8 +322,6 @@ def check_instructions(its):
                 raise Wrong(f"{key}-fallback: one is in {key} already")
     if "user-variable" in its:
         check_user_variable(its)
-        if len({file.rsplit("/", 1)[0] for file in its["user"]}) > 1:
-            raise Wrong("user-variable: the files of user are not in one folder")
 
 
 def check_install(line):

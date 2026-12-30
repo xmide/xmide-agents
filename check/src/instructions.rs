@@ -92,6 +92,16 @@ const CASES: &[Case] = &[
         &["home/.claude/CLAUDE.md", "site/AGENT.md"],
         &[],
     ),
+    // Its variable moves its own and not that of Claude.
+    (
+        "grok-build",
+        &[
+            "moved/AGENTS.md",
+            "moved/CLAUDE.md",
+            "home/.claude/CLAUDE.md",
+        ],
+        &[],
+    ),
     (
         "kilo",
         &["home/.claude/CLAUDE.md", "site/AGENTS.md", "site/CLAUDE.md"],
@@ -107,15 +117,27 @@ const CASES: &[Case] = &[
         &["home/.claude/CLAUDE.md"],
     ),
     (
+        "kilo",
+        &["site/CLAUDE.md", "site/CONTEXT.md"],
+        &["site/CONTEXT.md"],
+    ),
+    ("kilo", &["site/CONTEXT.md"], &[]),
+    (
         "kimi-code",
         &[
             "home/.kimi-code/AGENTS.md",
+            "home/.agents/AGENTS.md",
             "site/.kimi-code/AGENTS.md",
             "site/AGENTS.md",
         ],
         &[],
     ),
-    ("kimi-code", &["moved/AGENTS.md"], &[]),
+    // Its variable does not move the second one.
+    (
+        "kimi-code",
+        &["moved/AGENTS.md", "home/.agents/AGENTS.md"],
+        &[],
+    ),
     (
         "kiro",
         &[
@@ -136,11 +158,68 @@ const CASES: &[Case] = &[
         &["site/AGENTS.md", "site/CLAUDE.md"],
         &["site/CLAUDE.md"],
     ),
-    ("muse-code", &["site/CLAUDE.md"], &[]),
+    (
+        "muse-code",
+        &[
+            "site/CLAUDE.md",
+            "site/.agents/AGENTS.md",
+            "site/.claude/CLAUDE.md",
+        ],
+        &["site/.agents/AGENTS.md", "site/.claude/CLAUDE.md"],
+    ),
+    (
+        "muse-code",
+        &["site/.agents/AGENTS.md", "site/.claude/CLAUDE.md"],
+        &["site/.claude/CLAUDE.md"],
+    ),
+    ("muse-code", &["site/.claude/CLAUDE.md"], &[]),
     (
         "omp",
         &["home/.omp/agent/AGENTS.md", "home/.agent/AGENTS.md"],
         &["home/.agent/AGENTS.md"],
+    ),
+    (
+        "omp",
+        &["home/.agent/AGENTS.md", "home/.agents/AGENTS.md"],
+        &["home/.agents/AGENTS.md"],
+    ),
+    ("omp", &["home/.agents/AGENTS.md"], &[]),
+    (
+        "omp",
+        &[
+            "site/.omp/AGENTS.md",
+            "site/.claude/CLAUDE.md",
+            "site/AGENTS.md",
+        ],
+        &["site/.claude/CLAUDE.md", "site/AGENTS.md"],
+    ),
+    (
+        "omp",
+        &[
+            "site/.claude/CLAUDE.md",
+            "site/.agent/AGENTS.md",
+            "site/AGENTS.md",
+        ],
+        &["site/.agent/AGENTS.md", "site/AGENTS.md"],
+    ),
+    (
+        "omp",
+        &[
+            "site/.agent/AGENTS.md",
+            "site/.agents/AGENTS.md",
+            "site/AGENTS.md",
+        ],
+        &["site/.agents/AGENTS.md", "site/AGENTS.md"],
+    ),
+    (
+        "omp",
+        &["site/.agents/AGENTS.md", "site/AGENTS.md"],
+        &["site/AGENTS.md"],
+    ),
+    (
+        "omp",
+        &["site/AGENTS.md", "site/CLAUDE.md"],
+        &["site/CLAUDE.md"],
     ),
     // Its variable does not move the second one.
     (

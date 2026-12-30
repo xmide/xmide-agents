@@ -40,9 +40,11 @@
 #       Not for the manifest is read-in, the page where it was read.
 #   instructions   the files with instructions that it reads by itself: the table instructions of the
 #       manifest (decision-145 of xmide), with the same keys, and read-in. All of `user` and `project`
-#       are read, and those of a fallback only where there is none of the first. What the table cannot
-#       say of an agent is written beside it. All with roles have it but Cursor. Those without roles
-#       were not read for this: that they have none here says nothing of them.
+#       are read, and those of a fallback only where there is none of the first. With reads = "first" it
+#       is one of `user` and one of `project`, the first that is there, and there is no fallback.
+#       `user-variable` has the folder of the first of `user`, and moves those in that folder only. What
+#       the table cannot say of an agent is written beside it. All with roles have it but Cursor. Those
+#       without roles were not read for this: that they have none here says nothing of them.
 #
 # npm 12 does not run the install scripts of packages, unless --allow-scripts names them: it is
 # in the lines of those that do not work without theirs. npm 11 has the option too
@@ -53,7 +55,8 @@
 # the dependencies of the others lose.
 #
 # Everything was read on 2026-12-26, but the files with instructions and session-option on 2026-12-28,
-# and terminal-resume and connector-sign-in on 2026-12-30.
+# and terminal-resume and connector-sign-in on 2026-12-30, as the files with instructions of Grok Build,
+# Kilo, Kimi Code, Muse Code and OMP again.
 # Nothing was run but OpenCode, and nothing installed. The arguments of Corust, Cursor, Kimchi and
 # Muse Code are those of the registry: no page of their makers was found that has them.
 #
@@ -413,14 +416,14 @@ read-in = "https://docs.grok.com/build/features/subagents.md"
 # All of them, in each folder from the root of the repository to where it runs, but those that
 # .gitignore leaves out, and none of a project that is not trusted. That in .claude is not in the
 # page but in its source (INSTRUCTION_FILENAMES and agent_filenames in crates/codegen/xai-grok-config/
-# src/compat.rs, and xai-grok-agent/src/prompt/agents_md.rs, 2bdd1d6 of 2026-09-29).
+# src/compat.rs, and xai-grok-agent/src/prompt/agents_md.rs, 2bdd1d6, read on 2026-12-30).
 # That of Claude in the user's folder is read too, unless its settings say not (agents_home_dirs there).
-# GROK_HOME moves those in .grok and not that one, which a manifest cannot say: it is left out, as more
-# users have that file than set the variable.
+# GROK_HOME moves those in .grok and not that one.
 # Not here: CLAUDE.local.md of a project, which .gitignore mostly has, and then it is not read; Agents.md
 # and Claude.md, which on most disks are the same files as those here; the other names in .claude and
 # .cursor of the user; and the folders of rules.
 user = [".grok/AGENTS.md", ".grok/AGENT.md", ".grok/CLAUDE.md", ".grok/CLAUDE.local.md", ".claude/CLAUDE.md"]
+user-variable = "GROK_HOME"
 project = ["AGENTS.md", "AGENT.md", "CLAUDE.md", ".claude/CLAUDE.md"]
 read-in = "https://docs.grok.com/build/features/project-rules.md"
 
@@ -461,18 +464,17 @@ read-in = "https://github.com/Kilo-Org/kilocode/blob/main/packages/kilo-docs/pag
 
 [agents.kilo.instructions]
 # As version 1 of OpenCode: one name in each place, the first that is there, in the project or a folder
-# above it up to the root of the repository (packages/opencode/src/session/instruction.ts, v7.11.3).
-# In a project CONTEXT.md is the third, which a manifest cannot say. Its page on AGENTS.md has an
-# AGENT.md too, which that file does not look for.
+# above it up to the root of the repository (packages/opencode/src/session/instruction.ts, da7399e, read
+# on 2026-12-30, where CONTEXT.md is called deprecated). Its page on AGENTS.md has an AGENT.md too, which
+# that file does not look for.
 # That of Claude in the user's folder is read until Kilo has tried to bring over what is of Claude,
 # says the page below. KILO_DISABLE_CLAUDE_CODE_PROMPT leaves out both CLAUDE.md. KILO_CONFIG_DIR stands
 # here for the folder of the user (packages/core/src/global.ts), other than with the roles.
 # XDG_CONFIG_HOME moves it too, which a manifest cannot say.
-user = [".config/kilo/AGENTS.md"]
-user-fallback = [".claude/CLAUDE.md"]
+reads = "first"
+user = [".config/kilo/AGENTS.md", ".claude/CLAUDE.md"]
 user-variable = "KILO_CONFIG_DIR"
-project = ["AGENTS.md"]
-project-fallback = ["CLAUDE.md"]
+project = ["AGENTS.md", "CLAUDE.md", "CONTEXT.md"]
 read-in = "https://github.com/Kilo-Org/kilocode/blob/main/packages/kilo-docs/pages/customize/custom-instructions.md"
 
 [agents.kimchi]
@@ -505,10 +507,10 @@ read-in = "https://moonshotai.github.io/kimi-code/en/customization/agents.md"
 
 [agents.kimi-code.instructions]
 # All of them, in each folder from the root of the repository to where it runs
-# (packages/agent-core-v2/src/agent/profile/context.ts, @moonshot-ai/kimi-code@2.11.1). Not here:
-# agents.md, which it takes where there is no AGENTS.md, and .agents/AGENTS.md of the user, which it
-# reads too, but KIMI_CODE_HOME does not move.
-user = [".kimi-code/AGENTS.md"]
+# (packages/agent-core-v2/src/agent/profile/context.ts, 28af504, read on 2026-12-30). KIMI_CODE_HOME does
+# not move that in .agents: its page says "in the real OS home". Not here: agents.md, which it takes
+# where there is no AGENTS.md.
+user = [".kimi-code/AGENTS.md", ".agents/AGENTS.md"]
 user-variable = "KIMI_CODE_HOME"
 project = [".kimi-code/AGENTS.md", "AGENTS.md"]
 read-in = "https://moonshotai.github.io/kimi-code/en/customization/agents.md"
@@ -608,10 +610,10 @@ read-in = "https://dev.meta.ai/docs/muse-code/agents.md"
 
 [agents.muse-code.instructions]
 # The first that is there, in each folder up to the root of the repository, and none of a project that
-# is not trusted. The third is .agents/AGENTS.md and the fourth .claude/CLAUDE.md, which a manifest
-# cannot say. Rules of the user "always load", but the page does not say from which file.
-project = ["AGENTS.md"]
-project-fallback = ["CLAUDE.md"]
+# is not trusted. Rules of the user "always load", but the page, read again on 2026-12-30, does not say
+# from which file.
+reads = "first"
+project = ["AGENTS.md", "CLAUDE.md", ".agents/AGENTS.md", ".claude/CLAUDE.md"]
 read-in = "https://dev.meta.ai/docs/muse-code/configuration.md"
 
 [agents.nova]
@@ -822,14 +824,16 @@ empty-tools = "none"
 read-in = "https://github.com/can1357/oh-my-pi/blob/main/docs/task-agent-discovery.md"
 
 [own.omp.instructions]
-# One of the user: after these two, .agents/AGENTS.md, which a manifest cannot say
-# (packages/coding-agent/src/discovery/agents.ts, v19.8.15).
-# Nothing of a project, of which it takes one too, in this order: AGENTS.md in .omp, .claude/CLAUDE.md,
-# AGENTS.md in .agent and in .agents, AGENTS.md, CLAUDE.md. With only the first two of them here xmide
-# would say of most projects that there is none.
-user = [".omp/agent/AGENTS.md"]
-user-fallback = [".agent/AGENTS.md"]
+# One of the user, and one of each folder from where it runs up to the root of the repository. The order
+# is that of "Load order and shadowing" in the page below. Of two with the same number it is the one that
+# is registered first (packages/coding-agent/src/discovery/index.ts and capability/index.ts, and
+# AGENT_DIR_CANDIDATES in discovery/agents.ts, 0e29f2b, v19.9.0, read on 2026-12-30).
+# Of the folders above only the nearest .omp with something in it counts, and no .claude. Its subagents
+# get no AGENTS.md. `contextFiles.extra` of its settings has more names, read beside these.
+reads = "first"
+user = [".omp/agent/AGENTS.md", ".agent/AGENTS.md", ".agents/AGENTS.md"]
 user-variable = "PI_CODING_AGENT_DIR"
+project = [".omp/AGENTS.md", ".claude/CLAUDE.md", ".agent/AGENTS.md", ".agents/AGENTS.md", "AGENTS.md", "CLAUDE.md"]
 read-in = "https://github.com/can1357/oh-my-pi/blob/main/docs/context-files.md"
 
 [own.qoder-cn]
