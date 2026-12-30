@@ -265,13 +265,16 @@ args = ["exec", "--output-format", "acp-daemon"]
 env = { DROID_DISABLE_AUTO_UPDATE = "true", FACTORY_DROID_AUTO_UPDATE_ENABLED = "false" }
 install = "npm install -g droid"
 
-# The model is used when the user's configuration has none.
+# The model is used when the user's configuration has none. Started with --no-shell, as by its
+# source its own shell and files do not ask, and a skill of the project is enough to turn them on:
+# so it runs no commands and does not read or change files, but by the MCP servers it has, which
+# ask.
 [[contributes.agents]]
 id = "fast-agent"
 name = "fast-agent"
 icon = "icons/fast-agent.svg"
 program = "fast-agent-acp"
-args = ["-x"]
+args = ["--no-shell"]
 env = { FAST_AGENT_MODEL = "codexplan" }
 install = "uv tool install -U fast-agent-mcp"
 terminal = ["fast-agent", "go"]

@@ -6,6 +6,10 @@
 # for the cases where the script says that something is missing:
 #   id, name, program, args, env, install   in place of what the registry gives. `program` is
 #       the installed command: for a package of npm or PyPI the registry does not say it.
+#   registry-args   the arguments of the registry, all of them, and why they are taken: a table with args and
+#       why. Without it only `acp`, `--acp` or none are taken: any other may take the agent's questions away,
+#       give its model a shell or run something else, and no list of such words is ever whole. It is needed
+#       again when the registry changes them. Instead of it `args` can say others.
 #   no-install    why there is no install line, when the maker has none that is the same on
 #       every system. Scripts to pipe into a shell are not taken: they differ between systems,
 #       and what they run is not in the line that the user reads.
@@ -55,10 +59,11 @@
 # the dependencies of the others lose.
 #
 # Everything was read on 2026-12-26, but the files with instructions and session-option on 2026-12-28,
-# and terminal-resume and connector-sign-in on 2026-12-30, as the files with instructions of Grok Build,
-# Kilo, Kimi Code, Muse Code and OMP again.
-# Nothing was run but OpenCode, and nothing installed. The arguments of Corust, Cursor, Kimchi and
-# Muse Code are those of the registry: no page of their makers was found that has them.
+# and terminal-resume and connector-sign-in on 2026-12-30, as registry-args, and the files with
+# instructions of Grok Build, Kilo, Kimi Code, Muse Code and OMP again.
+# Nothing was run but OpenCode, and nothing installed. The arguments of Corust, Cursor and
+# Muse Code are those of the registry: no page of their makers was found that has them. Those of Kimchi are
+# in its source only.
 #
 # The own interface was looked at for all. Those without terminal here open it with their command
 # alone, as their makers write, but for: DeepAgents and GLM Agent, whose programs only speak the
@@ -79,6 +84,7 @@ read-in = "https://github.com/tao12345666333/amp-acp"
 id = "antigravity"
 program = "agy"
 no-install = "a script for each system, see antigravity.google/docs/install."
+registry-args = { args = ["acp", "--process-per-session"], why = "Each chat has a process of its own, as its page has it for the registry." }
 read-in = "https://antigravity.google/docs/ide/extensions/acp/"
 
 [agents.antigravity-acp.roles]
@@ -267,6 +273,7 @@ read-in = "https://learn.chatgpt.com/docs/agent-configuration/agents-md"
 [agents.cortex-code]
 no-install = "a script for each system, see docs.snowflake.com."
 note = "It uses the default connection of its settings: the protocol gives no way to sign in."
+registry-args = { args = ["acp", "serve"], why = "It only starts the protocol: docs.snowflake.com/en/user-guide/cortex-code/cortex-code-acp." }
 read-in = "https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code-acp"
 
 [agents.corust-agent]
@@ -314,17 +321,28 @@ read-in = "https://github.com/dirac-run/dirac"
 [agents.factory-droid]
 program = "droid"
 note = "The documentation has acp where the registry has acp-daemon."
+registry-args = { args = ["exec", "--output-format", "acp-daemon"], why = "exec runs it without its interface, and --auto, which lets it do more without asking, is not there: docs.factory.com/droid-exec/overview.md. Its pages have acp, and nothing of acp-daemon." }
 read-in = "https://docs.factory.com/ide-integrations.md"
 
 [agents.fast-agent]
 program = "fast-agent-acp"
 # The package of the registry only starts this one, which has the same command.
 install = "uv tool install -U fast-agent-mcp"
+# The registry has -x, which gives the model a shell and the files of the user ("Shell and File Access" in
+# the page below). It is left out, as its source does not ask before those: "Permissions" there says that
+# tool calls ask by default. By the source these are what goes to an MCP server, its web search, and the
+# shell and files that run in the client (--acp-client-tools), which xmide does not offer. Its own shell and files, which are what -x
+# gives, are run in _call_local_tool of src/fast_agent/agents/mcp_agent.py without a question
+# (_ensure_permission_handler and _ensure_terminal_runtime in acp/server/session_runtime.py, 02ce8c5, read
+# on 2026-12-30, not tried). To leave -x out is not enough: a skill turns the same shell and files on
+# (_shell_activation_reason in agents/mcp_shell_controller.py), and skills are read from .agents/skills and
+# .claude/skills of the project too (DEFAULT_SKILLS_PATHS in constants.py). --no-shell is against that: "even
+# when skills or agent config request them" (cli/shared_options.py).
+args = ["--no-shell"]
 # Another command of the same package. Alone it only lists what it can do (show_welcome in
-# src/fast_agent/cli/main.py); go is in fast-agent.ai/ref/go_command. Its README adds -x, which
-# lets the model use a shell: that is for the user to ask for.
+# src/fast_agent/cli/main.py); go is in fast-agent.ai/ref/go_command. Its README adds -x here too.
 terminal = ["fast-agent", "go"]
-note = "The model is used when the user's configuration has none."
+note = "The model is used when the user's configuration has none. Started with --no-shell, as by its source its own shell and files do not ask, and a skill of the project is enough to turn them on: so it runs no commands and does not read or change files, but by the MCP servers it has, which ask."
 # fast-agent.ai/ref/go_command, which has a word on sessions that come from the protocol: it gives
 # them no shell. The id is the same one in src/fast_agent/acp/server/session_store.py (02ce8c5).
 terminal-resume = ["go", "--resume", "{id}"]
@@ -393,6 +411,7 @@ program = "grok"
 # docs.grok.com/build/features/sessions.md, which says too that sessions "work the same in the
 # TUI, headless mode, and over ACP".
 terminal-resume = ["--resume", "{id}"]
+registry-args = { args = ["agent", "stdio"], why = "It only starts the protocol: docs.grok.com/build/cli/headless-scripting." }
 read-in = "https://github.com/xai-org/grok-build/blob/HEAD/crates/codegen/xai-grok-pager/npm/grok/README.md"
 
 [agents.grok-build.roles]
@@ -432,11 +451,13 @@ no-install = "a script or Homebrew, see harnlang.com."
 # Alone it prints its help (arg_required_else_help in crates/harn-cli/src/cli/mod.rs). harn chat is
 # a model without the agent, and harn repl is for the language (docs/src/cli-reference.md).
 terminal = []
+registry-args = { args = ["serve", "acp"], why = "It only starts the protocol: docs/src/acp-editor-hosts.md." }
 read-in = "https://github.com/burin-labs/harn/blob/main/docs/src/acp-editor-hosts.md"
 
 [agents.junie]
 # Its script gets the program. On Windows it only says which script of the maker to run instead.
 install = "npm install -g --allow-scripts=@jetbrains/junie @jetbrains/junie"
+registry-args = { args = ["--acp=true"], why = "It only starts the protocol: junie.jetbrains.com/docs/junie-cli-acp.html." }
 read-in = "https://github.com/JetBrains/junie"
 
 [agents.kilo]
@@ -482,6 +503,7 @@ no-install = "a script or Homebrew, see github.com/getkimchi/kimchi."
 # src/cli-args.ts. The id is that of its own session, a UUID, in src/modes/acp/server.ts
 # (8e334d5).
 terminal-resume = ["--resume", "{id}"]
+registry-args = { args = ["--mode", "acp"], why = "It only starts the protocol: src/cli-args.ts, 8e334d5." }
 read-in = "https://github.com/getkimchi/kimchi"
 
 [agents.kimi-code]

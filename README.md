@@ -55,7 +55,9 @@ manifest from the `registry.json` that is here, after a change in `catalog.toml`
 **Read the diff as commands that somebody will run: that is the real check.** The registry is
 written by others. The script takes only names, packages, arguments and variables of a few plain
 forms, and refuses the ones it knows to switch off the questions of an agent, to change which
-code runs or to hold a secret. That is a list of known cases, and there are others. It says which
+code runs or to hold a secret. That is a list of known cases, and there are others. So arguments of the
+registry other than `acp`, `--acp` or none stop it too, until `catalog.toml` has them in
+`registry-args` with the reason, or others in `args`; of variables there is only that list. It says which
 agents have another command, which now have an interface that is another program than their
 command, and which have their subagents in another folder, where xmide reads and writes, and
 writes nothing if something is wrong. It cannot know whether a
@@ -69,6 +71,12 @@ registry stops the script until `catalog.toml` says something of it.
 - An install line is one command of npm, bun, uv or cargo, the same on every system. An agent
   whose maker only has a script for each system, Homebrew or an archive has none, and the
   manifest says so beside it.
+- fast-agent is started with `--no-shell` in place of `-x`, which the registry has and which gives the model a
+  shell and the files. Its maker's page says that tool calls ask first over the protocol, but in its source its
+  own shell and files do not: `catalog.toml` names where. Without either, a skill in the folder of the project
+  turns them on. So in xmide its model runs no commands and does not read or change files, also if the user's
+  configuration of fast-agent has it, but by the MCP servers it has, which ask. If a new version asks before
+  its own too, `-x` can be taken, with that as the reason.
 - Claude is named Claude Agent, as Anthropic asks. Its adapter and that of Codex are told to run
   the command of the user, not the copy they bring.
 - An agent's own interface, in a terminal, is its command alone. Where that is wrong, `terminal`
