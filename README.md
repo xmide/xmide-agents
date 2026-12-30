@@ -64,6 +64,80 @@ writes nothing if something is wrong. It cannot know whether a
 package is the right one: look at whose it is when a name changes. An agent that is new in the
 registry stops the script until `catalog.toml` says something of it.
 
+## What they do without asking
+
+xmide shows the questions of an agent, and cannot make it ask: whether it does is decided by the agent
+and its settings. These do more than read the project before they ask, as they come. Read it before you
+install one. Where a chat has a choice of modes, one that asks more can be chosen there.
+
+Files of a project can have an agent run programs, as hooks and MCP servers, or ask less. So xmide asks you
+once whether you trust a folder, before an agent works in it. Many agents then ask nothing more about such
+files. Where one of them is known to take away its questions, it is said here; it was not looked for in all.
+
+- **Amp**: Runs commands, changes files and goes to the web, unless you have set up permissions in Amp.
+- **Claude Agent**: Begins in its mode Auto if the model has it, unless your settings of Claude Code have
+  another or switch it off: it changes files, runs commands and goes to the web, and a second model, not
+  you, stops what looks risky.
+- **Codex**: Begins in its mode Auto review, unless your settings of Codex have another: it changes files
+  of the project, runs commands in its sandbox and searches the web, and a reviewer of its own, not you,
+  decides about what goes beyond that. A file of the project, .codex/config.toml, can take these limits
+  away, unless you have told Codex not to trust the folder.
+- **Cortex Code**: Makes new files, as a rule, and runs commands that it takes for safe. It asks before
+  it changes a file and before other commands.
+- **crow-cli**: Runs commands, changes files and goes to the web. It has no questions before it does
+  something.
+- **DeepAgents**: Changes files. It cannot run commands.
+- **DeepSeek Harness**: Goes to the web, also to addresses of your own network. It says that it writes
+  only in the project and asks before risky actions, and not which those are.
+- **Devin**: What a file of the project allows, .devin/config.json. It asks before the rest, but for what
+  only reads.
+- **Dirac**: Commands that a file of the project allows, .dirac/permissions.json, or that it takes for
+  harmless. It asks before the rest, and before it changes a file.
+- **Gemini CLI**: Searches the web. It asks before it opens a page, runs a command or changes a file.
+- **GLM Agent**: Searches the web and uses the connectors that a chat has. It asks before it opens a
+  page, runs a command or changes a file.
+- **goose**: Begins in its mode Auto, unless your settings of goose have another: it runs commands,
+  changes and deletes files and goes to the web.
+- **Hermes Agent**: Runs commands, unless one looks dangerous to it; about most of those a second model
+  decides, not you. It asks before it changes a file.
+- **Jcode**: Reads pages of the web. It asks before it changes a file, and before a command that does
+  more than read.
+- **Junie**: Changes files of the project. It asks before most commands and before it changes a file
+  outside the project. Its page says this of its terminal, and nothing of a chat in an editor.
+- **Kilo**: Changes the files of the project and goes to the web. It asks before a command, but not
+  before some, as cp, mv and mkdir, and before none if you had settings of Kilo from the time when it did
+  not ask: it adds that to them. A file of the project, kilo.json, can take these questions away.
+- **Kimchi**: Begins in its mode Auto, unless you have saved another in it: it does what it takes for
+  safe, a second model decides about the rest, and you are asked only about what that one does not clear.
+- **Kimi Code**: Changes files of a project that is in git, and goes to the web. It asks before a command
+  that does more than read.
+- **Minion Code**: Goes to the web. It asks before it runs a command or changes a file.
+- **Mistral Vibe**: Changes files of the project and searches the web, unless your settings of Vibe have
+  another policy. It asks before it opens a page, and before a command that does more than read.
+- **Muse Code**: Begins in its profile Auto-review, unless your settings have another: it changes files
+  of the project and runs in its sandbox the commands that it does not take for dangerous, and a reviewer
+  of its own, not you, decides about most of the rest.
+- **OMP**: Changes what is in files and goes to the web. It asks before it runs a command and before it
+  deletes or moves a file. A file of the project, its config in .omp, can take these questions away.
+- **OpenCode**: Runs commands, changes files, also outside the project, and goes to the web, unless your
+  settings of OpenCode or those of the project say that it asks. A file of the project, opencode.json,
+  goes before yours and can take that away.
+- **Pi**: Runs commands and changes files. It has no questions before it does something, unless an
+  extension of it asks.
+- **Qwen Code**: Begins in its mode Auto, unless your settings of Qwen Code have another: it changes
+  files of the project and runs commands that only read, and a second model, not you, decides about the
+  rest. A file of the project, .qwen/settings.json, can put it in a mode that never asks.
+- **siGit Code**: Reads pages of the web. It asks before it runs a command or changes a file.
+
+This was read on 2026-12-30 in their source, or in the pages of the maker where there is none. No agent was
+started to see it, and a new version can change it. That an agent is not in the list does not say that it asks:
+of Auggie, Corust, Cursor and DimCode it is not known, nor of Factory Droid when an editor starts it.
+
+VT Code asks before each tool. By itself it also writes into your settings that the folder is fully trusted,
+and then VT Code in a terminal may no longer ask there before commands and changes of files. xmide starts it
+with a variable that is against this. The variable does nothing if a `vtcode.toml`, yours or the project's, has
+`workspace_trust`: the file that `vtcode init` makes has it, as `full_auto`.
+
 ## The rules of the list
 
 - A command is one that is installed. Nothing is started with `npx` or `uvx`, which would get
@@ -82,6 +156,11 @@ registry stops the script until `catalog.toml` says something of it.
 - An agent's own interface, in a terminal, is its command alone. Where that is wrong, `terminal`
   says the right one, or that there is none. No argument of it switches off the questions of
   the agent, or gives it a tool that it would not have.
+- `unasked` says what an agent does without asking first, as it comes, and the words are those of the list
+  above. They are read in the source of its tools: the page of fast-agent said that it asks, and so does that of
+  Kimi Code of files. What a file of the project can take away is said with it. **A change is not noticed by the
+  script**: read it again when an agent has a new version. No agent is given an argument or a variable that
+  takes a question away, and `LOOKED_AT` in `update.py` has the only one that looks like it.
 - `terminal-resume` has the arguments with which that interface goes on with a chat that was begun in
   xmide, with `{id}` where its id goes. An agent has it, or a reason in `no-terminal-resume`. Two things
   have to be read in the pages or the source of its maker: the arguments, and that the id of a session in

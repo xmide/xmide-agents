@@ -212,6 +212,25 @@ class Catalog(unittest.TestCase):
         reasons = {f"no-{key}": {"unknown": {"acme": "a", "own": "a"}} for key in update.NEED_REASONS}
         self.refused("own: registry-env: the agent is not in", {"program": "acme"}, own={"own": own}, **reasons)
 
+    def test_what_an_agent_does_without_asking_is_a_line_for_the_manifest(self):
+        text = "Runs commands. It asks before the rest."
+        manifest = update.manifest(self.joined({"program": "acme", "note": "A note.", "unasked": text}))
+        self.assertIn(f"# A note.\n# Without asking: {text}\n[[contributes.agents]]\nid = \"acme\"", manifest)
+        self.assertNotIn("Without asking", update.manifest(self.joined({"program": "acme"})))
+        for bad in ("Runs\ncommands.", "a\u202eb", 1, True, ["Runs."]):
+            self.refused("unasked: must be one line", {"program": "acme", "unasked": bad})
+
+    def test_a_variable_that_was_looked_at_is_of_one_agent_with_one_value(self):
+        [(agent, looked_at)] = update.LOOKED_AT.items()
+        [(name, value)] = looked_at.items()
+        self.assertEqual((agent, name, value), ("vtcode", "VT_ACP_ZED_WORKSPACE_TRUST", "tools_policy"))
+        ours = {"id": agent, "program": "acme"}
+        [taken] = tomllib.loads(update.manifest(self.joined(ours | {"env": looked_at})))["contributes"]["agents"]
+        self.assertEqual(taken["env"], looked_at)
+        for wrong in (ours | {"env": {name: "full_auto"}}, ours | {"env": {name: ""}}, ours | {"env": {name: 1}},
+                      ours | {"env": looked_at | {"ACME_TRUST": value}}, {"program": "acme", "env": looked_at}):  # fmt: skip
+            self.refused("env", wrong)
+
     def test_an_adapter_has_its_own_table(self):
         ours = {"program": "acme-acp", "command": "acme", "command-env": "ACME_PATH"}
         its_env = {"registry-env": {"env": {"ACME_ACP": "1"}, "why": "Read."}}
@@ -664,7 +683,7 @@ class Repository(unittest.TestCase):
                 with self.assertRaisesRegex(Wrong, f"{agent}: .*the registry has .*'--always'"):
                     updated()
                 its["args"] = before
-            for agent, way in (("bob", "npx"), ("vtcode", "binary")):
+            for agent, way in (("bob", "npx"), ("muse-code", "binary")):
                 its = sent[agent]["distribution"][way]
                 its = its if way == "npx" else next(iter(its.values()))
                 before, manifest = its["env"], (folder / "xmide-plugin.toml").read_text()
@@ -706,10 +725,37 @@ class Repository(unittest.TestCase):
             "factory-droid": {"DROID_DISABLE_AUTO_UPDATE": "true", "FACTORY_DROID_AUTO_UPDATE_ENABLED": "false"},
             "fast-agent": {"FAST_AGENT_MODEL": "codexplan"},
             "muse-code": {"MUSE_EXPERIMENTAL_ACP": "on"},
-            "vtcode": {"VT_ACP_ENABLED": "1", "VT_ACP_ZED_ENABLED": "1"},
+            # The last is ours: without it a start writes down that the folder is fully trusted.
+            "vtcode": {"VT_ACP_ENABLED": "1", "VT_ACP_ZED_ENABLED": "1", "VT_ACP_ZED_WORKSPACE_TRUST": "tools_policy"},
         }
         said = {name: agent.get("adapter", agent).get("env") for name, agent in self.agents.items()}
         self.assertEqual({name: env for name, env in said.items() if env}, read)
+
+    def test_what_an_agent_does_without_asking_is_said_before_it_is_installed(self):
+        # By hand, on 2026-12-30: those that by their source or page do more than read before they ask, or that
+        # let a file of the project say so.
+        read = {
+            "amp", "claude", "codex", "cortex-code", "crow-cli", "deepagents", "deepseek", "devin", "dirac",
+            "gemini", "glm-acp-agent", "goose", "hermes", "jcode", "junie", "kilo", "kimchi", "kimi-code",
+            "minion-code", "mistral-vibe", "muse-code", "omp", "opencode", "pi", "qwen-code", "sigit",
+        }  # fmt: skip
+        with open(HERE / "catalog.toml", "rb") as file:
+            catalog = tomllib.load(file)
+        ours = {agent.get("id", key): agent for key, agent in (catalog["agents"] | catalog["own"]).items()}
+        said = {name: agent["unasked"] for name, agent in ours.items() if "unasked" in agent}
+        self.assertEqual(said.keys(), read)
+        # The same words, in the list of the README and above the agent in the manifest.
+        readme = (HERE / "README.md").read_text()
+        [part] = re.findall(r"^## What they do without asking\n(.*?)^## ", readme, re.M | re.S)
+        listed = re.findall(r"^- \*\*(.+?)\*\*: (.*?)(?=\n- |\n\n)", part, re.M | re.S)
+        self.assertEqual(
+            {name: " ".join(text.split()) for name, text in listed},
+            {self.agents[name]["name"]: text for name, text in said.items()},
+        )
+        manifest = " ".join((HERE / "xmide-plugin.toml").read_text().replace("\n# ", " ").split())
+        for name, text in said.items():
+            above = rf" (No install line: [^\[]*)?\[\[contributes\.agents\]\] id = \"{name}\""
+            self.assertRegex(manifest, re.escape(f"Without asking: {text}") + above)
 
     def test_claude_is_named_and_started_as_it_has_to_be(self):
         claude = self.agents["claude"]

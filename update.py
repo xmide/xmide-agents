@@ -84,6 +84,9 @@ REFUSED_WORDS = re.compile(
 # get through.
 PLAIN_ARGS = ([], ["acp"], ["--acp"])
 PLAIN = {"args": PLAIN_ARGS, "env": ({},)}
+# Variables with such a word that a person has looked at, by agent, each with the only value it may have:
+# they give the agent less than it takes without them.
+LOOKED_AT = {"vtcode": {"VT_ACP_ZED_WORKSPACE_TRUST": "tools_policy"}}
 # Variables that change which code is run or that hold a secret. A table that everyone can
 # read has no place for them.
 REFUSED_VARIABLES = re.compile(
@@ -133,7 +136,7 @@ KEYS = {
     "id", "name", "program", "args", "registry-args", "env", "registry-env", "install",
     "no-install", "command",
     "command-env", "command-install", "no-command-install", "terminal", "terminal-resume",
-    "connector-sign-in", "note", "read-in", "roles", "instructions",
+    "connector-sign-in", "note", "unasked", "read-in", "roles", "instructions",
 }  # fmt: skip
 SVG = "{http://www.w3.org/2000/svg}"
 DRAWN = {
@@ -226,8 +229,10 @@ def check_terminal_resume(agent):
         raise Wrong("terminal-resume: the agent has no interface of its own")
 
 
-def check_env(env):
+def check_env(env, looked_at={}):
     for name, value in a_table("env", env).items():
+        if name in looked_at and looked_at[name] == value:
+            continue
         refused = REFUSED_VARIABLES.fullmatch(text("env", name, VARIABLE))
         words = f"{name}\n{text(f'env.{name}', value, VALUE)}".lower().split("\n")
         if refused or any(map(REFUSED_WORDS.search, words)):
@@ -473,7 +478,7 @@ def joined(key, entry, ours):
     text("name", agent.get("name"), NAME)
     check_program("program", agent["program"])
     check_args(agent["args"])
-    check_env(agent["env"])
+    check_env(agent["env"], LOOKED_AT.get(agent["id"], {}))
     if "read-in" in ours:
         text("read-in", ours["read-in"], URL)
     if "no-install" in ours:
@@ -504,7 +509,7 @@ def joined(key, entry, ours):
             raise Wrong(f"{line} or {reason}: one of them is needed")
         if line in agent:
             check_install(agent[line])
-    for field in ("note", "no-install", "no-command-install"):
+    for field in ("note", "unasked", "no-install", "no-command-install"):
         if field in agent and not (isinstance(agent[field], str) and agent[field].isprintable()):
             raise Wrong(f"{field}: must be one line of text")
     return agent
@@ -525,7 +530,7 @@ def its_table(agent, name, keys):
 
 def written(agent, drawn):
     """The agent as a piece of the manifest. `drawn` are the icons there are."""
-    notes = [agent.get("note")]
+    notes = [agent.get("note"), f"Without asking: {agent['unasked']}" if "unasked" in agent else None]
     notes += [f"No install line: {agent[key]}" for key in ("no-command-install", "no-install") if key in agent]
     lines = [""]
     for note in filter(None, notes):

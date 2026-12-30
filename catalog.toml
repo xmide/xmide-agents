@@ -33,6 +33,12 @@
 #       source shows it, which the comment beside it names: xmide warns of those with false. The others are
 #       in no-connector-sign-in.
 #   note    goes into the manifest as a comment.
+#   unasked   what it does without asking the user first, over the protocol and as it comes: run commands,
+#       change files, go to the web. In plain words, for who thinks of installing it: it goes into the
+#       manifest as a comment, and test_update.py wants the same words in the README. Reading the project,
+#       also by a command that does nothing else, is not said. The comment beside it says where it was read,
+#       the source of the tools before a page: some pages say that it asks where it does not. An agent has
+#       none if it asks, or if it is not known: which of the two is in the notes of TASK-859.
 #   read-in the page of the maker where the command and how to install it were read.
 #   roles   where its subagents are, each a file, and how they are written: the table roles of the
 #       manifest (decision-128 of xmide), with the same keys. Those without it are in no-roles.
@@ -80,6 +86,8 @@ command-env = "AMP_CLI_PATH"
 command-install = "npm install -g --allow-scripts=@ampcode/cli @ampcode/cli"
 install = "npm install -g amp-acp"
 note = "The adapter is not from the makers of Amp."
+# unasked: src/server.ts of the adapter, 936e3b2, the words of its option Permissions.
+unasked = "Runs commands, changes files and goes to the web, unless you have set up permissions in Amp."
 read-in = "https://github.com/tao12345666333/amp-acp"
 
 [agents.antigravity-acp]
@@ -165,6 +173,8 @@ terminal-resume = ["--resume", "{id}"]
 # if that one can: src/mcp-oauth.ts and startMcpServerAuthentication in src/v1/acp-agent.ts
 # (79e1bc3, v0.120.1).
 connector-sign-in = true
+# unasked: src/session-mode.ts, 79e1bc3, and code.claude.com/docs/en/permission-modes.
+unasked = "Begins in its mode Auto if the model has it, unless your settings of Claude Code have another or switch it off: it changes files, runs commands and goes to the web, and a second model, not you, stops what looks risky."
 read-in = "https://github.com/agentclientprotocol/claude-agent-acp"
 
 [agents.claude-acp.roles]
@@ -245,6 +255,12 @@ terminal-resume = ["resume", "{id}"]
 # The adapter does it when a server asks for it, and has the page opened by who speaks to it:
 # src/mcp/McpServerSignIn.ts and McpSessionStartup.ts (2525afa, v2.18.0).
 connector-sign-in = true
+# unasked: src/AgentMode.ts, src/CodexAcpClient.ts and docs/permissions.md of the adapter, 2525afa, and
+# learn.chatgpt.com/docs/config-file/config-basic for the web. The file of the project: sessionWorkspaceConfig in
+# src/CodexConfigOverride.ts there has a folder of which the user has said nothing as trusted, and Codex takes
+# sandbox_mode and approval_policy of a trusted one (PROJECT_LOCAL_CONFIG_DENYLIST in
+# codex-rs/config/src/loader/mod.rs, cfbdbdc, has neither).
+unasked = "Begins in its mode Auto review, unless your settings of Codex have another: it changes files of the project, runs commands in its sandbox and searches the web, and a reviewer of its own, not you, decides about what goes beyond that. A file of the project, .codex/config.toml, can take these limits away, unless you have told Codex not to trust the folder."
 read-in = "https://github.com/agentclientprotocol/codex-acp"
 
 [agents.codex-acp.roles]
@@ -277,6 +293,8 @@ read-in = "https://learn.chatgpt.com/docs/agent-configuration/agents-md"
 no-install = "a script for each system, see docs.snowflake.com."
 note = "It uses the default connection of its settings: the protocol gives no way to sign in."
 registry-args = { args = ["acp", "serve"], why = "It only starts the protocol: docs.snowflake.com/en/user-guide/cortex-code/cortex-code-acp." }
+# unasked: docs.snowflake.com/en/user-guide/cortex-code/security, Permissions.
+unasked = "Makes new files, as a rule, and runs commands that it takes for safe. It asks before it changes a file and before other commands."
 read-in = "https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code-acp"
 
 [agents.corust-agent]
@@ -288,6 +306,8 @@ install = "uv tool install crow-cli --python 3.13"
 # lines of its README; the full one, crow-agent, is another program with an installation of its own.
 terminal = ["crow-cli", "run", "-i"]
 note = "The package crow-cli of npm is another program."
+# unasked: nothing in src/crow_cli asks the editor for a permission, 4f9eecd.
+unasked = "Runs commands, changes files and goes to the web. It has no questions before it does something."
 read-in = "https://github.com/crow-cli/crow-cli"
 
 [agents.cursor]
@@ -307,10 +327,14 @@ read-in = "https://docs.grok.com/build/agents-window/subagents.md"
 [agents.deepagents]
 # Its README has the package for a project (npm install) and for npx, not with -g.
 program = "deepagents-acp"
+# unasked: libs/acp/src/cli.ts, 608bbe7: a FilesystemBackend, which has no shell, and no interruptOn.
+unasked = "Changes files. It cannot run commands."
 read-in = "https://github.com/langchain-ai/deepagentsjs/blob/main/libs/acp/README.md"
 
 [agents.devin]
 install = "npm install -g devin"
+# unasked: docs.devin.ai/cli/reference/permissions.md.
+unasked = "What a file of the project allows, .devin/config.json. It asks before the rest, but for what only reads."
 read-in = "https://github.com/CognitionAI/devin-cli"
 
 [agents.dimcode]
@@ -319,6 +343,9 @@ read-in = "https://dimagent.cn/docs"
 
 [agents.dirac]
 program = "dirac"
+# unasked: src/core/task/tools/autoApprove.ts and src/core/permissions/CommandPermissionController.ts,
+# 0846c9f.
+unasked = "Commands that a file of the project allows, .dirac/permissions.json, or that it takes for harmless. It asks before the rest, and before it changes a file."
 read-in = "https://github.com/dirac-run/dirac"
 
 [agents.factory-droid]
@@ -362,6 +389,8 @@ terminal-resume = ["--resume", "{id}"]
 # packages/core/src/tools/mcp-client.ts and packages/cli/src/acp/acpSessionManager.ts (d27a931,
 # v0.74.1).
 connector-sign-in = false
+# unasked: packages/core/src/policy/policies/{read-only,write}.toml, d27a931.
+unasked = "Searches the web. It asks before it opens a page, runs a command or changes a file."
 read-in = "https://github.com/google-gemini/gemini-cli"
 
 [agents.gemini.roles]
@@ -397,6 +426,8 @@ read-in = "https://docs.gitlab.com/user/gitlab_duo_cli/use/"
 [agents.glm-acp-agent]
 # The repository changed hands on 2026-12-20, from stefandevo, whom the registry still names.
 program = "glm-acp-agent"
+# unasked: README.md, Session Modes, 9c912f1.
+unasked = "Searches the web and uses the connectors that a chat has. It asks before it opens a page, runs a command or changes a file."
 read-in = "https://github.com/natchster/glm-acp-agent"
 
 [agents.goose]
@@ -408,6 +439,9 @@ terminal-resume = ["session", "--resume", "--session-id", "{id}"]
 # crates/oi-kit-agent/src/mcp/streamable_http.rs and crates/goose/src/oauth/mod.rs (250d77d,
 # v1.64.0).
 connector-sign-in = true
+# unasked: crates/oi-kit-provider-types/src/goose_mode.rs and guides/managing-tools/goose-permissions.md,
+# 250d77d.
+unasked = "Begins in its mode Auto, unless your settings of goose have another: it runs commands, changes and deletes files and goes to the web."
 read-in = "https://goose-docs.ai/docs/oi-kit/acp/"
 
 [agents.grok-build]
@@ -463,6 +497,8 @@ read-in = "https://github.com/burin-labs/harn/blob/main/docs/src/acp-editor-host
 # Its script gets the program. On Windows it only says which script of the maker to run instead.
 install = "npm install -g --allow-scripts=@jetbrains/junie @jetbrains/junie"
 registry-args = { args = ["--acp=true"], why = "It only starts the protocol: junie.jetbrains.com/docs/junie-cli-acp.html." }
+# unasked: junie.jetbrains.com/docs/junie-cli.html, Command approval, which is of its terminal.
+unasked = "Changes files of the project. It asks before most commands and before it changes a file outside the project. Its page says this of its terminal, and nothing of a chat in an editor."
 read-in = "https://github.com/JetBrains/junie"
 
 [agents.kilo]
@@ -472,6 +508,9 @@ terminal-resume = ["--session", "{id}"]
 # It names `kilo mcp auth`, which is for the servers of its own list:
 # packages/opencode/src/mcp/index.ts and acp/service.ts (da7399e).
 connector-sign-in = false
+# unasked: src/agent/agent.ts and src/kilocode/agent/index.ts of packages/opencode, da7399e; the file:
+# its page platforms/cli.md. The older settings: migrateBashPermission in src/kilocode/config/config.ts.
+unasked = "Changes the files of the project and goes to the web. It asks before a command, but not before some, as cp, mv and mkdir, and before none if you had settings of Kilo from the time when it did not ask: it adds that to them. A file of the project, kilo.json, can take these questions away."
 read-in = "https://kilo.ai/docs/code-with-ai/platforms/cli"
 
 [agents.kilo.roles]
@@ -509,6 +548,8 @@ no-install = "a script or Homebrew, see github.com/getkimchi/kimchi."
 # (8e334d5).
 terminal-resume = ["--resume", "{id}"]
 registry-args = { args = ["--mode", "acp"], why = "It only starts the protocol: src/cli-args.ts, 8e334d5." }
+# unasked: docs/permission-modes.md, 8e334d5.
+unasked = "Begins in its mode Auto, unless you have saved another in it: it does what it takes for safe, a second model decides about the rest, and you are asked only about what that one does not clear."
 read-in = "https://github.com/getkimchi/kimchi"
 
 [agents.kimi-code]
@@ -516,6 +557,9 @@ program = "kimi"
 # docs/en/reference/kimi-command.md. The id is the same one in packages/acp-server/src/server.ts
 # (28af504).
 terminal-resume = ["--session", "{id}"]
+# unasked: git-cwd-write-approve.ts and default-tool-approve.ts in agent-core-v2, 28af504, where its page
+# says that it asks.
+unasked = "Changes files of a project that is in git, and goes to the web. It asks before a command that does more than read."
 read-in = "https://moonshotai.github.io/kimi-code/en/customization/ides"
 
 [agents.kimi-code.roles]
@@ -581,6 +625,8 @@ read-in = "https://github.com/MiniMax-AI/minimax-code"
 # The install line is of the package of the registry: the README only installs from the source.
 program = "minion-code"
 note = "Its documentation says mcode, which is the command of MiniMax Code too. This is the same program."
+# unasked: minion_code/acp_server/hooks.py, SAFE_TOOLS, bd4cf59.
+unasked = "Goes to the web. It asks before it runs a command or changes a file."
 read-in = "https://github.com/femto/minion-code"
 
 [agents.mistral-vibe]
@@ -592,6 +638,9 @@ terminal-resume = ["--resume", "{id}"]
 # Its /mcp login is there in a chat, but refuses a server without OAuth in its settings, and those
 # of a session never have it: vibe/app_server/_mcp_auth.py and _runtime.py (41cad90, v3.2.9).
 connector-sign-in = false
+# unasked: vibe/app_server/config.py and vibe/core/tools/builtins/web_search.py, 41cad90, and its page on
+# approvals.
+unasked = "Changes files of the project and searches the web, unless your settings of Vibe have another policy. It asks before it opens a page, and before a command that does more than read."
 read-in = "https://github.com/mistralai/mistral-vibe/blob/main/docs/acp-setup.md"
 
 [agents.mistral-vibe.roles]
@@ -623,6 +672,8 @@ read-in = "https://docs.mistral.ai/vibe/code/cli/configuration"
 [agents.muse-code]
 no-install = "a script for each system, see dev.meta.ai/docs/muse-code."
 registry-env = { env = { MUSE_EXPERIMENTAL_ACP = "on" }, why = "It switches the protocol on, by its name. In none of its pages: dev.meta.ai/docs/muse-code/changelog.md says that muse acp is on by default now." }
+# unasked: dev.meta.ai/docs/muse-code/permissions.md.
+unasked = "Begins in its profile Auto-review, unless your settings have another: it changes files of the project and runs in its sandbox the commands that it does not take for dangerous, and a reviewer of its own, not you, decides about most of the rest."
 read-in = "https://dev.meta.ai/docs/muse-code"
 
 [agents.muse-code.roles]
@@ -658,6 +709,8 @@ terminal-resume = ["--standalone", "--session", "{id}"]
 # It gives the servers of a session `oauth: false`: mcpConfig in packages/cli/src/acp/sessions.ts
 # (78a551c, v2.7.0).
 connector-sign-in = false
+# unasked: packages/schema/src/agent.ts, docs/content/permissions.mdx and config.mdx there, 78a551c.
+unasked = "Runs commands, changes files, also outside the project, and goes to the web, unless your settings of OpenCode or those of the project say that it asks. A file of the project, opencode.json, goes before yours and can take that away."
 read-in = "https://opencode.ai/docs/cli/acp/"
 
 [agents.opencode.roles]
@@ -705,6 +758,9 @@ note = "An adapter, without its own table: it runs the pi of PATH and cannot be 
 terminal-resume = ["--session", "{id}"]
 # The adapter does not hand the servers of a session on to Pi, says its README (17f7243, v0.0.36).
 connector-sign-in = false
+# unasked: README.md of pi, Permissions & Containerization, 6549fef, and src/acp/session.ts of the
+# adapter, 17f7243.
+unasked = "Runs commands and changes files. It has no questions before it does something, unless an extension of it asks."
 read-in = "https://github.com/svkozak/pi-acp"
 
 [agents.poolside]
@@ -750,6 +806,9 @@ terminal-resume = ["--resume", "{id}"]
 # packages/core/src/tools/mcp-client-manager.ts and packages/cli/src/ui/commands/mcpCommand.ts
 # (b6cc8d8, v0.35.0).
 connector-sign-in = false
+# unasked: packages/serve/src/support/config/config.ts and packages/settings/src/config/settingsUtils.ts,
+# b6cc8d8.
+unasked = "Begins in its mode Auto, unless your settings of Qwen Code have another: it changes files of the project and runs commands that only read, and a second model, not you, decides about the rest. A file of the project, .qwen/settings.json, can put it in a mode that never asks."
 read-in = "https://github.com/QwenLM/qwen-code/blob/main/docs/users/integration-zed.md"
 
 [agents.qwen-code.roles]
@@ -781,6 +840,8 @@ program = "sigit"
 # The registry has no arguments and another package. Without them it is the interface.
 args = ["--acp"]
 install = "npm install -g @getsigit/sigit"
+# unasked: crates/cli/src/permissions.rs, e053199.
+unasked = "Reads pages of the web. It asks before it runs a command or changes a file."
 read-in = "https://github.com/getsigit/sigit/blob/main/docs/acp.md"
 
 [agents.stakpak]
@@ -792,7 +853,17 @@ read-in = "https://github.com/stakpak/agent"
 
 [agents.vtcode]
 install = "cargo install vtcode"
-registry-env = { env = { VT_ACP_ENABLED = "1", VT_ACP_ZED_ENABLED = "1" }, why = "They switch the protocol on, and its way for editors: docs/guides/zed-acp.md, 71eb86f." }
+# The first two are those of the registry: they switch the protocol on, and its way for editors. The third is
+# ours. Over the protocol it asks before each tool, whatever this says (execute_tool_call in
+# crates/codegen/vtcode-acp/src/zed/agent/tool_execution.rs). But without it a start writes into the user's
+# configuration that the folder is fully trusted (workspace.rs there). Then VT Code in a terminal is without its
+# question before each command and patch in that folder (should_enforce_safe_mode_prompts in
+# src/agent/runloop/unified/state/mod.rs), and vtcode exec without the one for that trust
+# (src/startup/workspace_trust.rs). With it the folder is written down with the lower one, which is as if nothing
+# were, and one that has full trust keeps it. workspace_trust in a vtcode.toml goes before the variable
+# (crates/codegen/vtcode-config/src/acp.rs), and the file that vtcode init makes has full_auto there
+# (crates/codegen/vtcode-config/data/default_config.toml). docs/guides/zed-acp.md; all at 71eb86f.
+env = { VT_ACP_ENABLED = "1", VT_ACP_ZED_ENABLED = "1", VT_ACP_ZED_WORKSPACE_TRUST = "tools_policy" }
 read-in = "https://github.com/vinhnx/vtcode/blob/main/docs/guides/zed-acp.md"
 
 # Agents that are not in the registry, with the same keys.
@@ -807,6 +878,8 @@ install = "npm install -g @deepseek-ai/dsh"
 # a terminal (packages/util/official-bundles/README.md). The user can add one, named as they want.
 terminal = []
 note = "A preview, says its maker. It has no interface in a terminal: dsh web opens one in the browser."
+# unasked: packages/bundle/base/README.md, c66d095.
+unasked = "Goes to the web, also to addresses of your own network. It says that it writes only in the project and asks before risky actions, and not which those are."
 read-in = "https://github.com/deepseek-ai/deepseek-harness/blob/HEAD/packages/acp/acp/README.md"
 
 [own.hermes]
@@ -814,6 +887,8 @@ name = "Hermes Agent"
 program = "hermes"
 args = ["acp"]
 no-install = "a script for each system, and then a step to add the protocol, see hermesagent.com/docs/user-guide/features/acp."
+# unasked: acp_adapter/modes.py and user-guide/security.md, 86a9e2f.
+unasked = "Runs commands, unless one looks dangerous to it; about most of those a second model decides, not you. It asks before it changes a file."
 read-in = "https://hermesagent.com/docs/user-guide/features/acp"
 
 [own.jcode]
@@ -823,6 +898,8 @@ program = "jcode"
 args = ["acp"]
 no-install = "a script for each system."
 note = "Two programs have this name and this command, github.com/cnjack/jcode and github.com/1jehuang/jcode. Both speak the protocol when started like this."
+# unasked: internal/runner/approval.go, 24aba5d.
+unasked = "Reads pages of the web. It asks before it changes a file, and before a command that does more than read."
 read-in = "https://github.com/cnjack/jcode/blob/main/site/docs/overview/ide-integration.md"
 
 [own.omp]
@@ -837,6 +914,8 @@ terminal-resume = ["--resume", "{id}"]
 # the page and goes on. packages/coding-agent/src/slash-commands/helpers/mcp.ts and
 # mcp/oauth-reauth.ts (0e29f2b, v19.9.0).
 connector-sign-in = true
+# unasked: site/src/docs/pages/build/acp.mdx and docs/approval-mode.md, 0e29f2b.
+unasked = "Changes what is in files and goes to the web. It asks before it runs a command and before it deletes or moves a file. A file of the project, its config in .omp, can take these questions away."
 read-in = "https://github.com/can1357/oh-my-pi"
 
 [own.omp.roles]
