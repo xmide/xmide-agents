@@ -202,6 +202,7 @@ fn the_files_that_an_agent_takes_are_those_its_maker_says() {
         let its = agents.iter().find(|it| it.id == *agent).unwrap();
         let its = its.instructions.clone().unwrap();
         let rules = InstructionRules {
+            reads_first: its.reads_first,
             user: its.user,
             user_fallback: its.user_fallback,
             user_variable: its.user_variable,

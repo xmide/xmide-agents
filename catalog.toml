@@ -15,6 +15,11 @@
 #   terminal  the command of the agent's own interface, a program and its arguments, or [] if it
 #       has none. Only where xmide would take something wrong without it: the agent's command
 #       alone, or nothing for one with no args and no command of its own.
+#   terminal-resume   the arguments with which that interface goes on with a chat, in place of those of
+#       `terminal`, with {id} once, where the id of the chat goes (decision-152 of xmide). An agent has it
+#       only if its maker says the arguments, and its source or a page shows that the id of a session in
+#       the protocol is the one that they take: with another the user would get an error or an empty chat.
+#       The comment beside it says where both were read. Those without it are in no-terminal-resume.
 #   note    goes into the manifest as a comment.
 #   read-in the page of the maker where the command and how to install it were read.
 #   roles   where its subagents are, each a file, and how they are written: the table roles of the
@@ -41,7 +46,8 @@
 # as their packages have it. Not known: Autohand Code, which has one that was not read, and what
 # the dependencies of the others lose.
 #
-# Everything was read on 2026-12-26, but the files with instructions and session-option on 2026-12-28.
+# Everything was read on 2026-12-26, but the files with instructions and session-option on 2026-12-28,
+# and terminal-resume on 2026-12-30.
 # Nothing was run but OpenCode, and nothing installed. The arguments of Corust, Cursor, Kimchi and
 # Muse Code are those of the registry: no page of their makers was found that has them.
 #
@@ -115,6 +121,9 @@ read-in = "https://docs.augmentcode.com/cli/rules.md"
 
 [agents.autohand]
 install = "npm install -g autohand-cli"
+# src/startup/resumeCommand.ts. The id is that of its own session in src/modes/acp/adapter.ts
+# (e278a4c).
+terminal-resume = ["--resume", "{id}"]
 read-in = "https://github.com/autohandai/code-cli"
 
 [agents.bob]
@@ -131,6 +140,9 @@ command-env = "CLAUDE_CODE_EXECUTABLE"
 # The README of Anthropic calls npm deprecated and prefers its script; its documentation has it.
 command-install = "npm install -g --allow-scripts=@anthropic-ai/claude-code @anthropic-ai/claude-code"
 note = "Named as Anthropic asks of products that use its Agent SDK, as the adapter does. Claude Code is the name of the command only."
+# code.claude.com/docs/en/sessions and /cli-reference. The adapter gives the session its id and
+# Claude Code the same one (src/v1/acp-agent.ts, 79e1bc3, v0.120.1).
+terminal-resume = ["--resume", "{id}"]
 read-in = "https://github.com/agentclientprotocol/claude-agent-acp"
 
 [agents.claude-acp.roles]
@@ -169,6 +181,9 @@ read-in = "https://code.claude.com/docs/en/memory"
 
 [agents.cline]
 program = "cline"
+# docs/cli/cli-reference.mdx. A chat is kept "under the ACP session id", says
+# apps/cli/src/acp/acpAgent.ts (cline/cline, 9989d14, v4.1.30).
+terminal-resume = ["--id", "{id}"]
 read-in = "https://docs.cline.bot/usage/acp.md"
 
 [agents.codebuddy-code]
@@ -201,6 +216,10 @@ command = "codex"
 command-env = "CODEX_PATH"
 command-install = "npm install -g @openai/codex"
 program = "codex-acp"
+# ResumeCommand in codex-rs/cli/src/main.rs (openai/codex, cfbdbdc, rust-v0.180.0) and
+# developers.openai.com/codex/cli/reference. The id of the adapter is that of the thread of Codex:
+# src/CodexAcpClient.ts, 2525afa, v2.18.0.
+terminal-resume = ["resume", "{id}"]
 read-in = "https://github.com/agentclientprotocol/codex-acp"
 
 [agents.codex-acp.roles]
@@ -290,10 +309,16 @@ install = "uv tool install -U fast-agent-mcp"
 # lets the model use a shell: that is for the user to ask for.
 terminal = ["fast-agent", "go"]
 note = "The model is used when the user's configuration has none."
+# fast-agent.ai/ref/go_command, which has a word on sessions that come from the protocol: it gives
+# them no shell. The id is the same one in src/fast_agent/acp/server/session_store.py (02ce8c5).
+terminal-resume = ["go", "--resume", "{id}"]
 read-in = "https://fast-agent.ai/acp/"
 
 [agents.gemini]
 program = "gemini"
+# docs/cli/session-management.md: the whole UUID, as a number is a place in its list. The id is
+# the same one in packages/cli/src/acp/acpSessionManager.ts (d27a931, v0.74.1).
+terminal-resume = ["--resume", "{id}"]
 read-in = "https://github.com/google-gemini/gemini-cli"
 
 [agents.gemini.roles]
@@ -333,11 +358,17 @@ read-in = "https://github.com/natchster/glm-acp-agent"
 
 [agents.goose]
 no-install = "a script or Homebrew, see goose-docs.ai/docs/getting-started/installation."
+# crates/goose-cli/src/cli.rs, where its command alone is `goose session` too. The id is the same
+# one in crates/goose/src/acp/server/new_session.rs (250d77d, v1.64.0).
+terminal-resume = ["session", "--resume", "--session-id", "{id}"]
 read-in = "https://goose-docs.ai/docs/oi-kit/acp/"
 
 [agents.grok-build]
 program = "grok"
 # The README has both the script and this package; the arguments are in docs.grok.com.
+# docs.grok.com/build/features/sessions.md, which says too that sessions "work the same in the
+# TUI, headless mode, and over ACP".
+terminal-resume = ["--resume", "{id}"]
 read-in = "https://github.com/xai-org/grok-build/blob/HEAD/crates/codegen/xai-grok-pager/npm/grok/README.md"
 
 [agents.grok-build.roles]
@@ -385,6 +416,9 @@ install = "npm install -g --allow-scripts=@jetbrains/junie @jetbrains/junie"
 read-in = "https://github.com/JetBrains/junie"
 
 [agents.kilo]
+# packages/kilo-docs/pages/code-with-ai/platforms/cli-reference.md. The id is the same one in
+# packages/opencode/src/acp/service.ts (da7399e).
+terminal-resume = ["--session", "{id}"]
 read-in = "https://kilo.ai/docs/code-with-ai/platforms/cli"
 
 [agents.kilo.roles]
@@ -419,10 +453,16 @@ read-in = "https://github.com/Kilo-Org/kilocode/blob/main/packages/kilo-docs/pag
 
 [agents.kimchi]
 no-install = "a script or Homebrew, see github.com/getkimchi/kimchi."
+# src/cli-args.ts. The id is that of its own session, a UUID, in src/modes/acp/server.ts
+# (8e334d5).
+terminal-resume = ["--resume", "{id}"]
 read-in = "https://github.com/getkimchi/kimchi"
 
 [agents.kimi-code]
 program = "kimi"
+# docs/en/reference/kimi-command.md. The id is the same one in packages/acp-server/src/server.ts
+# (28af504).
+terminal-resume = ["--session", "{id}"]
 read-in = "https://moonshotai.github.io/kimi-code/en/customization/ides"
 
 [agents.kimi-code.roles]
@@ -494,6 +534,8 @@ read-in = "https://github.com/femto/minion-code"
 install = "uv tool install --python 3.14 mistral-vibe"
 # Another command of the same package, says its README (and pyproject.toml).
 terminal = ["vibe"]
+# vibe/cli-rust/src/cli.rs. The id is the same one in vibe/acp/agent.py (41cad90, v3.2.9).
+terminal-resume = ["--resume", "{id}"]
 read-in = "https://github.com/mistralai/mistral-vibe/blob/main/docs/acp-setup.md"
 
 [agents.mistral-vibe.roles]
@@ -551,6 +593,11 @@ read-in = "https://github.com/Compass-Agentic-Platform/nova"
 
 [agents.opencode]
 install = "npm install -g --allow-scripts=@opencode/cli @opencode/cli"
+# packages/cli/src/commands/commands.ts (78a551c, v2.7.0). With --standalone its server ends with
+# the terminal: without it one goes on, and has the chat. The id is the same one in
+# packages/cli/src/acp/service.ts. One that it does not know begins a chat with that id, without
+# an error.
+terminal-resume = ["--standalone", "--session", "{id}"]
 read-in = "https://opencode.ai/docs/cli/acp/"
 
 [agents.opencode.roles]
@@ -593,6 +640,9 @@ program = "pi-acp"
 # The agent itself, says the README of its package, packages/coding-agent in earendil-works/pi.
 terminal = ["pi"]
 note = "An adapter, without its own table: it runs the pi of PATH and cannot be told of another. It needs pi 0.99 or later: npm install -g --ignore-scripts @earendil-works/pi-coding-agent"
+# packages/coding-agent/src/cli/args.ts (earendil-works/pi, 6549fef, v1.12.0). The adapter takes
+# the id that Pi gives: src/acp/session.ts, 17f7243, v0.0.36.
+terminal-resume = ["--session", "{id}"]
 read-in = "https://github.com/svkozak/pi-acp"
 
 [agents.poolside]
@@ -630,6 +680,10 @@ read-in = "https://docs.qoder.com/cli/memory.md"
 
 [agents.qwen-code]
 program = "qwen"
+# docs/users/features/headless.md. The id is the same one: getSessionId in
+# packages/cli/src/acp-integration/acpAgent.ts, and resume in
+# packages/serve/src/support/config/config.ts (b6cc8d8, v0.35.0).
+terminal-resume = ["--resume", "{id}"]
 read-in = "https://github.com/QwenLM/qwen-code/blob/main/docs/users/integration-zed.md"
 
 [agents.qwen-code.roles]
@@ -665,6 +719,9 @@ read-in = "https://github.com/getsigit/sigit/blob/main/docs/acp.md"
 
 [agents.stakpak]
 no-install = "a script or Homebrew, see github.com/stakpak/agent."
+# cli/src/main.rs: from the last point that it kept. The id is that of its own session in
+# cli/src/commands/acp/server.rs (760cd2b).
+terminal-resume = ["--session", "{id}"]
 read-in = "https://github.com/stakpak/agent"
 
 [agents.vtcode]
@@ -706,6 +763,9 @@ name = "OMP"
 program = "omp"
 args = ["acp"]
 install = "bun install -g @oh-my-pi/pi-coding-agent"
+# docs/cli-reference.md. The id is the same one in
+# packages/coding-agent/src/modes/acp/acp-agent.ts (0e29f2b, v19.9.0).
+terminal-resume = ["--resume", "{id}"]
 read-in = "https://github.com/can1357/oh-my-pi"
 
 [own.omp.roles]
@@ -788,3 +848,46 @@ qoder-cn = "Its page could not be read. It may be as Qoder."
 sigit = "Nothing of them in its README."
 stakpak = "Its README names subagents, and no files for them."
 vtcode = "It has .vtcode/agents, but its page does not name the folder of the user."
+
+# Agents without terminal-resume, and why. Read on 2026-12-30 in the pages and the source of their
+# makers, and not tried.
+
+# Those without an interface of their own in a terminal, or of which none is known.
+[no-terminal-resume.none]
+corust-agent = "Nothing of an interface is known."
+deepagents = "Its program only speaks the protocol."
+deepseek = "It has no interface in a terminal."
+glm-acp-agent = "Its program only speaks the protocol."
+harn = "It has no interface in a terminal."
+
+# Those that cannot: the interface does not know a chat of the protocol by its id.
+[no-terminal-resume.cannot]
+amp-acp = "The adapter has ids of its own, S-..., and amp goes on with those of its threads, T-...: README of tao12345666333/amp-acp."
+auggie = "--resume lets the user choose, and --session takes a file: docs.augmentcode.com/cli/reference.md."
+dirac = "--taskId takes the id of a task, and a session has another: cli/src/agent/DiracAgent.ts."
+jcode = "Two programs have this name. In that of cnjack a session is sess_ and the UUID that --resume takes: internal/command/acp.go."
+minion-code = "--resume takes a session of its store, and one of the protocol was not found to be kept there: minion_code/acp_server/agent.py."
+
+# Those of which not enough is known. Nothing is guessed.
+[no-terminal-resume.unknown]
+antigravity-acp = "It has --conversation with an id: antigravity.google/docs/cli/reference. That it is the id of a session is not said."
+bob = "bob chat --resume takes the id of a task: bob.ibm.com/docs/shell. That it is the id of a session is not said."
+codebuddy-code = "It has --resume with an id: www.codebuddy.ai/docs/cli/cli-reference. That it is the id of a session of the protocol is not said."
+cortex-code = "It has --resume with an id: docs.snowflake.com. That it is the id of a session of the protocol is not said."
+crow-cli = "run -s takes an id of its store, but run starts another version of the agent than acp: whether that one goes on with it was not found."
+cursor = "The pages about its command now lead to Grok Build."
+devin = "It has --resume with an id: docs.devin.ai/cli/reference/commands.md. That it is the id of a session of the protocol is not said."
+dimcode = "Its page has nothing of it."
+factory-droid = "It has --resume with an id: docs.factory.com/droid-cli/cli-reference.md. That it is the id of a session of the protocol is not said."
+gitlab-duo = "Its page says that a session can be resumed, and not with what."
+hermes = "It has --resume with an id. Its adapter tells the id of the editor from that of the session, and when they are the same was not found: acp_adapter/gateway_server.py."
+junie = "Its page has /history, and nothing with an id."
+kiro = "It has chat --resume-id: kiro.dev/docs/cli/chat/session-management. That it is the id of a session of the protocol is not said."
+minimax-code = "Its README has --session to choose from a list. Whether it takes an id was not found."
+muse-code = "It has resume with an id: dev.meta.ai/docs/muse-code/interactive. That it is the id of a session of the protocol is not said."
+nova = "Nothing of it in its README."
+poolside = "It has --resume with an id: docs.poolside.ai/cli/cli-reference. That it is the id of a session of the protocol is not said."
+qoder = "It has --resume with an id: docs.qoder.com/cli/sessions.md. That it is the id of a session of the protocol is not said."
+qoder-cn = "As Qoder: docs.qoder.cn/cli/sessions.md."
+sigit = "Its README and its page about the protocol have nothing of it."
+vtcode = "It has --resume with an id. Its sessions of the protocol have ids that it makes in another way, and whether they are taken was not found: crates/codegen/vtcode-acp/src/zed/agent/lifecycle.rs."

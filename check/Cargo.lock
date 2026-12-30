@@ -2317,7 +2317,6 @@ version = "0.1.0"
 dependencies = [
  "futures",
  "globset",
- "ignore",
  "image",
  "resvg",
  "serde_json",
@@ -2352,8 +2351,10 @@ dependencies = [
  "notify",
  "objc2-foundation",
  "regex",
+ "rustix",
  "serde",
  "toml",
+ "url",
  "xm_process",
 ]
 

@@ -117,14 +117,17 @@ INSTRUCTION_FILE = re.compile(
 )
 # What is kept in catalog.toml only.
 OUR_KEYS = {"read-in"}
-# Why an agent has no roles: it has none, a manifest cannot say them, or not enough is known.
-NO_ROLES = {"none", "cannot", "unknown"}
+# Why an agent has no roles or no terminal-resume: there is none, it cannot be said in a manifest or done,
+# or not enough is known.
+NO_REASONS = {"none", "cannot", "unknown"}
+# The keys that an agent has, or a reason in the table no-<key> of catalog.toml.
+NEED_REASONS = ("roles", "terminal-resume")
 
 # What catalog.toml may say of an agent.
 KEYS = {
     "id", "name", "program", "args", "env", "install", "no-install", "command",
-    "command-env", "command-install", "no-command-install", "terminal", "note", "read-in",
-    "roles", "instructions",
+    "command-env", "command-install", "no-command-install", "terminal", "terminal-resume",
+    "note", "read-in", "roles", "instructions",
 }  # fmt: skip
 SVG = "{http://www.w3.org/2000/svg}"
 DRAWN = {
@@ -165,6 +168,11 @@ def check_args(args, what="args"):
     return args
 
 
+def without_the_key(agent):
+    """What xmide takes as the own interface without `terminal` (own_interface in xm_plugin_api)."""
+    return [agent.get("command", agent["program"])] if "command" in agent or agent["args"] else []
+
+
 def check_terminal(agent):
     """The command of the agent's own interface, which may be none, where xmide has to be told."""
     command = agent["terminal"]
@@ -173,10 +181,21 @@ def check_terminal(agent):
     if command:
         check_program("terminal", command[0])
         check_args(command[1:], "terminal")
-    # What xmide takes without the key (own_interface in xm_plugin_api).
-    alone = [agent.get("command", agent["program"])]
-    if command == (alone if "command" in agent or agent["args"] else []):
+    if command == without_the_key(agent):
         raise Wrong("terminal: is what it would be without saying it")
+
+
+def check_terminal_resume(agent):
+    """The arguments with which that interface goes on with a chat: {id}, once, is where its id goes."""
+    args = agent["terminal-resume"]
+    if not isinstance(args, list) or not all(isinstance(arg, str) for arg in args):
+        raise Wrong(f"terminal-resume: {args!r:.60} is not a list of texts")
+    if sum(arg.count("{id}") for arg in args) != 1:
+        raise Wrong("terminal-resume: {id} is needed, once")
+    # Another brace is no part of an argument.
+    check_args([arg.replace("{id}", "id") for arg in args], "terminal-resume")
+    if not agent.get("terminal", without_the_key(agent)):
+        raise Wrong("terminal-resume: the agent has no interface of its own")
 
 
 def check_env(env):
@@ -435,6 +454,8 @@ def joined(key, entry, ours):
         raise Wrong("command: is missing")
     if "terminal" in agent:
         check_terminal(agent)
+    if "terminal-resume" in agent:
+        check_terminal_resume(agent)
     for key, check in (("roles", check_roles), ("instructions", check_instructions)):
         if key in agent:
             try:
@@ -488,7 +509,8 @@ def written(agent, drawn):
     lines += [f"name = {json.dumps(agent['name'])}", f"icon = {json.dumps(light)}"]
     if dark in drawn:
         lines.append(f"icon_dark = {json.dumps(dark)}")
-    terminal = [f"terminal = {json.dumps(agent['terminal'])}"] if "terminal" in agent else []
+    own = ("terminal", "terminal-resume")
+    terminal = [f"{key} = {json.dumps(agent[key])}" for key in own if key in agent]
     files = its_table(agent, "roles", ROLE_KEYS) + its_table(agent, "instructions", INSTRUCTION_KEYS)
     if "command" not in agent:
         return [*lines, *speaks("install"), *terminal, *files]
@@ -499,25 +521,26 @@ def written(agent, drawn):
     return [*lines, f"command-env = {json.dumps(agent['command-env'])}", *files]
 
 
-def without_roles(reasons, ours):
-    """What is wrong in `reasons`, why agents have no roles: each of `ours` has them or a reason."""
-    problems = [f"no-roles: {kind!r} is not known" for kind in reasons.keys() - NO_ROLES]
-    said = [(key, why) for kind in reasons.values() for key, why in a_table("no-roles", kind).items()]
+def without(what, reasons, ours):
+    """What is wrong in `reasons`, why agents have no `what`: each of `ours` has it or a reason."""
+    table = f"no-{what}"
+    problems = [f"{table}: {kind!r} is not known" for kind in reasons.keys() - NO_REASONS]
+    said = [(key, why) for kind in reasons.values() for key, why in a_table(table, kind).items()]
     for key, why in said:
         if not (isinstance(why, str) and why and why.isprintable()):
-            problems.append(f"no-roles: {key}: must be one line of text")
+            problems.append(f"{table}: {key}: must be one line of text")
     named = [key for key, _ in said]
-    problems += [f"no-roles: {key}: is there twice" for key in {it for it in named if named.count(it) > 1}]
-    problems += [f"no-roles: {key}: is not an agent of the catalog" for key in set(named) - ours.keys()]
+    problems += [f"{table}: {key}: is there twice" for key in {it for it in named if named.count(it) > 1}]
+    problems += [f"{table}: {key}: is not an agent of the catalog" for key in set(named) - ours.keys()]
     for key, mine in ours.items():
-        if ("roles" in mine) == (key in named):
-            problems.append(f"{key}: needs roles, or a reason in no-roles, and not both")
+        if (what in mine) == (key in named):
+            problems.append(f"{key}: needs {what}, or a reason in {table}, and not both")
     return problems
 
 
 def joined_all(registry, catalog):
     """The agents of the manifest, by name. Everything that is wrong is said at once."""
-    if unknown := catalog.keys() - {"agents", "own", "left-out", "no-roles"}:
+    if unknown := catalog.keys() - {"agents", "own", "left-out"} - {f"no-{key}" for key in NEED_REASONS}:
         raise Wrong(f"catalog.toml: {sorted(unknown)} are not known")
     ours, own = catalog.get("agents", {}), catalog.get("own", {})
     left_out = catalog.get("left-out", {})
@@ -526,7 +549,8 @@ def joined_all(registry, catalog):
     problems += [f"{key}: is not in the registry any more" for key in (ours.keys() | left_out.keys()) - registry.keys()]
     problems += [f"{key}: is left out and is not" for key in ours.keys() & left_out.keys()]
     problems += [f"{key}: is in the registry now" for key in own.keys() & registry.keys()]
-    problems += without_roles(catalog.get("no-roles", {}), ours | own)
+    for key in NEED_REASONS:
+        problems += without(key, catalog.get(f"no-{key}", {}), ours | own)
     agents = []
     for key, entry, mine in [(key, registry.get(key), it) for key, it in ours.items()] + [
         (key, None, it) for key, it in own.items()

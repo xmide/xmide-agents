@@ -11,8 +11,8 @@ gets, with its own licence, account and terms.
 
 ## Install
 
-It needs an xmide built from `ide/` at 010dd5e (2026-12-28) or later. One from before does not know
-the table `instructions` of an agent: it refuses the whole plugin and names what it does not know, so
+It needs an xmide built from `ide/` at 4192d1d (2026-12-30) or later. One from before does not know
+the key `terminal-resume` of an agent: it refuses the whole plugin and names what it does not know, so
 install the new xmide first and then the plugin. The manifest cannot say this: it only has the
 version of the plugin API, which is 0.1 in both.
 
@@ -74,6 +74,13 @@ registry stops the script until `catalog.toml` says something of it.
 - An agent's own interface, in a terminal, is its command alone. Where that is wrong, `terminal`
   says the right one, or that there is none. No argument of it switches off the questions of
   the agent, or gives it a tool that it would not have.
+- `terminal-resume` has the arguments with which that interface goes on with a chat that was begun in
+  xmide, with `{id}` where its id goes. An agent has it, or a reason in `no-terminal-resume`. Two things
+  have to be read in the pages or the source of its maker: the arguments, and that the id of a session in
+  the protocol is the one that they take. For an agent with an adapter that is in the source of the
+  adapter: those of Claude, Codex and Pi hand on the id of the agent, and that of Amp has its own. None
+  was tried. **A change is not noticed by the script**: look at what `catalog.toml` names beside the key
+  when an agent or its adapter has a new version.
 - Where an agent keeps its subagents, and how it writes them, is `roles`, all of it read in the
   pages or the source of its maker and nothing from the registry. An agent has it or a reason in
   `no-roles`: it has none, a manifest cannot say it, or not enough is known. Who wins when the user

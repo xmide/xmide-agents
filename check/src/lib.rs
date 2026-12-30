@@ -60,6 +60,21 @@ fn the_ide_loads_the_catalog_with_all_its_icons() {
     ] {
         assert_eq!(opens(id), command, "{id}");
     }
+    // And with a chat there is: the arguments of `terminal-resume` in place of those.
+    let goes_on = |id| {
+        let interface = its(id).own_interface.as_ref().unwrap();
+        interface.resume.as_ref().map(|args| args.join(" "))
+    };
+    for (id, args) in [
+        ("claude", Some("--resume {id}")),
+        ("codex", Some("resume {id}")),
+        ("opencode", Some("--standalone --session {id}")),
+        ("fast-agent", Some("go --resume {id}")),
+        ("pi", Some("--session {id}")),
+        ("bob", None),
+    ] {
+        assert_eq!(goes_on(id).as_deref(), args, "{id}");
+    }
     let without = manifest
         .agents
         .iter()

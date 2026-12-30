@@ -117,8 +117,9 @@ class Registry(unittest.TestCase):
 class Catalog(unittest.TestCase):
     def joined(self, ours, agent=None, **catalog):
         registry = update.read_registry({"agents": [agent or entry()]})
-        if "roles" not in ours:
-            catalog = {"no-roles": {"unknown": {"acme": "Not read."}}} | catalog
+        for key in update.NEED_REASONS:
+            if key not in ours:
+                catalog = {f"no-{key}": {"unknown": {"acme": "Not read."}}} | catalog
         return update.joined_all(registry, {"agents": {"acme": ours}} | catalog)
 
     def refused(self, about, ours, agent=None, **catalog):
@@ -193,6 +194,33 @@ class Catalog(unittest.TestCase):
         self.refused("is what it would be", adapted | {"terminal": ["acme"]})
         self.refused("is what it would be", {"program": "acme", "args": [], "terminal": []})
 
+    def test_how_an_interface_goes_on_with_a_chat_is_kept_and_checked(self):
+        def text(ours):
+            return update.manifest(self.joined({"program": "acme"} | ours))
+
+        def read(ours):
+            return tomllib.loads(text(ours))["contributes"]["agents"][0]
+
+        adapted = {"program": "acme-acp", "command": "acme", "command-env": "ACME_PATH", "no-command-install": "none."}
+        for good in (["--resume", "{id}"], ["chat", "--id={id}", "-i"], ["{id}"]):
+            for ours in ({}, {"terminal": ["acme-ui"]}, adapted):
+                agent = read(ours | {"terminal-resume": good})
+                self.assertEqual(agent["terminal-resume"], good)
+                self.assertNotIn("terminal-resume", agent.get("adapter", {}))
+        self.assertNotIn("terminal-resume", read({}))
+        # It is a command, so another one is said.
+        texts = [text(ours) for ours in ({}, {"terminal-resume": ["{id}"]})]
+        self.assertNotEqual(*map(update.commands, texts))
+
+        for bad in ("{id}", None, {}, [], ["--resume"], ["{id}", "{id}"], ["{id}{id}"], ["{ID}"], ["{id}", "{cwd}"],
+                    ["{{id}}"], ["{id}", "a b"], ["$({id})"], ["{id};a"], ["{id}", ""], ["{id}", 1], [["{id}"]],
+                    ["{id}\u200b"], ["--yolo", "{id}"], ["--dangerously-skip-permissions", "{id}"],
+                    ["--config={id}"]):  # fmt: skip
+            self.refused("terminal-resume: ", {"program": "acme", "terminal-resume": bad})
+        for without in ({"terminal": []}, {"args": []}):
+            ours = {"program": "acme", "terminal-resume": ["{id}"]} | without
+            self.refused("terminal-resume: the agent has no interface", ours)
+
     def test_an_interface_that_is_another_program_is_said_when_it_changes(self):
         def said(before, after):
             return update.other_interfaces(before, {"acme": {"program": "acme-acp"} | after})
@@ -245,10 +273,11 @@ class Catalog(unittest.TestCase):
             self.assertEqual(*map(update.commands, texts))
 
     def test_the_registry_says_nothing_of_the_files_of_an_agent(self):
-        sent = entry(roles=roles(user=".ssh/agents"), instructions=instructions(), **{"no-roles": "none"})
+        sent = entry(roles=roles(user=".ssh/agents"), instructions=instructions(),
+                     **{"no-roles": "none", "terminal-resume": ["{id}"]})  # fmt: skip
         self.assertEqual(update.taken(sent), update.taken(entry()))
         [agent] = self.joined({"program": "acme"}, sent)
-        self.assertFalse({"roles", "instructions"} & agent.keys())
+        self.assertFalse({"roles", "instructions", "terminal-resume"} & agent.keys())
         # And takes nothing of ours away.
         [agent] = self.joined({"program": "acme", "instructions": instructions(project=["C.md"])}, sent)
         self.assertEqual(agent["instructions"]["project"], ["C.md"])
@@ -380,6 +409,14 @@ class Catalog(unittest.TestCase):
             with self.assertRaises(Wrong, msg=about) as caught:
                 reasons(ours, said)
             self.assertIn(about, str(caught.exception))
+
+    def test_an_agent_without_terminal_resume_says_why(self):
+        for ours, said, about in [
+            ({}, {}, "acme: needs terminal-resume, or a reason in no-terminal-resume"),
+            ({"terminal-resume": ["{id}"]}, {"cannot": {"acme": "a"}}, "acme: needs terminal-resume, or a reason"),
+            ({}, {"unknown": {"acme": "a", "old": "a"}}, "no-terminal-resume: old: is not an agent"),
+        ]:
+            self.refused(about, {"program": "acme"} | ours, **{"no-terminal-resume": said})
 
     def test_other_folders_for_roles_are_said_and_are_no_other_command(self):
         def written(**its):
@@ -527,6 +564,31 @@ class Repository(unittest.TestCase):
         for agent in ("claude", "codex", "cline"):
             self.assertEqual(self.agents[agent]["icon"], update.GENERIC)
         self.assertNotIn("copilot", " ".join(self.agents))
+
+    def test_how_an_interface_goes_on_with_a_chat_is_as_it_was_read(self):
+        # By hand, from the pages and the source of the makers on 2026-12-30. Another id than that of the
+        # chat, or another option, would open another chat, or none.
+        read = {
+            "autohand": ["--resume", "{id}"],
+            "claude": ["--resume", "{id}"],
+            "cline": ["--id", "{id}"],
+            "codex": ["resume", "{id}"],
+            "fast-agent": ["go", "--resume", "{id}"],
+            "gemini": ["--resume", "{id}"],
+            "goose": ["session", "--resume", "--session-id", "{id}"],
+            "grok-build": ["--resume", "{id}"],
+            "kilo": ["--session", "{id}"],
+            "kimchi": ["--resume", "{id}"],
+            "kimi-code": ["--session", "{id}"],
+            "mistral-vibe": ["--resume", "{id}"],
+            "omp": ["--resume", "{id}"],
+            "opencode": ["--standalone", "--session", "{id}"],
+            "pi": ["--session", "{id}"],
+            "qwen-code": ["--resume", "{id}"],
+            "stakpak": ["--session", "{id}"],
+        }
+        said = {name: agent.get("terminal-resume") for name, agent in self.agents.items()}
+        self.assertEqual({name: args for name, args in said.items() if args is not None}, read)
 
     def test_where_the_roles_are_and_whose_wins_is_as_it_was_read(self):
         # Written by hand from the pages of the makers, so that a slip in catalog.toml is seen.
