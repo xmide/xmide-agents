@@ -221,6 +221,20 @@ class Catalog(unittest.TestCase):
             ours = {"program": "acme", "terminal-resume": ["{id}"]} | without
             self.refused("terminal-resume: the agent has no interface", ours)
 
+    def test_whether_an_agent_can_sign_in_to_a_connector_is_kept_and_checked(self):
+        adapted = {"program": "acme-acp", "command": "acme", "command-env": "ACME_PATH", "no-command-install": "none."}
+        for ours in ({"program": "acme"}, adapted):
+            texts = [update.manifest(self.joined(ours | more))
+                     for more in ({}, {"connector-sign-in": True}, {"connector-sign-in": False})]  # fmt: skip
+            said = [tomllib.loads(text)["contributes"]["agents"][0] for text in texts]
+            # That it is not known is another thing than that it cannot.
+            self.assertEqual([it.get("connector-sign-in") for it in said], [None, True, False])
+            self.assertFalse(any("connector-sign-in" in it.get("adapter", {}) for it in said))
+            # It is no other command, which is said apart.
+            self.assertEqual(update.commands(texts[0]), update.commands(texts[2]))
+        for bad in ("true", "no", 0, 1, None, [], [True]):
+            self.refused("connector-sign-in: ", {"program": "acme", "connector-sign-in": bad})
+
     def test_an_interface_that_is_another_program_is_said_when_it_changes(self):
         def said(before, after):
             return update.other_interfaces(before, {"acme": {"program": "acme-acp"} | after})
@@ -274,10 +288,10 @@ class Catalog(unittest.TestCase):
 
     def test_the_registry_says_nothing_of_the_files_of_an_agent(self):
         sent = entry(roles=roles(user=".ssh/agents"), instructions=instructions(),
-                     **{"no-roles": "none", "terminal-resume": ["{id}"]})  # fmt: skip
+                     **{"no-roles": "none", "terminal-resume": ["{id}"], "connector-sign-in": True})  # fmt: skip
         self.assertEqual(update.taken(sent), update.taken(entry()))
         [agent] = self.joined({"program": "acme"}, sent)
-        self.assertFalse({"roles", "instructions", "terminal-resume"} & agent.keys())
+        self.assertFalse({"roles", "instructions", "terminal-resume", "connector-sign-in"} & agent.keys())
         # And takes nothing of ours away.
         [agent] = self.joined({"program": "acme", "instructions": instructions(project=["C.md"])}, sent)
         self.assertEqual(agent["instructions"]["project"], ["C.md"])
@@ -410,13 +424,18 @@ class Catalog(unittest.TestCase):
                 reasons(ours, said)
             self.assertIn(about, str(caught.exception))
 
-    def test_an_agent_without_terminal_resume_says_why(self):
+    def test_an_agent_without_the_other_keys_says_why(self):
         for ours, said, about in [
             ({}, {}, "acme: needs terminal-resume, or a reason in no-terminal-resume"),
             ({"terminal-resume": ["{id}"]}, {"cannot": {"acme": "a"}}, "acme: needs terminal-resume, or a reason"),
             ({}, {"unknown": {"acme": "a", "old": "a"}}, "no-terminal-resume: old: is not an agent"),
         ]:
             self.refused(about, {"program": "acme"} | ours, **{"no-terminal-resume": said})
+        about = "acme: needs connector-sign-in, or a reason in no-connector-sign-in, and not both"
+        self.refused(about, {"program": "acme"}, **{"no-connector-sign-in": {}})
+        for can in (True, False):
+            ours = {"program": "acme", "connector-sign-in": can}
+            self.refused(about, ours, **{"no-connector-sign-in": {"unknown": {"acme": "a"}}})
 
     def test_other_folders_for_roles_are_said_and_are_no_other_command(self):
         def written(**its):
@@ -589,6 +608,15 @@ class Repository(unittest.TestCase):
         }
         said = {name: agent.get("terminal-resume") for name, agent in self.agents.items()}
         self.assertEqual({name: args for name, args in said.items() if args is not None}, read)
+
+    def test_who_can_sign_in_to_a_connector_is_as_it_was_read(self):
+        # By hand too, from the source of the makers on 2026-12-30: xmide tells the user that the ones with
+        # False cannot. Of the others, as Grok Build, it is not known.
+        can = {"claude", "codex", "goose", "omp"}
+        cannot = {"gemini", "kilo", "mistral-vibe", "opencode", "pi", "qwen-code"}
+        said = {name: agent.get("connector-sign-in") for name, agent in self.agents.items()}
+        self.assertEqual({name for name, its in said.items() if its is True}, can)
+        self.assertEqual({name for name, its in said.items() if its is False}, cannot)
 
     def test_where_the_roles_are_and_whose_wins_is_as_it_was_read(self):
         # Written by hand from the pages of the makers, so that a slip in catalog.toml is seen.

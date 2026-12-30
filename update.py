@@ -117,17 +117,17 @@ INSTRUCTION_FILE = re.compile(
 )
 # What is kept in catalog.toml only.
 OUR_KEYS = {"read-in"}
-# Why an agent has no roles or no terminal-resume: there is none, it cannot be said in a manifest or done,
-# or not enough is known.
+# Why an agent has none of the keys below: there is none, it cannot be said in a manifest or done, or not
+# enough is known.
 NO_REASONS = {"none", "cannot", "unknown"}
 # The keys that an agent has, or a reason in the table no-<key> of catalog.toml.
-NEED_REASONS = ("roles", "terminal-resume")
+NEED_REASONS = ("roles", "terminal-resume", "connector-sign-in")
 
 # What catalog.toml may say of an agent.
 KEYS = {
     "id", "name", "program", "args", "env", "install", "no-install", "command",
     "command-env", "command-install", "no-command-install", "terminal", "terminal-resume",
-    "note", "read-in", "roles", "instructions",
+    "connector-sign-in", "note", "read-in", "roles", "instructions",
 }  # fmt: skip
 SVG = "{http://www.w3.org/2000/svg}"
 DRAWN = {
@@ -456,6 +456,8 @@ def joined(key, entry, ours):
         check_terminal(agent)
     if "terminal-resume" in agent:
         check_terminal_resume(agent)
+    if not isinstance(agent.get("connector-sign-in", True), bool):
+        raise Wrong(f"connector-sign-in: {agent['connector-sign-in']!r:.60} is not true or false")
     for key, check in (("roles", check_roles), ("instructions", check_instructions)):
         if key in agent:
             try:
@@ -509,15 +511,15 @@ def written(agent, drawn):
     lines += [f"name = {json.dumps(agent['name'])}", f"icon = {json.dumps(light)}"]
     if dark in drawn:
         lines.append(f"icon_dark = {json.dumps(dark)}")
-    own = ("terminal", "terminal-resume")
-    terminal = [f"{key} = {json.dumps(agent[key])}" for key in own if key in agent]
+    own = ("terminal", "terminal-resume", "connector-sign-in")
+    its_own = [f"{key} = {json.dumps(agent[key])}" for key in own if key in agent]
     files = its_table(agent, "roles", ROLE_KEYS) + its_table(agent, "instructions", INSTRUCTION_KEYS)
     if "command" not in agent:
-        return [*lines, *speaks("install"), *terminal, *files]
+        return [*lines, *speaks("install"), *its_own, *files]
     lines.append(f"program = {json.dumps(agent['command'])}")
     if "command-install" in agent:
         lines.append(f"install = {json.dumps(agent['command-install'])}")
-    lines += [*terminal, "", "[contributes.agents.adapter]", *speaks("install")]
+    lines += [*its_own, "", "[contributes.agents.adapter]", *speaks("install")]
     return [*lines, f"command-env = {json.dumps(agent['command-env'])}", *files]
 
 
@@ -631,9 +633,9 @@ def icons(agents, folder):
 
 
 def commands(text):
-    """What is run for each agent of a manifest: all but how it looks and where its files are."""
+    """What is run for each agent of a manifest: all but how it looks, what is known and where its files are."""
     agents = tomllib.loads(text).get("contributes", {}).get("agents", [])
-    others = {"name", "icon", "icon_dark", "roles", "instructions"}
+    others = {"name", "icon", "icon_dark", "connector-sign-in", "roles", "instructions"}
     return {it["id"]: {key: it[key] for key in it.keys() - others} for it in agents}
 
 

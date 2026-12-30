@@ -75,6 +75,13 @@ fn the_ide_loads_the_catalog_with_all_its_icons() {
     ] {
         assert_eq!(goes_on(id).as_deref(), args, "{id}");
     }
+    for (id, can) in [
+        ("claude", Some(true)),
+        ("opencode", Some(false)),
+        ("grok-build", None),
+    ] {
+        assert_eq!(its(id).connector_sign_in, can, "{id}");
+    }
     let without = manifest
         .agents
         .iter()

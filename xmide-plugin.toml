@@ -77,6 +77,7 @@ icon_dark = "icons/generic-dark.svg"
 program = "claude"
 install = "npm install -g --allow-scripts=@anthropic-ai/claude-code @anthropic-ai/claude-code"
 terminal-resume = ["--resume", "{id}"]
+connector-sign-in = true
 
 [contributes.agents.adapter]
 program = "claude-agent-acp"
@@ -140,6 +141,7 @@ icon_dark = "icons/generic-dark.svg"
 program = "codex"
 install = "npm install -g @openai/codex"
 terminal-resume = ["resume", "{id}"]
+connector-sign-in = true
 
 [contributes.agents.adapter]
 program = "codex-acp"
@@ -284,6 +286,7 @@ program = "gemini"
 args = ["--acp"]
 install = "npm install -g @google/gemini-cli"
 terminal-resume = ["--resume", "{id}"]
+connector-sign-in = false
 
 [contributes.agents.roles]
 format = "markdown"
@@ -346,6 +349,7 @@ icon_dark = "icons/generic-dark.svg"
 program = "goose"
 args = ["acp"]
 terminal-resume = ["session", "--resume", "--session-id", "{id}"]
+connector-sign-in = true
 
 [[contributes.agents]]
 id = "grok-build"
@@ -419,6 +423,7 @@ program = "kilo"
 args = ["acp"]
 install = "npm install -g @kilocode/cli"
 terminal-resume = ["--session", "{id}"]
+connector-sign-in = false
 
 [contributes.agents.roles]
 format = "markdown"
@@ -524,6 +529,7 @@ program = "vibe-acp"
 install = "uv tool install --python 3.14 mistral-vibe"
 terminal = ["vibe"]
 terminal-resume = ["--resume", "{id}"]
+connector-sign-in = false
 
 [contributes.agents.roles]
 format = "toml"
@@ -580,6 +586,7 @@ program = "omp"
 args = ["acp"]
 install = "bun install -g @oh-my-pi/pi-coding-agent"
 terminal-resume = ["--resume", "{id}"]
+connector-sign-in = true
 
 [contributes.agents.roles]
 format = "markdown"
@@ -605,6 +612,7 @@ program = "opencode"
 args = ["acp"]
 install = "npm install -g --allow-scripts=@opencode/cli @opencode/cli"
 terminal-resume = ["--standalone", "--session", "{id}"]
+connector-sign-in = false
 
 [contributes.agents.roles]
 format = "markdown"
@@ -635,6 +643,7 @@ program = "pi-acp"
 install = "npm install -g pi-acp"
 terminal = ["pi"]
 terminal-resume = ["--session", "{id}"]
+connector-sign-in = false
 
 # No install line: a script, see github.com/poolsideai/pool.
 [[contributes.agents]]
@@ -689,6 +698,7 @@ program = "qwen"
 args = ["--acp"]
 install = "npm install -g @qwen-code/qwen-code"
 terminal-resume = ["--resume", "{id}"]
+connector-sign-in = false
 
 [contributes.agents.roles]
 format = "markdown"

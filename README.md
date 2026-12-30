@@ -81,6 +81,11 @@ registry stops the script until `catalog.toml` says something of it.
   adapter: those of Claude, Codex and Pi hand on the id of the agent, and that of Amp has its own. None
   was tried. **A change is not noticed by the script**: look at what `catalog.toml` names beside the key
   when an agent or its adapter has a new version.
+- `connector-sign-in` says whether an agent can sign in to the service of a connector that xmide gives it
+  with a chat: `true` if the chat is enough, `false` if not, as when it can only do it in its own terminal
+  or for the servers of its own list. Its maker says it or its source shows it, that of the adapter if it
+  has one. Without it xmide says nothing, and `no-connector-sign-in` has the reason: that its pages have
+  nothing of it is no `false`.
 - Where an agent keeps its subagents, and how it writes them, is `roles`, all of it read in the
   pages or the source of its maker and nothing from the registry. An agent has it or a reason in
   `no-roles`: it has none, a manifest cannot say it, or not enough is known. Who wins when the user

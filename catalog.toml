@@ -20,6 +20,12 @@
 #       only if its maker says the arguments, and its source or a page shows that the id of a session in
 #       the protocol is the one that they take: with another the user would get an error or an empty chat.
 #       The comment beside it says where both were read. Those without it are in no-terminal-resume.
+#   connector-sign-in   whether it can sign in by itself to the service of a connector, an MCP server that
+#       xmide gives it with a chat (decision-148 of xmide). true if the chat is enough: the agent has the
+#       page of the service opened and goes on when the user is back. false if it cannot, also if it only
+#       can in its own terminal or for the servers of its own list. Either only if its maker says it or its
+#       source shows it, which the comment beside it names: xmide warns of those with false. The others are
+#       in no-connector-sign-in.
 #   note    goes into the manifest as a comment.
 #   read-in the page of the maker where the command and how to install it were read.
 #   roles   where its subagents are, each a file, and how they are written: the table roles of the
@@ -47,7 +53,7 @@
 # the dependencies of the others lose.
 #
 # Everything was read on 2026-12-26, but the files with instructions and session-option on 2026-12-28,
-# and terminal-resume on 2026-12-30.
+# and terminal-resume and connector-sign-in on 2026-12-30.
 # Nothing was run but OpenCode, and nothing installed. The arguments of Corust, Cursor, Kimchi and
 # Muse Code are those of the registry: no page of their makers was found that has them.
 #
@@ -143,6 +149,10 @@ note = "Named as Anthropic asks of products that use its Agent SDK, as the adapt
 # code.claude.com/docs/en/sessions and /cli-reference. The adapter gives the session its id and
 # Claude Code the same one (src/v1/acp-agent.ts, 79e1bc3, v0.120.1).
 terminal-resume = ["--resume", "{id}"]
+# The adapter signs in for the servers of a session, and asks who speaks to it to open the page,
+# if that one can: src/mcp-oauth.ts and startMcpServerAuthentication in src/v1/acp-agent.ts
+# (79e1bc3, v0.120.1).
+connector-sign-in = true
 read-in = "https://github.com/agentclientprotocol/claude-agent-acp"
 
 [agents.claude-acp.roles]
@@ -220,6 +230,9 @@ program = "codex-acp"
 # developers.openai.com/codex/cli/reference. The id of the adapter is that of the thread of Codex:
 # src/CodexAcpClient.ts, 2525afa, v2.18.0.
 terminal-resume = ["resume", "{id}"]
+# The adapter does it when a server asks for it, and has the page opened by who speaks to it:
+# src/mcp/McpServerSignIn.ts and McpSessionStartup.ts (2525afa, v2.18.0).
+connector-sign-in = true
 read-in = "https://github.com/agentclientprotocol/codex-acp"
 
 [agents.codex-acp.roles]
@@ -319,6 +332,10 @@ program = "gemini"
 # docs/cli/session-management.md: the whole UUID, as a number is a place in its list. The id is
 # the same one in packages/cli/src/acp/acpSessionManager.ts (d27a931, v0.74.1).
 terminal-resume = ["--resume", "{id}"]
+# It names /mcp auth, which its chats over the protocol do not have:
+# packages/core/src/tools/mcp-client.ts and packages/cli/src/acp/acpSessionManager.ts (d27a931,
+# v0.74.1).
+connector-sign-in = false
 read-in = "https://github.com/google-gemini/gemini-cli"
 
 [agents.gemini.roles]
@@ -361,6 +378,10 @@ no-install = "a script or Homebrew, see goose-docs.ai/docs/getting-started/insta
 # crates/goose-cli/src/cli.rs, where its command alone is `goose session` too. The id is the same
 # one in crates/goose/src/acp/server/new_session.rs (250d77d, v1.64.0).
 terminal-resume = ["session", "--resume", "--session-id", "{id}"]
+# It opens the page itself when a server answers that one has to sign in, and goes on: connect in
+# crates/oi-kit-agent/src/mcp/streamable_http.rs and crates/goose/src/oauth/mod.rs (250d77d,
+# v1.64.0).
+connector-sign-in = true
 read-in = "https://goose-docs.ai/docs/oi-kit/acp/"
 
 [agents.grok-build]
@@ -419,6 +440,9 @@ read-in = "https://github.com/JetBrains/junie"
 # packages/kilo-docs/pages/code-with-ai/platforms/cli-reference.md. The id is the same one in
 # packages/opencode/src/acp/service.ts (da7399e).
 terminal-resume = ["--session", "{id}"]
+# It names `kilo mcp auth`, which is for the servers of its own list:
+# packages/opencode/src/mcp/index.ts and acp/service.ts (da7399e).
+connector-sign-in = false
 read-in = "https://kilo.ai/docs/code-with-ai/platforms/cli"
 
 [agents.kilo.roles]
@@ -536,6 +560,9 @@ install = "uv tool install --python 3.14 mistral-vibe"
 terminal = ["vibe"]
 # vibe/cli-rust/src/cli.rs. The id is the same one in vibe/acp/agent.py (41cad90, v3.2.9).
 terminal-resume = ["--resume", "{id}"]
+# Its /mcp login is there in a chat, but refuses a server without OAuth in its settings, and those
+# of a session never have it: vibe/app_server/_mcp_auth.py and _runtime.py (41cad90, v3.2.9).
+connector-sign-in = false
 read-in = "https://github.com/mistralai/mistral-vibe/blob/main/docs/acp-setup.md"
 
 [agents.mistral-vibe.roles]
@@ -598,6 +625,9 @@ install = "npm install -g --allow-scripts=@opencode/cli @opencode/cli"
 # packages/cli/src/acp/service.ts. One that it does not know begins a chat with that id, without
 # an error.
 terminal-resume = ["--standalone", "--session", "{id}"]
+# It gives the servers of a session `oauth: false`: mcpConfig in packages/cli/src/acp/sessions.ts
+# (78a551c, v2.7.0).
+connector-sign-in = false
 read-in = "https://opencode.ai/docs/cli/acp/"
 
 [agents.opencode.roles]
@@ -643,6 +673,8 @@ note = "An adapter, without its own table: it runs the pi of PATH and cannot be 
 # packages/coding-agent/src/cli/args.ts (earendil-works/pi, 6549fef, v1.12.0). The adapter takes
 # the id that Pi gives: src/acp/session.ts, 17f7243, v0.0.36.
 terminal-resume = ["--session", "{id}"]
+# The adapter does not hand the servers of a session on to Pi, says its README (17f7243, v0.0.36).
+connector-sign-in = false
 read-in = "https://github.com/svkozak/pi-acp"
 
 [agents.poolside]
@@ -684,6 +716,10 @@ program = "qwen"
 # packages/cli/src/acp-integration/acpAgent.ts, and resume in
 # packages/serve/src/support/config/config.ts (b6cc8d8, v0.35.0).
 terminal-resume = ["--resume", "{id}"]
+# It opens a page only if it runs in a terminal, and /mcp is only there:
+# packages/core/src/tools/mcp-client-manager.ts and packages/cli/src/ui/commands/mcpCommand.ts
+# (b6cc8d8, v0.35.0).
+connector-sign-in = false
 read-in = "https://github.com/QwenLM/qwen-code/blob/main/docs/users/integration-zed.md"
 
 [agents.qwen-code.roles]
@@ -766,6 +802,10 @@ install = "bun install -g @oh-my-pi/pi-coding-agent"
 # docs/cli-reference.md. The id is the same one in
 # packages/coding-agent/src/modes/acp/acp-agent.ts (0e29f2b, v19.9.0).
 terminal-resume = ["--resume", "{id}"]
+# It says so in the chat, and the user has to send the /mcp reauth that it names: then it opens
+# the page and goes on. packages/coding-agent/src/slash-commands/helpers/mcp.ts and
+# mcp/oauth-reauth.ts (0e29f2b, v19.9.0).
+connector-sign-in = true
 read-in = "https://github.com/can1357/oh-my-pi"
 
 [own.omp.roles]
@@ -891,3 +931,45 @@ qoder = "It has --resume with an id: docs.qoder.com/cli/sessions.md. That it is 
 qoder-cn = "As Qoder: docs.qoder.cn/cli/sessions.md."
 sigit = "Its README and its page about the protocol have nothing of it."
 vtcode = "It has --resume with an id. Its sessions of the protocol have ids that it makes in another way, and whether they are taken was not found: crates/codegen/vtcode-acp/src/zed/agent/lifecycle.rs."
+
+# Agents without connector-sign-in, and why: of each something was looked for, on 2026-12-30, and not
+# enough was found. xmide says nothing of them.
+[no-connector-sign-in.unknown]
+amp-acp = "The page of its adapter about MCP servers, docs/mcp-passthrough.md, has nothing of it."
+antigravity-acp = "Its page about the protocol tells the servers of a session from its own, and not how one signs in to them."
+auggie = "Its page about the protocol has nothing of it."
+autohand = "Its page about MCP servers has nothing of it."
+bob = "Its page about the protocol has nothing of it."
+cline = "Its source keeps the servers of a session, and what it does with them was not found: apps/cli/src/acp/acpAgent.ts."
+codebuddy-code = "Its page about the protocol has nothing of it."
+cortex-code = "Its page about its command was read, and has nothing of it."
+corust-agent = "No page could be read."
+crow-cli = "Its README has nothing of it."
+cursor = "The pages about its command now lead to Grok Build."
+deepagents = "The README of its program of the protocol has nothing of it."
+deepseek = "The README of its part for the protocol has nothing of it."
+devin = "It has devin mcp login for the servers of its own list. Of those of a session its pages say nothing."
+dimcode = "Its page has nothing of it."
+dirac = "Its README has nothing of it."
+factory-droid = "Its page about its command was read, and has nothing of it."
+fast-agent = "It can sign in, says its page on OAuth, by a page or by a link that it only shows: which of them in a chat was not found."
+gitlab-duo = "Its page has nothing of it."
+glm-acp-agent = "Its README has the servers of a session, and nothing of it."
+grok-build = "It opens a page on first use, says docs.grok.com/build/features/mcp-servers.md. In its source that waits in a chat for a message of its own, x.ai/mcp/auth_trigger, which xmide does not send."
+harn = "Its page about the protocol has nothing of it."
+hermes = "Its page about the protocol has nothing of it."
+jcode = "Two programs have this name. That of cnjack can sign in, says its README. Whether in a chat, and for the servers of a session, was not found."
+junie = "Its page about the protocol has /mcp, which lists the servers, and nothing of it."
+kimchi = "It has a way with a page, says docs/acp-compat.md, and whether it is for the servers of a session was not found."
+kimi-code = "It gives the model a tool to sign in, and the address comes only as the title of that tool: whether that is enough has to be tried."
+kiro = "It sends the address in a message of its own, _kiro.dev/mcp/oauth_request, says its page. Whether it opens it too is not said."
+minimax-code = "It has /mcp and mcode mcp login. That a chat over the protocol has them is not said."
+minion-code = "Its README has nothing of it."
+muse-code = "Its page about its settings has nothing of it."
+nova = "Its README has nothing of it."
+poolside = "Some servers have it, says docs.poolside.ai/mcp-servers, and not how."
+qoder = "It has settings for it, for the servers of its own list. Of those of a session its pages say nothing."
+qoder-cn = "As Qoder."
+sigit = "Its page about the protocol has nothing of it."
+stakpak = "Its README has nothing of it."
+vtcode = "Its page about the protocol has nothing of it."
