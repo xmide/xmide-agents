@@ -63,6 +63,9 @@ command = "/skill:{id}"
 npm = "@augmentcode/auggie"
 run = ["upgrade"]
 
+# No install line: its package of npm also installs a program that sees the screen and uses the
+# computer, and has macOS ask for these rights. Its maker says how to install it:
+# github.com/autohandai/code-cli.
 [[contributes.agents]]
 id = "autohand"
 name = "Autohand Code"
@@ -70,7 +73,6 @@ icon = "icons/generic.svg"
 icon_dark = "icons/generic-dark.svg"
 program = "autohand"
 args = ["--acp"]
-install = "npm install -g autohand-cli"
 terminal-resume = ["--resume", "{id}"]
 
 [contributes.agents.skills]
@@ -84,6 +86,7 @@ others = "the folders of some thirty other agents in the project, and skills in 
 [contributes.agents.updates]
 npm = "autohand-cli"
 
+# Its install line also gets OfficeCLI, a program of another maker for documents of Office.
 [[contributes.agents]]
 id = "bob"
 name = "Bob"
@@ -541,6 +544,8 @@ id = "name"
 first = "project"
 command = "/{id}"
 
+# With npm 11 or older its install line also puts the program into ~/.grok/bin, in place of one
+# from its script, and writes into ~/.grok/config.toml.
 [[contributes.agents]]
 id = "grok-build"
 name = "Grok Build"
@@ -698,6 +703,8 @@ project = [".kimchi/skills"]
 id = "name-or-path"
 command = "/skill:{id}"
 
+# With npm 11 or older its install line renames the command kimi of its maker's older agent in
+# Python to kimi-legacy.
 [[contributes.agents]]
 id = "kimi-code"
 name = "Kimi Code"

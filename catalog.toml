@@ -14,7 +14,8 @@
 #       without it. Instead of it `env` can say others.
 #   no-install    why there is no install line, when the maker has none that is the same on
 #       every system. Scripts to pipe into a shell are not taken: they differ between systems,
-#       and what they run is not in the line that the user reads.
+#       and what they run is not in the line that the user reads. Nor is a line taken that sets up
+#       a program that uses the computer, and asks for the rights for it: xmide cannot say so before the user runs it.
 #   command, command-env, command-install, no-command-install   for an agent whose own command
 #       does not speak the protocol. `program` is then the adapter, `command` is the agent's
 #       own, and `command-env` the variable that tells the adapter where that one is.
@@ -85,8 +86,12 @@
 # (docs.npmjs.com/cli/v11/using-npm/config); its first versions and npm 10 do not know it and go
 # on, 11 with a warning (checkUnknown in workspaces/config/lib/index.js of npm/cli). Cline,
 # Factory Droid, Grok Build, Kilo, Kimi Code and both Qoder have a script and start without it,
-# as their packages have it. Not known: Autohand Code, which has one that was not read, and what
-# the dependencies of the others lose.
+# as their packages have it. Not known: what the dependencies of the others lose.
+#
+# What these scripts do beyond putting the agent there was looked for on 2026-12-30, in the data of
+# registry.npmjs.org and pypi.org and the source of the makers; the README has what was found. No source
+# was found of the scripts of Amp, Claude Code, Factory Droid, Junie, MiniMax Code and both Qoder.
+# test_update.py has the packages that were looked at: read the scripts of a new one before it goes there.
 #
 # Everything was read on 2026-12-26, but the files with instructions and session-option on 2026-12-28,
 # and skills, terminal-resume, connector-sign-in and updates on 2026-12-30, as registry-args and registry-env,
@@ -202,7 +207,10 @@ run = ["upgrade"]
 read-in = "https://docs.augmentcode.com/cli/autoupgrade.md"
 
 [agents.autohand]
-install = "npm install -g autohand-cli"
+# scripts/postinstall.mjs and install-computer-use.mjs, docs/computer-control.md and the README (e278a4c, 0.9.16).
+# It also gets ahtraces, which does nothing before the user says yes to it, and Zit. A line with --ignore-scripts would
+# bring none but Zit, and leave out what the script repairs in the terminal it uses: no page has it as a way to install.
+no-install = "its package of npm also installs a program that sees the screen and uses the computer, and has macOS ask for these rights. Its maker says how to install it: github.com/autohandai/code-cli."
 # src/startup/resumeCommand.ts. The id is that of its own session in src/modes/acp/adapter.ts
 # (e278a4c).
 terminal-resume = ["--resume", "{id}"]
@@ -225,12 +233,18 @@ read-in = "https://github.com/autohandai/code-cli/blob/HEAD/docs/agent-skills.md
 # It has `autohand update`, which finds the way it was installed (src/utils/installMethod.ts). But for one from its
 # script, or that it does not know, it runs that script again: it installs Zit too for who does not have it, and a
 # program for using the computer that asks macOS for rights, and puts itself in place of any other command called agent,
-# says its README. That of npm brings the second too. So there is no run.
+# says its README. That of npm brings the second too, and so has no install line here. So there is no run.
 npm = "autohand-cli"
 read-in = "https://github.com/autohandai/code-cli"
 
 [agents.bob]
 program = "bob"
+# The line is that of its page. The script is npm/install.js of iOfficeAI/OfficeCLI (v1.0.152, which Bob needs). It gets
+# the program from d.officecli.ai or GitHub into its own package, also if there are no checksums to compare. Used, that
+# one updates itself (Core/UpdateChecker.cs). Started without any words, it also copies itself into ~/.local/bin, adds
+# that to PATH in the user's shell, and puts a skill into the folders of other agents (MaybeAutoInstall in
+# Core/Installer.cs). Whether Bob ever starts it so is not known.
+note = "Its install line also gets OfficeCLI, a program of another maker for documents of Office."
 # bob.ibm.com/docs/shell/getting-started/start-bobshell-interactive
 terminal = ["bob", "chat"]
 install = "npm install -g --registry=https://registry.npmjs.org/ --allow-scripts=@officecli/officecli @ibm/bob"
@@ -759,6 +773,9 @@ read-in = "https://github.com/aaif-goose/goose/blob/HEAD/documentation/docs/guid
 
 [agents.grok-build]
 program = "grok"
+# crates/codegen/xai-grok-pager/npm/grok/bin/postinstall.js (2bdd1d6). It writes the settings again without their
+# comments, and only its own two if it cannot read them.
+note = "With npm 11 or older its install line also puts the program into ~/.grok/bin, in place of one from its script, and writes into ~/.grok/config.toml."
 # The README has both the script and this package; the arguments are in docs.grok.com.
 # docs.grok.com/build/features/sessions.md, which says too that sessions "work the same in the
 # TUI, headless mode, and over ACP".
@@ -937,6 +954,9 @@ read-in = "https://github.com/getkimchi/kimchi/blob/HEAD/src/skill-paths.ts"
 
 [agents.kimi-code]
 program = "kimi"
+# apps/kimi-code/scripts/postinstall/takeover.mjs and migrate.mjs (82bb2ea): only one in the user's own folders,
+# only if it goes first in PATH and this one next, and if there is no kimi-legacy yet.
+note = "With npm 11 or older its install line renames the command kimi of its maker's older agent in Python to kimi-legacy."
 # docs/en/reference/kimi-command.md. The id is the same one in packages/acp-server/src/server.ts
 # (28af504).
 terminal-resume = ["--session", "{id}"]

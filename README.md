@@ -140,13 +140,52 @@ and then VT Code in a terminal may no longer ask there before commands and chang
 with a variable that is against this. The variable does nothing if a `vtcode.toml`, yours or the project's, has
 `workspace_trust`: the file that `vtcode init` makes has it, as `full_auto`.
 
+## What installing them brings
+
+A package can have scripts that run when it is installed, and do more than put the agent there. npm 12 does not
+run them unless the line names the package with `--allow-scripts`; npm 11 and older run them all. xmide shows the
+line before it is run, but **not** what is in this list: the manifest has no place for it yet.
+
+- **Autohand Code** has no install line here. Its package also installs Autohand Computer Use, a program that
+  sees the screen and uses the computer, into `~/Applications`, and has macOS ask for Accessibility and Screen
+  Recording. It brings two more programs, Zit and ahtraces, and a command called `agent`, as other makers do.
+  How to install it is said [by its maker](https://github.com/autohandai/code-cli).
+- **Bob**, with every npm, also gets OfficeCLI, a program of another maker for documents of Office, from the server
+  of that one or GitHub into Bob's own folder. The line is that of Bob's page. When it is used, OfficeCLI looks for
+  new versions of itself once a day and installs them. Only if somebody starts it without any words, it also copies
+  itself into `~/.local/bin`, and puts a skill into the folders of other agents, as Claude Code and Codex.
+- **Grok Build**, with npm 11 or older, also puts its program into `~/.grok/bin`, in place of one from its
+  script, and writes `~/.grok/config.toml` again: without its comments, and without the rest if it cannot read it.
+- **Kimi Code**, with npm 11 or older, renames the command `kimi` of its maker's older agent in Python to
+  `kimi-legacy`, if that one would be started in its place.
+
+The scripts of Cline, Kilo and OpenCode only put their own program in its place, and that of Cline moves a file
+of its own aside. Those of the packages that Auggie, Cline, DeepSeek Harness, Dirac, Gemini CLI, MiniMax Code, Nova
+and Qwen Code need are for parts of the agent, as a terminal or a database; that of koffi, which the first and
+the third need, was not read. **Not known** is what those of Amp, Factory Droid, Junie, MiniMax Code and both
+Qoder do: no source of them was found. Nor was one of Claude Code, whose page says that it links the program into
+place. No other package of npm here has one that runs when it is installed, and those for uv are only unpacked.
+VT Code is built from its source: its own build scripts only write files for that, and those of the packages it
+needs were not looked at.
+
+MiniMax Code and VT Code have a part for using the computer too. Installing them does not set it up or ask for
+rights: that of MiniMax Code is a library, Cua Driver, which its source uses only with a plugin of its own, and that
+of VT Code only uses a browser in a container, which the user has to build first.
+
+This was read on 2026-12-30, and nothing was installed or run.
+
 ## The rules of the list
 
 - A command is one that is installed. Nothing is started with `npx` or `uvx`, which would get
   a package from the network without asking.
 - An install line is one command of npm, bun, uv or cargo, the same on every system. An agent
   whose maker only has a script for each system, Homebrew or an archive has none, and the
-  manifest says so beside it.
+  manifest says so beside it. Nor has one whose line sets up a program that uses the
+  computer, and asks for the rights for it.
+- What an install line brings beside the agent is read before the line is taken: the scripts of the package
+  and of those it needs. What was found is in the list above. `test_update.py` has the packages that were
+  looked at, and stops at another. **A change is not noticed by the script**: a new version of a package can
+  have other scripts.
 - fast-agent is started with `--no-shell` in place of `-x`, which the registry has and which gives the model a
   shell and the files. Its maker's page says that tool calls ask first over the protocol, but in its source its
   own shell and files do not: `catalog.toml` names where. Without either, a skill in the folder of the project

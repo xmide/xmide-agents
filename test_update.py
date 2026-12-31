@@ -1162,9 +1162,42 @@ class Repository(unittest.TestCase):
         self.assertEqual({name: (it["npm"], " ".join(it.get("run", [])) or None) for name, it in its.items()}, read)
         self.assertEqual({name: it["blocked-by"] for name, it in its.items() if "blocked-by" in it}, {"claude": "DISABLE_UPDATES"})
         self.assertFalse([name for name, it in its.items() if "channel" in it])
-        # It is the package that the install line of the command gets.
+        # It is the package that the install line of the command gets, but for one that has no such line.
+        self.assertEqual({name for name in its if "install" not in self.agents[name]}, {"autohand"})
         for name, it in its.items():
+            if name == "autohand":
+                continue
             self.assertIn(it["npm"], self.agents[name]["install"].removesuffix("@latest").replace("@latest ", " ").split())
+
+    def test_what_an_install_line_gets_was_looked_at(self):
+        # By hand, on 2026-12-30: what the scripts of these packages do beside putting the agent there is in the
+        # README. Not there: autohand-cli, which installs a program that uses the computer.
+        read = {
+            "npm": "@agentclientprotocol/claude-agent-acp @agentclientprotocol/codex-acp @ampcode/cli "
+            "@anthropic-ai/claude-code @augmentcode/auggie @compass-ai/nova @deepseek-ai/dsh @getsigit/sigit "
+            "@google/gemini-cli @ibm/bob @jetbrains/junie @kilocode/cli @minimax-ai/code@latest "
+            "@moonshot-ai/kimi-code @openai/codex @opencode/cli @qoder-ai/qodercli @qodercn-ai/qoderclicn "
+            "@qwen-code/qwen-code @tencent-ai/codebuddy-code @xai-official/grok amp-acp cline deepagents-acp devin "
+            "dimcode dirac-cli droid glm-acp-agent pi-acp",
+            "bun": "@oh-my-pi/pi-coding-agent",
+            "uv": "crow-cli fast-agent-mcp minion-code mistral-vibe",
+            "cargo": "vtcode",
+        }
+        # Those that npm 12 runs too.
+        allowed = {
+            "@ampcode/cli", "@anthropic-ai/claude-code", "@jetbrains/junie", "@minimax-ai/code",
+            "@officecli/officecli", "@opencode/cli", "better-sqlite3",
+        }  # fmt: skip
+        parts = [part for agent in self.agents.values() for part in (agent, agent.get("adapter", {}))]
+        lines = [part["install"].split() for part in parts if "install" in part]
+        found = {manager: set() for manager in read}
+        for manager, *words in lines:
+            words = [word for word in words[words.index("install") + 1 :] if word not in ("3.13", "3.14")]
+            found[manager] |= {word for word in words if not word.startswith("-")}
+        self.assertEqual({manager: " ".join(sorted(names)) for manager, names in found.items()}, read)
+        flag = "--allow-scripts="
+        named = {name for line in lines for word in line if word.startswith(flag) for name in word[len(flag) :].split(",")}
+        self.assertEqual(named, allowed)
 
     def test_what_an_empty_list_of_tools_gives_is_said_only_where_it_is_known(self):
         # By hand too: a wrong "none" would tell the user that a role has no tools when it has all.
