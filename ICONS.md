@@ -57,7 +57,7 @@ owner and does not want that gets the generic icon.
 | Cortex Code | Proprietary. The page of Snowflake about its trademarks could not be read. |
 | Corust Agent | GPL-3.0, icon included: not for a file shipped here. |
 | crow-cli | MIT, with an icon that is dark blue and not seen on a dark background. |
-| Cursor | A page with logos to download and no terms (cursor.com/brand). |
+| Cursor or Grok Build | A page with logos to download and no terms (cursor.com/brand). |
 | DeepAgents | MIT, with the logo of LangChain, and no terms for it found. |
 | Devin | A page with logos to download, "ready for whatever you're making", and no terms (devin.ai/brand). |
 | DimCode | Proprietary. No terms looked for beyond the documentation. |

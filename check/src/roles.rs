@@ -96,14 +96,6 @@ const CASES: &[Case] = &[
         )
     },
     Case {
-        model: Some("inherit"),
-        ..case(
-            "cursor",
-            "name: reviewer\ndescription: {d}\nmodel: inherit\nreadonly: true",
-            "description: {d}\nmodel: inherit",
-        )
-    },
-    Case {
         tools: Some(["read_file", "grep_search"]),
         model: Some("inherit"),
         ..case(

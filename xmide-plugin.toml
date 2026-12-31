@@ -294,18 +294,12 @@ others = "every folder of the project that begins with a dot"
 
 [[contributes.agents]]
 id = "cursor"
-name = "Cursor"
+name = "Cursor or Grok Build"
 icon = "icons/generic.svg"
 icon_dark = "icons/generic-dark.svg"
 program = "cursor-agent"
 args = ["acp"]
-how-to-install = { says = "Its maker says that Cursor is now Grok Build, and its page has the script of that one. The older script, cursor.com/install, still has Cursor's own command, but that page does not name it any more." }
-
-[contributes.agents.roles]
-format = "markdown"
-project = [".cursor/agents", ".claude/agents"]
-id = "name-or-path"
-keys = { name = "name", description = "description", model = "model" }
+how-to-install = { says = "Its maker says that Cursor is now Grok Build: this page has how to install that. The older script, cursor.com/install, still has Cursor's own command. An update can turn that one into Grok Build, and cursor-agent update --channel cursor turns it back.", page = "https://docs.grok.com/build/whats-new" }
 
 [[contributes.agents]]
 id = "deepagents"

@@ -1082,7 +1082,6 @@ class Repository(unittest.TestCase):
             "claude": (".claude/agents", "CLAUDE_CONFIG_DIR", [".claude/agents"], "project"),
             "codebuddy-code": (".codebuddy/agents", None, [".codebuddy/agents"], "project"),
             "codex": (".codex/agents", "CODEX_HOME", [".codex/agents"], "project"),
-            "cursor": (None, None, [".cursor/agents", ".claude/agents"], None),
             "gemini": (".gemini/agents", None, [".gemini/agents"], "user"),
             "grok-build": (".grok/agents", "GROK_HOME", [".grok/agents", ".claude/agents"], "project"),
             "kilo": (".config/kilo/agents", None, [".kilo/agents"], "project"),
@@ -1336,15 +1335,24 @@ class Repository(unittest.TestCase):
                 self.assertIn(word, its[name])
         self.assertFalse([name for name, agent in self.agents.items() if "install-brings" in agent.get("adapter", {})])
 
+    def test_an_agent_that_can_be_another_program_has_the_names_of_both(self):
+        # By hand too, on 2026-12-31: cursor-agent is Cursor's own command or Grok Build (TASK-881).
+        self.assertEqual(self.agents["cursor"]["name"], "Cursor or Grok Build")
+        self.assertEqual((self.agents["cursor"]["program"], self.agents["cursor"]["args"]), ("cursor-agent", ["acp"]))
+        # What is not true of both is not said.
+        of_one = {"unasked", "roles", "instructions", "skills", "updates", "reads-mcp-json", "terminal-resume", "connector-sign-in"}
+        self.assertEqual(of_one & self.agents["cursor"].keys(), set())
+        self.assertEqual([name for name, agent in self.agents.items() if agent["name"] == "Cursor"], [])
+
     def test_the_page_of_an_agent_without_an_install_line_says_how_to_install_it(self):
-        # By hand too, on 2026-12-31: each was opened, and has how to install the command. None for two: Corust has only
-        # archives and no page about them, and those of Cursor lead to another agent.
+        # By hand too, on 2026-12-31: each was opened, and has how to install the command. None for one: Corust has only
+        # archives and no page about them. That of Cursor is about Grok Build, which its command can be.
         read = {
             "antigravity": "https://antigravity.google/docs/install",
             "autohand": "https://github.com/autohandai/code-cli",
             "cortex-code": "https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code-cli",
             "corust-agent": None,
-            "cursor": None,
+            "cursor": "https://docs.grok.com/build/whats-new",
             "gitlab-duo": "https://docs.gitlab.com/user/gitlab_duo_cli/",
             "goose": "https://goose-docs.ai/docs/getting-started/installation",
             "harn": "https://harnlang.com/getting-started.html",

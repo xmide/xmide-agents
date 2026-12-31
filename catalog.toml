@@ -71,7 +71,7 @@
 #       are read, and those of a fallback only where there is none of the first. With reads = "first" it
 #       is one of `user` and one of `project`, the first that is there, and there is no fallback.
 #       `user-variable` has the folder of the first of `user`, and moves those in that folder only. What
-#       the table cannot say of an agent is written beside it. All with roles have it but Cursor. Those
+#       the table cannot say of an agent is written beside it. All with roles have it. Those
 #       without roles were not read for this: that they have none here says nothing of them.
 #   skills   the folders where it looks for skills by itself: the table skills of the manifest (decision-153
 #       of xmide), with the same keys, and read-in. In each list the folder that goes first is first, as its
@@ -540,19 +540,16 @@ read-in = "https://github.com/crow-cli/crow-cli"
 [agents.cursor]
 # No instructions: no page of its maker says what its command reads. docs.grok.com/build/agents-window/rules.md
 # says it of the Agents Window and of grok, and that the two differ. 2026-12-28.
-# cursor.com/cli says "Cursor is now Grok Build" and has the script of that one, which also gives itself the name
-# cursor-agent where nothing has it. cursor.com/docs/cli leads to the pages of Grok Build. The older script,
-# cursor.com/install, is not named there, and has a version of Cursor's own command of 2026-12-29. Read on 2026-12-31.
-how-to-install = { says = "Its maker says that Cursor is now Grok Build, and its page has the script of that one. The older script, cursor.com/install, still has Cursor's own command, but that page does not name it any more." }
-
-[agents.cursor.roles]
-# Its command does not read those of the user, only the editor does. It has no list of tools.
-# .grok/agents of a project is read too, if a setting for what is of others is on.
-format = "markdown"
-project = [".cursor/agents", ".claude/agents"]
-id = "name-or-path"
-keys = { name = "name", description = "description", model = "model" }
-read-in = "https://docs.grok.com/build/agents-window/subagents.md"
+# Two programs can be behind its command cursor-agent, so it has the names of both (TASK-881). Read on 2026-12-31:
+# Cursor's own: cursor.com/install has the version of 2026-12-29, and the registry follows that one.
+# Grok Build: the script on cursor.com/cli, x.ai/cli/unified/install.sh, links cursor-agent to its agent-host where nothing
+# has that name. `cursor-agent update --channel grok` puts Grok Build in place of Cursor's own, and --channel cursor goes back:
+# docs.grok.com/build/whats-new. An update can do it without being asked: "If an update moves you to the new CLI", says
+# their staff in forum.cursor.com/t/180009/6. The argument acp is taken by both: 2.0.9 answered to `agent acp` in
+# github.com/tiann/hapi/issues/2770, which is the same program. Nothing was run, and
+# no source of that agent-host was found.
+name = "Cursor or Grok Build"
+how-to-install = { says = "Its maker says that Cursor is now Grok Build: this page has how to install that. The older script, cursor.com/install, still has Cursor's own command. An update can turn that one into Grok Build, and cursor-agent update --channel cursor turns it back.", page = "https://docs.grok.com/build/whats-new" }
 
 [agents.deepagents]
 # Its README has the package for a project (npm install) and for npx, not with -g.
@@ -1750,6 +1747,7 @@ bob = "The pages of its command were not found to have them; those of its editor
 cortex-code = "It has .cortex/agents and ~/.snowflake/cortex/agents, but which of two with one name wins is not said."
 corust-agent = "No page could be read."
 crow-cli = "Its README names subagents, and no files for them."
+cursor = "Cursor's own command reads .cursor/agents of a project, and Grok Build .grok/agents and .claude/agents, but not that one. Which of the two runs is not known: docs.grok.com/build/agents-window/subagents and PROJECT_AGENT_SUBDIRS in crates/codegen/xai-grok-agent/src/discovery.rs, 2bdd1d6."
 deepagents = "Not found for its program of the protocol."
 deepseek = "Nothing of them in its README."
 devin = "It has .devin/agents and ~/.config/devin/agents, but which of two with one name wins is not said."

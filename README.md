@@ -210,6 +210,12 @@ This was read on 2026-12-30, and nothing was installed or run.
   turns them on. So in xmide its model runs no commands and does not read or change files, also if the user's
   configuration of fast-agent has it, but by the MCP servers it has, which ask. If a new version asks before
   its own too, `-x` can be taken, with that as the reason.
+- Cursor is named Cursor or Grok Build: its command, `cursor-agent`, can be either. Cursor is now Grok Build, says
+  its maker. The script of Grok Build takes that name if it is free, and an update of Cursor's own command can put Grok
+  Build in its place. xmide cannot tell the two apart yet. `cursor-agent --version` begins with `grok` if it is
+  Grok Build, and `cursor-agent update --channel cursor` goes back, if Cursor's own was there before.
+  Only what is true of both is said of it: nothing of its subagents, as Grok Build does not read `.cursor/agents`. The entry
+  Grok Build starts `grok`, which is then the same program: it is there twice, once under each name.
 - Claude is named Claude Agent, as Anthropic asks. Its adapter and that of Codex are told to run
   the command of the user, not the copy they bring.
 - An agent's own interface, in a terminal, is its command alone. Where that is wrong, `terminal`
@@ -261,7 +267,7 @@ This was read on 2026-12-30, and nothing was installed or run.
   the first that is there has `reads = "first"`, and all of them in their order. What more it reads,
   as in folders above, by an include or by its settings, is left out: xmide says that there may be
   more. A variable that moves a folder above that of the file cannot be said either: `catalog.toml`
-  has it beside the table, and why Cursor has none. The agents without roles
+  has it beside the table. The agents without roles
   were not read for this, and need no reason.
 - Where an agent looks for skills by itself is `skills`, read as `roles` in the pages or the source of its
   maker. An agent has it or a reason in `no-skills`. The first folder of each list goes first. Where the
