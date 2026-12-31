@@ -40,6 +40,12 @@ MAX_ICON = 32 * 1024
 MAX_INSTALL = 200
 # The same for what an agent does without asking (MAX_UNASKED there).
 MAX_UNASKED = 500
+# And for what an install line brings and how one without it is installed (MAX_ON_INSTALL and MAX_PAGE there).
+MAX_ON_INSTALL, MAX_PAGE = 300, 200
+# What nobody sees though Python takes it as printable. The IDE refuses these (is_hidden there).
+HIDDEN = re.compile("[\u034f\u115f\u1160\u3164\uffa0\u17b4\u17b5\u180b-\u180f\ufe00-\ufe0f\U000e0000-\U000e0fff]")
+# The page of a maker, which the user opens: a server in small letters, with nothing beside it (check_page there).
+PAGE = re.compile(r'https://(?:(?!xn--)[a-z0-9-]+\.)+[a-z]+(?:[/?#](?:(?![\\"<>^`{|}])[!-~])*)?')
 GENERIC = "icons/generic.svg"
 GENERIC_DARK = "icons/generic-dark.svg"
 
@@ -145,8 +151,8 @@ NEED_REASONS = ("roles", "skills", "terminal-resume", "connector-sign-in", "read
 # What catalog.toml may say of an agent.
 KEYS = {
     "id", "name", "program", "args", "registry-args", "env", "registry-env", "install",
-    "no-install", "command",
-    "command-env", "command-install", "no-command-install", "terminal", "terminal-resume",
+    "install-brings", "how-to-install", "no-install", "command",
+    "command-env", "command-install", "command-install-brings", "terminal", "terminal-resume",
     "connector-sign-in", "reads-mcp-json", "note", "unasked", "read-in", "roles", "instructions",
     "skills", "updates",
 }  # fmt: skip
@@ -215,6 +221,8 @@ def check_line(what, value, most):
     """`value` must be one line that a person can read."""
     if not isinstance(value, str) or not value.strip() or not value.isprintable() or len(value) > most:
         raise Wrong(f"{what}: {value!r:.60} is not a line of at most {most} characters")
+    if hidden := HIDDEN.search(value):
+        raise Wrong(f"{what}: has the character U+{ord(hidden[0]):04X}, which is not seen")
 
 
 def without_the_key(agent):
@@ -432,6 +440,15 @@ def check_install(line):
     return line
 
 
+def check_how_to_install(how):
+    how = a_table("how-to-install", how)
+    if not how.keys() <= {"says", "page"} or "says" not in how:
+        raise Wrong(f"how-to-install: has says, and page if there is one, and not {sorted(how)}")
+    check_line("how-to-install.says", how["says"], MAX_ON_INSTALL)
+    if "page" in how and len(text("how-to-install.page", how["page"], PAGE)) > MAX_PAGE:
+        raise Wrong(f"how-to-install.page: longer than {MAX_PAGE} characters")
+
+
 def without_version(package, form, mark):
     """The name in `name@1.2.3`: a scope starts with the same mark."""
     if not isinstance(package, str):
@@ -541,16 +558,18 @@ def joined(key, entry, ours):
     check_env(agent["env"], LOOKED_AT.get(agent["id"], {}))
     if "read-in" in ours:
         text("read-in", ours["read-in"], URL)
-    if "no-install" in ours:
+    # The IDE says how to get the agent's own command. Of an adapter there is only the comment.
+    reason = "no-install" if "command" in agent else "how-to-install"
+    if reason in ours:
         if "install" in ours:
-            raise Wrong("install and no-install are both there")
+            raise Wrong(f"install and {reason} are both there")
         agent.pop("install", None)
-    pairs = [("install", "no-install")]
+    pairs = [("install", reason)]
     if "command" in agent:
         check_program("command", agent["command"])
         text("command-env", agent.get("command-env"), VARIABLE)
-        pairs.append(("command-install", "no-command-install"))
-    elif agent.keys() & {"command-env", "command-install", "no-command-install"}:
+        pairs.append(("command-install", "how-to-install"))
+    elif agent.keys() & {"command-env", "command-install", "command-install-brings", "no-install"}:
         raise Wrong("command: is missing")
     if "terminal" in agent:
         check_terminal(agent)
@@ -571,9 +590,15 @@ def joined(key, entry, ours):
             raise Wrong(f"{line} or {reason}: one of them is needed")
         if line in agent:
             check_install(agent[line])
+        if (brings := f"{line}-brings") in agent:
+            if line not in agent:
+                raise Wrong(f"{brings}: there is no {line} that brings it")
+            check_line(brings, agent[brings], MAX_ON_INSTALL)
+    if "how-to-install" in agent:
+        check_how_to_install(agent["how-to-install"])
     if "unasked" in agent:
         check_line("unasked", agent["unasked"], MAX_UNASKED)
-    for field in ("note", "no-install", "no-command-install"):
+    for field in ("note", "no-install"):
         if field in agent and not (isinstance(agent[field], str) and agent[field].isprintable()):
             raise Wrong(f"{field}: must be one line of text")
     return agent
@@ -595,7 +620,8 @@ def its_table(agent, name, keys):
 def written(agent, drawn):
     """The agent as a piece of the manifest. `drawn` are the icons there are."""
     notes = [agent.get("note")]
-    notes += [f"No install line: {agent[key]}" for key in ("no-command-install", "no-install") if key in agent]
+    if "no-install" in agent:
+        notes.append(f"No install line of the adapter: {agent['no-install']}")
     lines = [""]
     for note in filter(None, notes):
         lines += textwrap.wrap(note, 98, initial_indent="# ", subsequent_indent="# ")
@@ -603,28 +629,33 @@ def written(agent, drawn):
     if light not in drawn:
         light, dark = GENERIC, GENERIC_DARK
 
-    def speaks(install):
+    def got(line):
+        """How to get a program, and what else that brings."""
+        keys = {line: "install", f"{line}-brings": "install-brings"}
+        return [f"{name} = {json.dumps(agent[key])}" for key, name in keys.items() if key in agent]
+
+    def speaks():
         out = [f"program = {json.dumps(agent['program'])}"]
         if agent["args"]:
             out.append(f"args = {json.dumps(agent['args'])}")
         if agent["env"]:
             out.append(f"env = {table(agent['env'])}")
-        return out + ([f"install = {json.dumps(agent[install])}"] if install in agent else [])
+        return out + got("install")
 
     lines += ["[[contributes.agents]]", f"id = {json.dumps(agent['id'])}"]
     lines += [f"name = {json.dumps(agent['name'])}", f"icon = {json.dumps(light)}"]
     if dark in drawn:
         lines.append(f"icon_dark = {json.dumps(dark)}")
     own = ("terminal", "terminal-resume", "connector-sign-in", "reads-mcp-json", "unasked")
-    its_own = [f"{key} = {json.dumps(agent[key])}" for key in own if key in agent]
+    how = agent.get("how-to-install")
+    its_own = [f"how-to-install = {table(how)}"] if how else []
+    its_own += [f"{key} = {json.dumps(agent[key])}" for key in own if key in agent]
     tables = {"roles": ROLE_KEYS, "instructions": INSTRUCTION_KEYS, "skills": SKILL_KEYS, "updates": UPDATE_KEYS}
     files = [line for name, keys in tables.items() for line in its_table(agent, name, keys)]
     if "command" not in agent:
-        return [*lines, *speaks("install"), *its_own, *files]
+        return [*lines, *speaks(), *its_own, *files]
     lines.append(f"program = {json.dumps(agent['command'])}")
-    if "command-install" in agent:
-        lines.append(f"install = {json.dumps(agent['command-install'])}")
-    lines += [*its_own, "", "[contributes.agents.adapter]", *speaks("install")]
+    lines += [*got("command-install"), *its_own, "", "[contributes.agents.adapter]", *speaks()]
     return [*lines, f"command-env = {json.dumps(agent['command-env'])}", *files]
 
 
@@ -742,8 +773,13 @@ def commands(text):
     agents = tomllib.loads(text).get("contributes", {}).get("agents", [])
     others = {
         "name", "icon", "icon_dark", "connector-sign-in", "reads-mcp-json", "unasked", "roles", "instructions", "skills",
+        "install-brings", "how-to-install",
     }  # fmt: skip
-    return {it["id"]: {key: it[key] for key in it.keys() - others} for it in agents}
+
+    def run(its):
+        return {key: run(it) if key == "adapter" else it for key, it in its.items() if key not in others}
+
+    return {it["id"]: run(it) for it in agents}
 
 
 def other_interfaces(before, after):

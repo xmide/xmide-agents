@@ -12,13 +12,19 @@
 #       again when the registry changes them. Instead of it `args` can say others.
 #   registry-env   the same for the variables of the registry, a table with env and why. None is taken
 #       without it. Instead of it `env` can say others.
-#   no-install    why there is no install line, when the maker has none that is the same on
-#       every system. Scripts to pipe into a shell are not taken: they differ between systems,
-#       and what they run is not in the line that the user reads. Nor is a line taken that sets up
-#       a program that uses the computer, and asks for the rights for it: xmide cannot say so before the user runs it.
-#   command, command-env, command-install, no-command-install   for an agent whose own command
+#   install-brings   what the install line puts there or changes beside the agent, as programs of others or
+#       files of the user: xmide shows it before the line is run (decision-160 of xmide). In plain words, one line
+#       of at most 300 characters. The comment beside it says where it was read.
+#   how-to-install   a table in place of an install line, when the maker has none that is the same on every
+#       system: `says` why or how, a line as above, and `page`, that of the maker which says how to install it. xmide shows
+#       the first and opens the second. There is no page if none says it. Scripts to pipe into a shell are not
+#       taken as a line: they differ between systems, and what they run is not in what the user reads. Nor is
+#       a line taken that sets up a program that uses the computer, and asks for the rights for it.
+#   command, command-env, command-install, command-install-brings   for an agent whose own command
 #       does not speak the protocol. `program` is then the adapter, `command` is the agent's
-#       own, and `command-env` the variable that tells the adapter where that one is.
+#       own, and `command-env` the variable that tells the adapter where that one is. `install` and
+#       install-brings are then of the adapter, and how-to-install is in place of command-install.
+#   no-install   why an adapter has no install line. Only a comment in the manifest, which has no key for it.
 #   terminal  the command of the agent's own interface, a program and its arguments, or [] if it
 #       has none. Only where xmide would take something wrong without it: the agent's command
 #       alone, or nothing for one with no args and no command of its own.
@@ -136,7 +142,7 @@ read-in = "https://ampcode.com/docs/customize/skills"
 [agents.antigravity-acp]
 id = "antigravity"
 program = "agy"
-no-install = "a script for each system, see antigravity.google/docs/install."
+how-to-install = { says = "Its maker has a script for each system.", page = "https://antigravity.google/docs/install" }
 registry-args = { args = ["acp", "--process-per-session"], why = "Each chat has a process of its own, as its page has it for the registry." }
 read-in = "https://antigravity.google/docs/ide/extensions/acp/"
 
@@ -218,7 +224,7 @@ read-in = "https://docs.augmentcode.com/cli/autoupgrade.md"
 # scripts/postinstall.mjs and install-computer-use.mjs, docs/computer-control.md and the README (e278a4c, 0.9.16).
 # It also gets ahtraces, which does nothing before the user says yes to it, and Zit. A line with --ignore-scripts would
 # bring none but Zit, and leave out what the script repairs in the terminal it uses: no page has it as a way to install.
-no-install = "its package of npm also installs a program that sees the screen and uses the computer, and has macOS ask for these rights. Its maker says how to install it: github.com/autohandai/code-cli."
+how-to-install = { says = "Its package of npm also installs a program that sees the screen and uses the computer, and has macOS ask for these rights. Its maker says how to install it.", page = "https://github.com/autohandai/code-cli" }
 # src/startup/resumeCommand.ts. The id is that of its own session in src/modes/acp/adapter.ts
 # (e278a4c).
 terminal-resume = ["--resume", "{id}"]
@@ -255,7 +261,7 @@ program = "bob"
 # one updates itself (Core/UpdateChecker.cs). Started without any words, it also copies itself into ~/.local/bin, adds
 # that to PATH in the user's shell, and puts a skill into the folders of other agents (MaybeAutoInstall in
 # Core/Installer.cs). Whether Bob ever starts it so is not known.
-note = "Its install line also gets OfficeCLI, a program of another maker for documents of Office."
+install-brings = "OfficeCLI, another maker's program for Office documents, in Bob's own folder. It updates itself when it is used. Whether Bob ever has it set up elsewhere, as in the folders of other agents, is not known."
 # bob.ibm.com/docs/shell/getting-started/start-bobshell-interactive
 terminal = ["bob", "chat"]
 install = "npm install -g --registry=https://registry.npmjs.org/ --allow-scripts=@officecli/officecli @ibm/bob"
@@ -494,7 +500,7 @@ run = ["update"]
 read-in = "https://github.com/openai/codex/blob/HEAD/codex-rs/cli/src/main.rs"
 
 [agents.cortex-code]
-no-install = "a script for each system, see docs.snowflake.com."
+how-to-install = { says = "Its maker has a script for each system.", page = "https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code-cli" }
 note = "It uses the default connection of its settings: the protocol gives no way to sign in."
 registry-args = { args = ["acp", "serve"], why = "It only starts the protocol: docs.snowflake.com/en/user-guide/cortex-code/cortex-code-acp." }
 # unasked: docs.snowflake.com/en/user-guide/cortex-code/security, Permissions.
@@ -502,7 +508,8 @@ unasked = "Makes new files, as a rule, and runs commands that it takes for safe.
 read-in = "https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code-acp"
 
 [agents.corust-agent]
-no-install = "its maker only has archives to download, and no page about installing them."
+# Its repository, now rustingai/corust-agent-release, has no README, and the page in the registry was not found: 2026-12-31.
+how-to-install = { says = "Its maker only has archives to download, and no page about installing them." }
 
 [agents.crow-cli]
 install = "uv tool install crow-cli --python 3.13"
@@ -533,7 +540,10 @@ read-in = "https://github.com/crow-cli/crow-cli"
 [agents.cursor]
 # No instructions: no page of its maker says what its command reads. docs.grok.com/build/agents-window/rules.md
 # says it of the Agents Window and of grok, and that the two differ. 2026-12-28.
-no-install = "the pages about its command now lead to Grok Build."
+# cursor.com/cli says "Cursor is now Grok Build" and has the script of that one, which also gives itself the name
+# cursor-agent where nothing has it. cursor.com/docs/cli leads to the pages of Grok Build. The older script,
+# cursor.com/install, is not named there, and has a version of Cursor's own command of 2026-12-29. Read on 2026-12-31.
+how-to-install = { says = "Its maker says that Cursor is now Grok Build, and its page has the script of that one. The older script, cursor.com/install, still has Cursor's own command, but that page does not name it any more." }
 
 [agents.cursor.roles]
 # Its command does not read those of the user, only the editor does. It has no list of tools.
@@ -751,7 +761,7 @@ read-in = "https://github.com/google-gemini/gemini-cli"
 
 [agents.gitlab-duo]
 program = "duo"
-no-install = "a script for each system, see docs.gitlab.com/user/gitlab_duo_cli. The package of npm is not updated any more."
+how-to-install = { says = "Its maker has a script for each system. The package of npm is not updated any more.", page = "https://docs.gitlab.com/user/gitlab_duo_cli/" }
 read-in = "https://docs.gitlab.com/user/gitlab_duo_cli/use/"
 
 [agents.gitlab-duo.skills]
@@ -783,7 +793,7 @@ command = "/{id}"
 read-in = "https://github.com/natchster/glm-acp-agent"
 
 [agents.goose]
-no-install = "a script or Homebrew, see goose-docs.ai/docs/getting-started/installation."
+how-to-install = { says = "Its maker has a script, and it is in Homebrew.", page = "https://goose-docs.ai/docs/getting-started/installation" }
 # crates/goose-cli/src/cli.rs, where its command alone is `goose session` too. The id is the same
 # one in crates/goose/src/acp/server/new_session.rs (250d77d, v1.64.0).
 terminal-resume = ["session", "--resume", "--session-id", "{id}"]
@@ -814,7 +824,7 @@ read-in = "https://github.com/aaif-goose/goose/blob/HEAD/documentation/docs/guid
 program = "grok"
 # crates/codegen/xai-grok-pager/npm/grok/bin/postinstall.js (2bdd1d6). It writes the settings again without their
 # comments, and only its own two if it cannot read them.
-note = "With npm 11 or older its install line also puts the program into ~/.grok/bin, in place of one from its script, and writes into ~/.grok/config.toml."
+install-brings = "With npm 11 or older: it puts the program into ~/.grok/bin too, in place of one that is there, and writes ~/.grok/config.toml again without its comments. If it cannot read that file, all but two settings of its own is lost, and no copy is kept."
 # The README has both the script and this package; the arguments are in docs.grok.com.
 # docs.grok.com/build/features/sessions.md, which says too that sessions "work the same in the
 # TUI, headless mode, and over ACP".
@@ -883,7 +893,7 @@ run = ["update"]
 read-in = "https://docs.grok.com/build/cli/reference"
 
 [agents.harn]
-no-install = "a script or Homebrew, see harnlang.com."
+how-to-install = { says = "Its maker has a script for each system.", page = "https://harnlang.com/getting-started.html" }
 # Alone it prints its help (arg_required_else_help in crates/harn-cli/src/cli/mod.rs). harn chat is
 # a model without the agent, and harn repl is for the language (docs/src/cli-reference.md).
 terminal = []
@@ -981,7 +991,7 @@ run = ["upgrade"]
 read-in = "https://kilo.ai/docs/code-with-ai/platforms/cli-reference"
 
 [agents.kimchi]
-no-install = "a script or Homebrew, see github.com/getkimchi/kimchi."
+how-to-install = { says = "Its maker has a script for each system, and it is in Homebrew. The script also adds plugins of Kimchi to Claude Code, Codex and OMP if you have them.", page = "https://github.com/getkimchi/kimchi" }
 # src/cli-args.ts. The id is that of its own session, a UUID, in src/modes/acp/server.ts
 # (8e334d5).
 terminal-resume = ["--resume", "{id}"]
@@ -1009,7 +1019,7 @@ read-in = "https://github.com/getkimchi/kimchi/blob/HEAD/src/skill-paths.ts"
 program = "kimi"
 # apps/kimi-code/scripts/postinstall/takeover.mjs and migrate.mjs (82bb2ea): only one in the user's own folders,
 # only if it goes first in PATH and this one next, and if there is no kimi-legacy yet.
-note = "With npm 11 or older its install line renames the command kimi of its maker's older agent in Python to kimi-legacy."
+install-brings = "With npm 11 or older: if the older kimi of the same maker, written in Python, would be started in its place, that one is renamed to kimi-legacy."
 # docs/en/reference/kimi-command.md. The id is the same one in packages/acp-server/src/server.ts
 # (28af504).
 terminal-resume = ["--session", "{id}"]
@@ -1066,7 +1076,7 @@ run = ["upgrade"]
 read-in = "https://github.com/MoonshotAI/kimi-code"
 
 [agents.kiro]
-no-install = "a script, see kiro.dev/cli."
+how-to-install = { says = "Its maker has a script.", page = "https://kiro.dev/cli/" }
 read-in = "https://kiro.dev/docs/cli/acp/"
 
 [agents.kiro.roles]
@@ -1205,7 +1215,7 @@ command = "/{id}"
 read-in = "https://docs.mistral.ai/vibe/code/cli/skills"
 
 [agents.muse-code]
-no-install = "a script for each system, see dev.meta.ai/docs/muse-code."
+how-to-install = { says = "Its maker has a script for each system.", page = "https://dev.meta.ai/docs/muse-code" }
 registry-env = { env = { MUSE_EXPERIMENTAL_ACP = "on" }, why = "It switches the protocol on, by its name. In none of its pages: dev.meta.ai/docs/muse-code/changelog.md says that muse acp is on by default now." }
 # unasked: dev.meta.ai/docs/muse-code/permissions.md.
 unasked = "Begins in its profile Auto-review, unless your settings have another: it changes files of the project and runs in its sandbox the commands that it does not take for dangerous, and a reviewer of its own, not you, decides about most of the rest."
@@ -1352,7 +1362,7 @@ read-in = "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/
 
 [agents.poolside]
 program = "pool"
-no-install = "a script, see github.com/poolsideai/pool."
+how-to-install = { says = "Its maker has a script for each system.", page = "https://github.com/poolsideai/pool" }
 read-in = "https://github.com/poolsideai/pool"
 
 [agents.poolside.skills]
@@ -1505,7 +1515,7 @@ npm = "@getsigit/sigit"
 read-in = "https://github.com/getsigit/sigit/blob/main/docs/install.md"
 
 [agents.stakpak]
-no-install = "a script or Homebrew, see github.com/stakpak/agent."
+how-to-install = { says = "Its maker has a script, and it is in Homebrew.", page = "https://github.com/stakpak/agent" }
 # cli/src/main.rs: from the last point that it kept. The id is that of its own session in
 # cli/src/commands/acp/server.rs (760cd2b).
 terminal-resume = ["--session", "{id}"]
@@ -1584,7 +1594,7 @@ read-in = "https://github.com/deepseek-ai/deepseek-harness/blob/HEAD/docs/subsys
 name = "Hermes Agent"
 program = "hermes"
 args = ["acp"]
-no-install = "a script for each system, and then a step to add the protocol, see hermesagent.com/docs/user-guide/features/acp."
+how-to-install = { says = "Its maker has a script for each system. After it the protocol has to be added: how is in its documentation, under ACP Host Integration.", page = "https://hermesagent.com/docs/getting-started/installation" }
 # reads-mcp-json: hermes_cli/mcp_config.py, tools/mcp and gateway/session_local_mcp.py, 159d419: only
 # mcp_servers of its own configuration, and those of a chat.
 reads-mcp-json = false
@@ -1610,7 +1620,7 @@ read-in = "https://hermesagent.com/docs/user-guide/features/skills"
 name = "Jcode"
 program = "jcode"
 args = ["acp"]
-no-install = "a script for each system."
+how-to-install = { says = "Its maker has a script for each system. Two programs have this name and this command: this page is of one, the other is 1jehuang/jcode on GitHub. Both speak the protocol.", page = "https://github.com/cnjack/jcode" }
 note = "Two programs have this name and this command, github.com/cnjack/jcode and github.com/1jehuang/jcode. Both speak the protocol when started like this."
 # reads-mcp-json: LoadMCPFiles in internal/config/mcp_file.go, and NewSession in internal/command/acp.go,
 # 24aba5d: the folder of the chat only. It does not ask: its JCODE_MCP_TRUST_PROJECT is only for the servers in

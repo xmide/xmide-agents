@@ -55,6 +55,11 @@ def updates(**changes):
     return {key: value for key, value in table.items() if value is not None}
 
 
+# What xmide refuses as a line of at most 300 characters: the ones with a sign that is not seen last.
+BAD_LINES = ("", " ", 1, True, ["A."], "x" * 301, "a\nb", "a\tb", "a\u202eb", "a\u200bb", "a\u00adb", "a\u2028b", "a\u115fb",
+             "a\u3164b", "a\uffa0b", "a\u034fb", "a\u17b4b", "a\u180bb", "a\ufe0fb", "a\U000e0100b")  # fmt: skip
+
+
 def binary(*systems):
     return entry(distribution={"binary": {str(at): it for at, it in enumerate(systems)}})
 
@@ -145,7 +150,7 @@ class Catalog(unittest.TestCase):
         [agent] = self.joined({"program": "acme"})
         self.assertEqual((agent["args"], agent["env"]), (["--acp"], {}))
         self.assertEqual(agent["install"], "npm install -g @acme/agent")
-        [agent] = self.joined({"program": "acme", "args": ["acp"], "no-install": "a script."})
+        [agent] = self.joined({"program": "acme", "args": ["acp"], "how-to-install": {"says": "A script."}})
         self.assertEqual(agent["args"], ["acp"])
         self.assertNotIn("install", agent)
 
@@ -187,7 +192,7 @@ class Catalog(unittest.TestCase):
         # A reason does not let through what is refused for all.
         with self.assertRaisesRegex(Wrong, "is not one for a catalog"):
             taken(["--yolo"], registry_args={"args": ["--yolo"], "why": "Read."})
-        own = {"name": "Own", "program": "own", "no-install": "none.", "registry-args": why}
+        own = {"name": "Own", "program": "own", "how-to-install": {"says": "A script."}, "registry-args": why}
         reasons = {f"no-{key}": {"unknown": {"acme": "a", "own": "a"}} for key in update.NEED_REASONS}
         self.refused("own: registry-args: the agent is not in", {"program": "acme"}, own={"own": own}, **reasons)
 
@@ -222,7 +227,7 @@ class Catalog(unittest.TestCase):
             with self.subTest(env=env, ours=ours), self.assertRaises(Wrong) as caught:
                 taken(env, **ours)
             self.assertIn(about, str(caught.exception))
-        own = {"name": "Own", "program": "own", "no-install": "none.", "registry-env": why}
+        own = {"name": "Own", "program": "own", "how-to-install": {"says": "A script."}, "registry-env": why}
         reasons = {f"no-{key}": {"unknown": {"acme": "a", "own": "a"}} for key in update.NEED_REASONS}
         self.refused("own: registry-env: the agent is not in", {"program": "acme"}, own={"own": own}, **reasons)
 
@@ -236,7 +241,7 @@ class Catalog(unittest.TestCase):
         # Other words are no other command.
         self.assertEqual(update.commands(manifest), update.commands(without))
         # It is the agent's, not that of a table or of the adapter.
-        adapted = {"program": "acme-acp", "command": "acme", "command-env": "ACME_PATH", "no-command-install": "none."}
+        adapted = {"program": "acme-acp", "command": "acme", "command-env": "ACME_PATH", "how-to-install": {"says": "A script."}}
         with_tables = {"unasked": text, "skills": skills(), "updates": updates()}
         for ours in ({"program": "acme"}, adapted):
             [agent] = tomllib.loads(update.manifest(self.joined(ours | with_tables)))["contributes"]["agents"]
@@ -244,6 +249,94 @@ class Catalog(unittest.TestCase):
         self.joined({"program": "acme", "unasked": "x" * 500})
         for bad in ("Runs\ncommands.", "a\u202eb", "", " ", 1, True, ["Runs."], "x" * 501):
             self.refused("unasked: ", {"program": "acme", "unasked": bad})
+
+    def test_what_an_install_line_brings_is_beside_it_in_the_manifest(self):
+        brings = "Another program, in its own folder."
+        manifest = update.manifest(self.joined({"program": "acme", "install-brings": brings}))
+        [agent] = tomllib.loads(manifest)["contributes"]["agents"]
+        self.assertEqual(agent["install-brings"], brings)
+        without = update.manifest(self.joined({"program": "acme"}))
+        self.assertNotIn("install-brings", without)
+        # Other words are no other command.
+        self.assertEqual(update.commands(manifest), update.commands(without))
+        # The agent and its adapter each have their own.
+        ours = {"program": "acme-acp", "command": "acme", "command-env": "ACME_PATH", "install-brings": brings}
+        both = ours | {"command-install": "npm install -g acme", "command-install-brings": "A skill."}
+        texts = [update.manifest(self.joined(its)) for its in (both, both | {"install-brings": "Others."})]
+        [agent] = tomllib.loads(texts[0])["contributes"]["agents"]
+        self.assertEqual((agent["install-brings"], agent["adapter"]["install-brings"]), ("A skill.", brings))
+        self.assertEqual(update.commands(texts[0]), update.commands(texts[1]))
+
+        how = {"how-to-install": {"says": "A script."}}
+        about = "install-brings: there is no install that brings it"
+        self.refused(about, {"program": "acme", "install-brings": brings} | how)
+        about = "command-install-brings: there is no command-install that brings it"
+        self.refused(about, ours | how | {"command-install-brings": brings})
+        self.refused("command: is missing", {"program": "acme", "command-install-brings": brings})
+        self.joined({"program": "acme", "install-brings": "\u00e9" * 300})
+        for bad in BAD_LINES:
+            self.refused("install-brings: ", {"program": "acme", "install-brings": bad})
+            self.refused("command-install-brings: ", both | {"command-install-brings": bad})
+
+    def test_how_to_install_is_there_instead_of_an_install_line(self):
+        def read(how, ours):
+            manifest = update.manifest(self.joined({"program": "acme", "how-to-install": how} | ours))
+            [agent] = tomllib.loads(manifest)["contributes"]["agents"]
+            self.assertNotIn("install", agent)
+            self.assertEqual(agent["how-to-install"], how)
+            return agent
+
+        page = "https://acme.dev/install"
+        adapted = {"program": "acme-acp", "command": "acme", "command-env": "ACME_PATH"}
+        for how in ({"says": "A script."}, {"says": "A script.", "page": page}):
+            read(how, {})
+            # It is the agent's: the adapter keeps its line.
+            adapter = read(how, adapted)["adapter"]
+            self.assertEqual(adapter["install"], "npm install -g @acme/agent")
+            self.assertNotIn("how-to-install", adapter)
+
+        def refused(about, how, **ours):
+            self.refused(about, {"program": "acme", "how-to-install": how} | ours)
+
+        says = {"says": "A script."}
+        refused("install and how-to-install are both there", says, install="npm install -g acme")
+        self.refused("command-install or how-to-install", adapted | {"command-install": "npm install -g acme", "how-to-install": says})
+        self.refused("install or how-to-install: one of them", {}, binary({"cmd": "./acme"}))
+        refused("is not a table", "A script.")
+        for how in ({}, {"page": page}, says | {"pages": page}):
+            refused("how-to-install: has says, and page if there is one", how)
+        read({"says": "\u00e9" * 300}, {})
+        for bad in BAD_LINES:
+            refused("how-to-install.says: ", {"says": bad})
+
+    def test_the_page_of_a_maker_is_one_that_xmide_opens(self):
+        # The same as check_page in xm_plugin_api takes and refuses.
+        def joined(page):
+            return self.joined({"program": "acme", "how-to-install": {"says": "A script.", "page": page}})
+
+        most = "https://acme.dev/".ljust(200, "a")
+        for good in ("https://acme.dev", "https://acme.dev/", "https://docs.a-b.acme.dev/a/b.html?c=d&e=%20#f",
+                     "https://acme.dev?a", "https://acme.dev#a", "https://1.acme.dev/~a/(b)", most):  # fmt: skip
+            joined(good)
+        for bad in ("http://acme.dev/", "acme.dev", "", " https://acme.dev/", "https://acme.dev/\n", "https://acme.dev/a b",
+                    "https://Acme.dev/", "https://acme/", "https://.dev/", "https://a..dev/", "https://acme.dev./",
+                    "https://xn--acm-1ma.dev/", "https://a.xn--acm-1ma.dev/", "https://acm\u00e9.dev/", "https://1.2.3.4/",
+                    "https://acme.0x7f/", "https://user@acme.dev/", "https://a:b@acme.dev/", "https://acme.dev:443/",
+                    "https://acme.dev@evil.dev/", "https://acme.dev\\evil.dev/", "https://acme.dev/\u00e9",
+                    "https://acme.dev/\u202e", 1, None, most + "a",
+                    *(f"https://acme.dev/{sign}" for sign in '\\"<>^`{|}')):  # fmt: skip
+            with self.subTest(page=bad), self.assertRaises(Wrong) as caught:
+                joined(bad)
+            self.assertIn("how-to-install.page: ", str(caught.exception))
+
+    def test_an_adapter_without_an_install_line_has_the_reason_as_a_comment(self):
+        ours = {"program": "acme-acp", "command": "acme", "command-env": "ACME_PATH", "command-install": "npm install -g acme"}
+        manifest = update.manifest(self.joined(ours | {"no-install": "it is in the program."}))
+        self.assertIn("\n# No install line of the adapter: it is in the program.\n", manifest)
+        [agent] = tomllib.loads(manifest)["contributes"]["agents"]
+        self.assertNotIn("install", agent["adapter"])
+        # For an agent without an adapter xmide has a key.
+        self.refused("command: is missing", {"program": "acme", "no-install": "a script."})
 
     def test_a_variable_that_was_looked_at_is_of_one_agent_with_one_value(self):
         [(agent, looked_at)] = update.LOOKED_AT.items()
@@ -266,7 +359,7 @@ class Catalog(unittest.TestCase):
         self.assertNotIn("args", read)
         adapter = {"program": "acme-acp", "args": ["--acp"], "env": {"ACME_ACP": "1"}, "command-env": "ACME_PATH"}
         self.assertEqual(read["adapter"], adapter | {"install": "npm install -g @acme/agent"})
-        self.refused("command-install or no-command-install", ours)
+        self.refused("command-install or how-to-install", ours)
         self.refused("command: is missing", {"program": "acme", "command-env": "ACME_PATH"})
 
     def test_what_is_not_looked_at_stops_it(self):
@@ -279,7 +372,7 @@ class Catalog(unittest.TestCase):
         self.refused("is not one for a catalog", {"program": "acme", "args": ["--yolo"]})
         self.refused("is not one for a catalog", {"program": "acme", "env": {"ACME_YOLO": "1"}})
         self.refused("not keys of an agent", {"program": "acme", "instal": "x"})
-        twin = {"id": "acme", "name": "ACME", "program": "a", "no-install": "none."}
+        twin = {"id": "acme", "name": "ACME", "program": "a", "how-to-install": {"says": "A script."}}
         self.refused("two agents have this id", {"program": "acme"}, own={"twin": twin})
         self.refused("two agents have this name", {"program": "acme"}, own={"twin": twin})
 
@@ -303,7 +396,7 @@ class Catalog(unittest.TestCase):
             self.assertEqual(read({"program": "acme", "terminal": good})["terminal"], good)
         self.assertNotIn("terminal", read({"program": "acme"}))
         # It is of the agent, not of its adapter.
-        adapted = {"program": "acme-acp", "command": "acme", "command-env": "ACME_PATH", "no-command-install": "none."}
+        adapted = {"program": "acme-acp", "command": "acme", "command-env": "ACME_PATH", "how-to-install": {"says": "A script."}}
         agent = read(adapted | {"terminal": ["acme", "chat"]})
         self.assertEqual(agent["terminal"], ["acme", "chat"])
         self.assertNotIn("terminal", agent["adapter"])
@@ -324,7 +417,7 @@ class Catalog(unittest.TestCase):
         def read(ours):
             return tomllib.loads(text(ours))["contributes"]["agents"][0]
 
-        adapted = {"program": "acme-acp", "command": "acme", "command-env": "ACME_PATH", "no-command-install": "none."}
+        adapted = {"program": "acme-acp", "command": "acme", "command-env": "ACME_PATH", "how-to-install": {"says": "A script."}}
         for good in (["--resume", "{id}"], ["chat", "--id={id}", "-i"], ["{id}"]):
             for ours in ({}, {"terminal": ["acme-ui"]}, adapted):
                 agent = read(ours | {"terminal-resume": good})
@@ -345,7 +438,7 @@ class Catalog(unittest.TestCase):
             self.refused("terminal-resume: the agent has no interface", ours)
 
     def test_whether_an_agent_can_sign_in_to_a_connector_is_kept_and_checked(self):
-        adapted = {"program": "acme-acp", "command": "acme", "command-env": "ACME_PATH", "no-command-install": "none."}
+        adapted = {"program": "acme-acp", "command": "acme", "command-env": "ACME_PATH", "how-to-install": {"says": "A script."}}
         for ours in ({"program": "acme"}, adapted):
             texts = [update.manifest(self.joined(ours | more))
                      for more in ({}, {"connector-sign-in": True}, {"connector-sign-in": False})]  # fmt: skip
@@ -359,7 +452,7 @@ class Catalog(unittest.TestCase):
             self.refused("connector-sign-in: ", {"program": "acme", "connector-sign-in": bad})
 
     def test_whether_an_agent_reads_the_servers_of_a_project_is_kept_and_checked(self):
-        adapted = {"program": "acme-acp", "command": "acme", "command-env": "ACME_PATH", "no-command-install": "none."}
+        adapted = {"program": "acme-acp", "command": "acme", "command-env": "ACME_PATH", "how-to-install": {"says": "A script."}}
         for ours in ({"program": "acme"}, adapted):
             texts = [update.manifest(self.joined(ours | more))
                      for more in ({}, {"reads-mcp-json": True}, {"reads-mcp-json": False})]  # fmt: skip
@@ -402,7 +495,7 @@ class Catalog(unittest.TestCase):
             said = read({"roles": roles() | its_option})["roles"]
             self.assertEqual({key: said[key] for key in said if key == "session-option"}, its_option)
         # They are of the agent, not of its adapter, which has a table too.
-        adapted = {"program": "acme-acp", "command": "acme", "command-env": "ACME_PATH", "no-command-install": "none."}
+        adapted = {"program": "acme-acp", "command": "acme", "command-env": "ACME_PATH", "how-to-install": {"says": "A script."}}
         agent = read(adapted | {"roles": its})
         self.assertEqual(agent["roles"], kept)
         self.assertEqual(agent["adapter"]["command-env"], "ACME_PATH")
@@ -410,7 +503,7 @@ class Catalog(unittest.TestCase):
     def test_the_files_with_instructions_are_kept_and_go_to_the_manifest(self):
         its = instructions(user_fallback=[".b/B.md"], user_variable="ACME_HOME", project_fallback=["B.md", ".b/B.md"])
         kept = {key: value for key, value in its.items() if key != "read-in"}
-        adapted = {"program": "acme-acp", "command": "acme", "command-env": "ACME_PATH", "no-command-install": "none."}
+        adapted = {"program": "acme-acp", "command": "acme", "command-env": "ACME_PATH", "how-to-install": {"says": "A script."}}
         for ours in ({"program": "acme"}, adapted):
             both = {"instructions": its, "roles": roles()}
             texts = [update.manifest(self.joined(ours | more)) for more in ({}, both)]
@@ -485,7 +578,7 @@ class Catalog(unittest.TestCase):
         its = skills(user=[".acme/skills", ".b/skills"], user_variable="ACME_HOME", first="both", command="/${id}",
                      order_known=False, others="every folder with a dot")  # fmt: skip
         kept = {key: value for key, value in its.items() if key != "read-in"}
-        adapted = {"program": "acme-acp", "command": "acme", "command-env": "ACME_PATH", "no-command-install": "none."}
+        adapted = {"program": "acme-acp", "command": "acme", "command-env": "ACME_PATH", "how-to-install": {"says": "A script."}}
         for ours in ({"program": "acme"}, adapted):
             all_three = {"instructions": instructions(), "roles": roles(), "skills": its}
             texts = [update.manifest(self.joined(ours | more)) for more in ({}, all_three)]
@@ -562,7 +655,7 @@ class Catalog(unittest.TestCase):
     def test_where_the_newest_version_is_goes_to_the_manifest(self):
         its = updates(channel="stable", blocked_by="ACME_NO_UPDATES")
         kept = {key: value for key, value in its.items() if key != "read-in"}
-        adapted = {"program": "acme-acp", "command": "acme", "command-env": "ACME_PATH", "no-command-install": "none."}
+        adapted = {"program": "acme-acp", "command": "acme", "command-env": "ACME_PATH", "how-to-install": {"says": "A script."}}
         for ours in ({"program": "acme"}, adapted):
             texts = [update.manifest(self.joined(ours | more)) for more in ({}, {"updates": its, "skills": skills()})]
             without, agent = (tomllib.loads(text)["contributes"]["agents"][0] for text in texts)
@@ -1228,6 +1321,49 @@ class Repository(unittest.TestCase):
         flag = "--allow-scripts="
         named = {name for line in lines for word in line if word.startswith(flag) for name in word[len(flag) :].split(",")}
         self.assertEqual(named, allowed)
+
+    def test_what_an_install_line_brings_is_as_it_was_read(self):
+        # By hand too, on 2026-12-30: what else is there or is changed when the line was run.
+        read = {
+            "bob": ("OfficeCLI", "updates itself"),
+            "grok-build": ("npm 11 or older", "~/.grok/bin", "~/.grok/config.toml"),
+            "kimi-code": ("npm 11 or older", "kimi-legacy"),
+        }
+        its = {name: agent["install-brings"] for name, agent in self.agents.items() if "install-brings" in agent}
+        self.assertEqual(its.keys(), read.keys())
+        for name, words in read.items():
+            for word in words:
+                self.assertIn(word, its[name])
+        self.assertFalse([name for name, agent in self.agents.items() if "install-brings" in agent.get("adapter", {})])
+
+    def test_the_page_of_an_agent_without_an_install_line_says_how_to_install_it(self):
+        # By hand too, on 2026-12-31: each was opened, and has how to install the command. None for two: Corust has only
+        # archives and no page about them, and those of Cursor lead to another agent.
+        read = {
+            "antigravity": "https://antigravity.google/docs/install",
+            "autohand": "https://github.com/autohandai/code-cli",
+            "cortex-code": "https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code-cli",
+            "corust-agent": None,
+            "cursor": None,
+            "gitlab-duo": "https://docs.gitlab.com/user/gitlab_duo_cli/",
+            "goose": "https://goose-docs.ai/docs/getting-started/installation",
+            "harn": "https://harnlang.com/getting-started.html",
+            "hermes": "https://hermesagent.com/docs/getting-started/installation",
+            "jcode": "https://github.com/cnjack/jcode",
+            "kimchi": "https://github.com/getkimchi/kimchi",
+            "kiro": "https://kiro.dev/cli/",
+            "muse-code": "https://dev.meta.ai/docs/muse-code",
+            "poolside": "https://github.com/poolsideai/pool",
+            "stakpak": "https://github.com/stakpak/agent",
+        }
+        its = {name: agent["how-to-install"] for name, agent in self.agents.items() if "how-to-install" in agent}
+        self.assertEqual({name: how.get("page") for name, how in its.items()}, read)
+        self.assertEqual({name for name, agent in self.agents.items() if "install" not in agent}, read.keys())
+        # What the user has to know before going there.
+        for name, word in {"autohand": "uses the computer", "kimchi": "Claude Code, Codex and OMP", "jcode": "1jehuang/jcode",
+                           "hermes": "protocol", "corust-agent": "no page", "cursor": "is now Grok Build", "gitlab-duo": "npm"}.items():  # fmt: skip
+            self.assertIn(word, its[name]["says"])
+        self.assertEqual({name for name, how in its.items() if "Homebrew" in how["says"]}, {"goose", "kimchi", "stakpak"})
 
     def test_what_an_empty_list_of_tools_gives_is_said_only_where_it_is_known(self):
         # By hand too: a wrong "none" would tell the user that a role has no tools when it has all.

@@ -11,10 +11,10 @@ gets, with its own licence, account and terms.
 
 ## Install
 
-It needs an xmide built from `ide/` at be56290 (2026-12-31) or later. One from before does not know
-the table `updates` of an agent, nor `unasked` and `reads-mcp-json`, nor `order-known` and `others` of its
-skills: it refuses the whole plugin and names what it does not know, so install the new xmide first and then
-the plugin.
+It needs an xmide built from `ide/` at be9f3b7 (2026-12-31) or later. One from before does not know
+the table `updates` of an agent, nor `unasked`, `reads-mcp-json`, `install-brings` and `how-to-install`, nor
+`order-known` and `others` of its skills: it refuses the whole plugin and names what it does not know, so
+install the new xmide first and then the plugin.
 The manifest cannot say this: it only has the version of the plugin API, which is 0.1 in both.
 
 In xmide, run **Plugins: Install from Folder...** from the command palette and choose this
@@ -165,21 +165,17 @@ does not ask you about them, and does not say so. If the servers are missing in 
 ## What installing them brings
 
 A package can have scripts that run when it is installed, and do more than put the agent there. npm 12 does not
-run them unless the line names the package with `--allow-scripts`; npm 11 and older run them all. xmide shows the
-line before it is run, but **not** what is in this list: the manifest has no place for it yet.
+run them unless the line names the package with `--allow-scripts`; npm 11 and older run them all. What was found
+is in `install-brings` of the agent, and xmide shows it before the line is run: Bob, Grok Build and Kimi Code have
+one. `catalog.toml` names the source beside each. What does not fit there:
 
+- **Bob** gets OfficeCLI with every npm, from the server of its maker or GitHub. The line is that of Bob's page.
+  When it is used, OfficeCLI looks for new versions of itself once a day and installs them. Only if somebody starts
+  it without any words, it also copies itself into `~/.local/bin`, and puts a skill into the folders of other
+  agents, as Claude Code and Codex.
 - **Autohand Code** has no install line here. Its package also installs Autohand Computer Use, a program that
   sees the screen and uses the computer, into `~/Applications`, and has macOS ask for Accessibility and Screen
   Recording. It brings two more programs, Zit and ahtraces, and a command called `agent`, as other makers do.
-  How to install it is said [by its maker](https://github.com/autohandai/code-cli).
-- **Bob**, with every npm, also gets OfficeCLI, a program of another maker for documents of Office, from the server
-  of that one or GitHub into Bob's own folder. The line is that of Bob's page. When it is used, OfficeCLI looks for
-  new versions of itself once a day and installs them. Only if somebody starts it without any words, it also copies
-  itself into `~/.local/bin`, and puts a skill into the folders of other agents, as Claude Code and Codex.
-- **Grok Build**, with npm 11 or older, also puts its program into `~/.grok/bin`, in place of one from its
-  script, and writes `~/.grok/config.toml` again: without its comments, and without the rest if it cannot read it.
-- **Kimi Code**, with npm 11 or older, renames the command `kimi` of its maker's older agent in Python to
-  `kimi-legacy`, if that one would be started in its place.
 
 The scripts of Cline, Kilo and OpenCode only put their own program in its place, and that of Cline moves a file
 of its own aside. Those of the packages that Auggie, Cline, DeepSeek Harness, Dirac, Gemini CLI, MiniMax Code, Nova
@@ -201,11 +197,11 @@ This was read on 2026-12-30, and nothing was installed or run.
 - A command is one that is installed. Nothing is started with `npx` or `uvx`, which would get
   a package from the network without asking.
 - An install line is one command of npm, bun, uv or cargo, the same on every system. An agent
-  whose maker only has a script for each system, Homebrew or an archive has none, and the
-  manifest says so beside it. Nor has one whose line sets up a program that uses the
+  whose maker only has a script for each system, Homebrew or an archive has none: `how-to-install` says
+  so, with the page of the maker if it has one that says how. Nor has one whose line sets up a program that uses the
   computer, and asks for the rights for it.
 - What an install line brings beside the agent is read before the line is taken: the scripts of the package
-  and of those it needs. What was found is in the list above. `test_update.py` has the packages that were
+  and of those it needs. What was found is in `install-brings` and above. `test_update.py` has the packages that were
   looked at, and stops at another. **A change is not noticed by the script**: a new version of a package can
   have other scripts.
 - fast-agent is started with `--no-shell` in place of `-x`, which the registry has and which gives the model a

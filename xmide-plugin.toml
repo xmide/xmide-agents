@@ -63,9 +63,6 @@ command = "/skill:{id}"
 npm = "@augmentcode/auggie"
 run = ["upgrade"]
 
-# No install line: its package of npm also installs a program that sees the screen and uses the
-# computer, and has macOS ask for these rights. Its maker says how to install it:
-# github.com/autohandai/code-cli.
 [[contributes.agents]]
 id = "autohand"
 name = "Autohand Code"
@@ -73,6 +70,7 @@ icon = "icons/generic.svg"
 icon_dark = "icons/generic-dark.svg"
 program = "autohand"
 args = ["--acp"]
+how-to-install = { says = "Its package of npm also installs a program that sees the screen and uses the computer, and has macOS ask for these rights. Its maker says how to install it.", page = "https://github.com/autohandai/code-cli" }
 terminal-resume = ["--resume", "{id}"]
 reads-mcp-json = false
 
@@ -87,7 +85,6 @@ others = "the folders of some thirty other agents in the project, and skills in 
 [contributes.agents.updates]
 npm = "autohand-cli"
 
-# Its install line also gets OfficeCLI, a program of another maker for documents of Office.
 [[contributes.agents]]
 id = "bob"
 name = "Bob"
@@ -96,6 +93,7 @@ icon_dark = "icons/generic-dark.svg"
 program = "bob"
 args = ["acp"]
 install = "npm install -g --registry=https://registry.npmjs.org/ --allow-scripts=@officecli/officecli @ibm/bob"
+install-brings = "OfficeCLI, another maker's program for Office documents, in Bob's own folder. It updates itself when it is used. Whether Bob ever has it set up elsewhere, as in the folders of other agents, is not known."
 terminal = ["bob", "chat"]
 
 [contributes.agents.skills]
@@ -256,7 +254,6 @@ npm = "@openai/codex"
 run = ["update"]
 
 # It uses the default connection of its settings: the protocol gives no way to sign in.
-# No install line: a script for each system, see docs.snowflake.com.
 [[contributes.agents]]
 id = "cortex-code"
 name = "Cortex Code"
@@ -264,15 +261,16 @@ icon = "icons/generic.svg"
 icon_dark = "icons/generic-dark.svg"
 program = "cortex"
 args = ["acp", "serve"]
+how-to-install = { says = "Its maker has a script for each system.", page = "https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code-cli" }
 unasked = "Makes new files, as a rule, and runs commands that it takes for safe. It asks before it changes a file and before other commands."
 
-# No install line: its maker only has archives to download, and no page about installing them.
 [[contributes.agents]]
 id = "corust-agent"
 name = "Corust Agent"
 icon = "icons/generic.svg"
 icon_dark = "icons/generic-dark.svg"
 program = "corust-agent-acp"
+how-to-install = { says = "Its maker only has archives to download, and no page about installing them." }
 
 # The package crow-cli of npm is another program.
 [[contributes.agents]]
@@ -294,7 +292,6 @@ id = "name"
 first = "project"
 others = "every folder of the project that begins with a dot"
 
-# No install line: the pages about its command now lead to Grok Build.
 [[contributes.agents]]
 id = "cursor"
 name = "Cursor"
@@ -302,6 +299,7 @@ icon = "icons/generic.svg"
 icon_dark = "icons/generic-dark.svg"
 program = "cursor-agent"
 args = ["acp"]
+how-to-install = { says = "Its maker says that Cursor is now Grok Build, and its page has the script of that one. The older script, cursor.com/install, still has Cursor's own command, but that page does not name it any more." }
 
 [contributes.agents.roles]
 format = "markdown"
@@ -477,8 +475,6 @@ first = "project"
 [contributes.agents.updates]
 npm = "@google/gemini-cli"
 
-# No install line: a script for each system, see docs.gitlab.com/user/gitlab_duo_cli. The package
-# of npm is not updated any more.
 [[contributes.agents]]
 id = "gitlab-duo"
 name = "GitLab Duo"
@@ -486,6 +482,7 @@ icon = "icons/generic.svg"
 icon_dark = "icons/generic-dark.svg"
 program = "duo"
 args = ["acp"]
+how-to-install = { says = "Its maker has a script for each system. The package of npm is not updated any more.", page = "https://docs.gitlab.com/user/gitlab_duo_cli/" }
 
 [contributes.agents.skills]
 project = [".agents/skills"]
@@ -509,7 +506,6 @@ id = "path"
 first = "project"
 command = "/{id}"
 
-# No install line: a script for each system, see antigravity.google/docs/install.
 [[contributes.agents]]
 id = "antigravity"
 name = "Google Antigravity"
@@ -517,6 +513,7 @@ icon = "icons/generic.svg"
 icon_dark = "icons/generic-dark.svg"
 program = "agy"
 args = ["acp", "--process-per-session"]
+how-to-install = { says = "Its maker has a script for each system.", page = "https://antigravity.google/docs/install" }
 
 [contributes.agents.roles]
 format = "markdown"
@@ -536,7 +533,6 @@ project = [".agents/skills"]
 id = "name-or-path"
 command = "/{id}"
 
-# No install line: a script or Homebrew, see goose-docs.ai/docs/getting-started/installation.
 [[contributes.agents]]
 id = "goose"
 name = "goose"
@@ -544,6 +540,7 @@ icon = "icons/generic.svg"
 icon_dark = "icons/generic-dark.svg"
 program = "goose"
 args = ["acp"]
+how-to-install = { says = "Its maker has a script, and it is in Homebrew.", page = "https://goose-docs.ai/docs/getting-started/installation" }
 terminal-resume = ["session", "--resume", "--session-id", "{id}"]
 connector-sign-in = true
 reads-mcp-json = false
@@ -556,8 +553,6 @@ id = "name"
 first = "project"
 command = "/{id}"
 
-# With npm 11 or older its install line also puts the program into ~/.grok/bin, in place of one
-# from its script, and writes into ~/.grok/config.toml.
 [[contributes.agents]]
 id = "grok-build"
 name = "Grok Build"
@@ -566,6 +561,7 @@ icon_dark = "icons/generic-dark.svg"
 program = "grok"
 args = ["agent", "stdio"]
 install = "npm install -g @xai-official/grok"
+install-brings = "With npm 11 or older: it puts the program into ~/.grok/bin too, in place of one that is there, and writes ~/.grok/config.toml again without its comments. If it cannot read that file, all but two settings of its own is lost, and no copy is kept."
 terminal-resume = ["--resume", "{id}"]
 reads-mcp-json = true
 unasked = "Searches the web. It asks before it opens a page, before a command that does more than read and before it changes a file, unless your settings of Grok Build have another mode."
@@ -598,13 +594,13 @@ command = "/{id}"
 npm = "@xai-official/grok"
 run = ["update"]
 
-# No install line: a script or Homebrew, see harnlang.com.
 [[contributes.agents]]
 id = "harn"
 name = "Harn"
 icon = "icons/harn.svg"
 program = "harn"
 args = ["serve", "acp"]
+how-to-install = { says = "Its maker has a script for each system.", page = "https://harnlang.com/getting-started.html" }
 terminal = []
 
 [contributes.agents.skills]
@@ -613,8 +609,6 @@ project = [".harn/skills"]
 id = "name-or-path"
 first = "project"
 
-# No install line: a script for each system, and then a step to add the protocol, see
-# hermesagent.com/docs/user-guide/features/acp.
 [[contributes.agents]]
 id = "hermes"
 name = "Hermes Agent"
@@ -622,6 +616,7 @@ icon = "icons/generic.svg"
 icon_dark = "icons/generic-dark.svg"
 program = "hermes"
 args = ["acp"]
+how-to-install = { says = "Its maker has a script for each system. After it the protocol has to be added: how is in its documentation, under ACP Host Integration.", page = "https://hermesagent.com/docs/getting-started/installation" }
 reads-mcp-json = false
 unasked = "Runs commands, unless one looks dangerous to it; about most of those a second model decides, not you. It asks before it changes a file."
 
@@ -635,7 +630,6 @@ command = "/{id}"
 
 # Two programs have this name and this command, github.com/cnjack/jcode and
 # github.com/1jehuang/jcode. Both speak the protocol when started like this.
-# No install line: a script for each system.
 [[contributes.agents]]
 id = "jcode"
 name = "Jcode"
@@ -643,6 +637,7 @@ icon = "icons/generic.svg"
 icon_dark = "icons/generic-dark.svg"
 program = "jcode"
 args = ["acp"]
+how-to-install = { says = "Its maker has a script for each system. Two programs have this name and this command: this page is of one, the other is 1jehuang/jcode on GitHub. Both speak the protocol.", page = "https://github.com/cnjack/jcode" }
 reads-mcp-json = true
 unasked = "Reads pages of the web. It asks before it changes a file, and before a command that does more than read. It starts the servers in the .mcp.json of a project without a question about them."
 
@@ -702,7 +697,6 @@ command = "/{id}"
 npm = "@kilocode/cli"
 run = ["upgrade"]
 
-# No install line: a script or Homebrew, see github.com/getkimchi/kimchi.
 [[contributes.agents]]
 id = "kimchi"
 name = "Kimchi"
@@ -710,6 +704,7 @@ icon = "icons/generic.svg"
 icon_dark = "icons/generic-dark.svg"
 program = "kimchi"
 args = ["--mode", "acp"]
+how-to-install = { says = "Its maker has a script for each system, and it is in Homebrew. The script also adds plugins of Kimchi to Claude Code, Codex and OMP if you have them.", page = "https://github.com/getkimchi/kimchi" }
 terminal-resume = ["--resume", "{id}"]
 reads-mcp-json = true
 unasked = "Begins in its mode Auto, unless you have saved another in it: it does what it takes for safe, a second model decides about the rest, and you are asked only about what that one does not clear."
@@ -721,8 +716,6 @@ project = [".kimchi/skills"]
 id = "name-or-path"
 command = "/skill:{id}"
 
-# With npm 11 or older its install line renames the command kimi of its maker's older agent in
-# Python to kimi-legacy.
 [[contributes.agents]]
 id = "kimi-code"
 name = "Kimi Code"
@@ -731,6 +724,7 @@ icon_dark = "icons/generic-dark.svg"
 program = "kimi"
 args = ["acp"]
 install = "npm install -g @moonshot-ai/kimi-code"
+install-brings = "With npm 11 or older: if the older kimi of the same maker, written in Python, would be started in its place, that one is renamed to kimi-legacy."
 terminal-resume = ["--session", "{id}"]
 reads-mcp-json = true
 unasked = "Changes files of a project that is in git, and goes to the web. It asks before a command that does more than read."
@@ -762,7 +756,6 @@ command = "/skill:{id}"
 npm = "@moonshot-ai/kimi-code"
 run = ["upgrade"]
 
-# No install line: a script, see kiro.dev/cli.
 [[contributes.agents]]
 id = "kiro"
 name = "Kiro CLI"
@@ -770,6 +763,7 @@ icon = "icons/generic.svg"
 icon_dark = "icons/generic-dark.svg"
 program = "kiro-cli"
 args = ["acp"]
+how-to-install = { says = "Its maker has a script.", page = "https://kiro.dev/cli/" }
 
 [contributes.agents.roles]
 format = "markdown"
@@ -869,7 +863,6 @@ id = "name"
 first = "project"
 command = "/{id}"
 
-# No install line: a script for each system, see dev.meta.ai/docs/muse-code.
 [[contributes.agents]]
 id = "muse-code"
 name = "Muse Code"
@@ -878,6 +871,7 @@ icon_dark = "icons/generic-dark.svg"
 program = "muse"
 args = ["acp"]
 env = { MUSE_EXPERIMENTAL_ACP = "on" }
+how-to-install = { says = "Its maker has a script for each system.", page = "https://dev.meta.ai/docs/muse-code" }
 unasked = "Begins in its profile Auto-review, unless your settings have another: it changes files of the project and runs in its sandbox the commands that it does not take for dangerous, and a reviewer of its own, not you, decides about most of the rest."
 
 [contributes.agents.roles]
@@ -1015,7 +1009,6 @@ id = "name-or-path"
 first = "project"
 command = "/skill:{id}"
 
-# No install line: a script, see github.com/poolsideai/pool.
 [[contributes.agents]]
 id = "poolside"
 name = "Poolside"
@@ -1023,6 +1016,7 @@ icon = "icons/generic.svg"
 icon_dark = "icons/generic-dark.svg"
 program = "pool"
 args = ["acp"]
+how-to-install = { says = "Its maker has a script for each system.", page = "https://github.com/poolsideai/pool" }
 
 [contributes.agents.skills]
 user = [".config/poolside/skills", ".agents/skills"]
@@ -1154,7 +1148,6 @@ command = "/{id}"
 [contributes.agents.updates]
 npm = "@getsigit/sigit"
 
-# No install line: a script or Homebrew, see github.com/stakpak/agent.
 [[contributes.agents]]
 id = "stakpak"
 name = "Stakpak"
@@ -1162,6 +1155,7 @@ icon = "icons/generic.svg"
 icon_dark = "icons/generic-dark.svg"
 program = "stakpak"
 args = ["acp"]
+how-to-install = { says = "Its maker has a script, and it is in Homebrew.", page = "https://github.com/stakpak/agent" }
 terminal-resume = ["--session", "{id}"]
 unasked = "Reads files, also on other computers that it can reach with ssh, and searches the web for documentation. It asks before it runs a command and before it makes, changes or deletes a file."
 
