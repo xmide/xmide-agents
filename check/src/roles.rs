@@ -204,8 +204,9 @@ fn rules(its: &AgentRolesContribution) -> RoleRules {
             AgentRoleFormat::Toml => RoleFormat::Toml,
         },
         user: its.user.clone(),
-        user_variable: its.user_variable.clone(),
+        user_variables: crate::variables(its.user.as_ref(), its.user_variables.as_ref()),
         project: its.project.clone(),
+        has_subfolders: its.subfolders,
         id: match its.id {
             AgentRoleId::Name => RoleId::Name,
             AgentRoleId::Path => RoleId::Path,
@@ -314,7 +315,7 @@ fn a_role_of_each_agent_is_read_and_made_in_the_form_its_maker_shows() {
             put(&folder, &format!("reviewer{ending}"), &shown);
         }
         let look = || {
-            let user = rules.user_folder(Some(&home), None);
+            let user = rules.user_folder(Some(&home), &Ok(Default::default()));
             RoleList::look(&rules, user, std::slice::from_ref(&root), None)
         };
         let list = look();

@@ -38,6 +38,8 @@ MAX_REGISTRY = 4 * 1024 * 1024
 MAX_ICON = 32 * 1024
 # As the IDE has it (MAX_INSTALL in xm_plugin_api).
 MAX_INSTALL = 200
+# The same for what an agent does without asking (MAX_UNASKED there).
+MAX_UNASKED = 500
 GENERIC = "icons/generic.svg"
 GENERIC_DARK = "icons/generic-dark.svg"
 
@@ -124,17 +126,21 @@ INSTRUCTION_FILE = re.compile(
     r"(?:(?! )[A-Za-z0-9 ._+@-]*[A-Za-z0-9_+@-]/)*(?! |\._)[A-Za-z0-9 ._+@-]*[A-Za-z0-9_+@-]\.md"
 )
 # Where an agent looks for skills (manifest/agent_skills.rs there). In the order in which they are written.
-SKILL_KEYS = ("user", "user-variable", "project", "id", "first", "command")
+SKILL_KEYS = ("user", "user-variable", "project", "id", "first", "order-known", "others", "command")
 SKILL_FOLDER = re.compile(FOLDER.pattern.removesuffix("agents?") + "skills")
 SKILL_COMMAND = re.compile(r"/[!-z|~]*\{id\}[!-z|~]*")
-MAX_SKILL_COMMAND = 60
+MAX_SKILL_COMMAND, MAX_SKILL_OTHERS = 60, 160
+# Where the newest version of an agent is found (manifest/agent_updates.rs there). In the same order.
+UPDATE_KEYS = ("npm", "channel", "run", "blocked-by")
+CHANNEL = re.compile(r"[A-Za-z0-9._-]{1,60}")
+MAX_RUN = 10
 # What is kept in catalog.toml only.
 OUR_KEYS = {"read-in"}
 # Why an agent has none of the keys below: there is none, it cannot be said in a manifest or done, or not
 # enough is known.
 NO_REASONS = {"none", "cannot", "unknown"}
 # The keys that an agent has, or a reason in the table no-<key> of catalog.toml.
-NEED_REASONS = ("roles", "skills", "terminal-resume", "connector-sign-in")
+NEED_REASONS = ("roles", "skills", "terminal-resume", "connector-sign-in", "updates")
 
 # What catalog.toml may say of an agent.
 KEYS = {
@@ -142,6 +148,7 @@ KEYS = {
     "no-install", "command",
     "command-env", "command-install", "no-command-install", "terminal", "terminal-resume",
     "connector-sign-in", "note", "unasked", "read-in", "roles", "instructions", "skills",
+    "updates",
 }  # fmt: skip
 SVG = "{http://www.w3.org/2000/svg}"
 DRAWN = {
@@ -202,6 +209,12 @@ def check_registry(what, sent, ours):
         raise Wrong(f"{key}: the registry has {sent}, which needs no reason")
     if said[what] != sent:
         raise Wrong(f"{key}: the registry has {sent} now, and not {said[what]!r:.200}")
+
+
+def check_line(what, value, most):
+    """`value` must be one line that a person can read."""
+    if not isinstance(value, str) or not value.strip() or not value.isprintable() or len(value) > most:
+        raise Wrong(f"{what}: {value!r:.60} is not a line of at most {most} characters")
 
 
 def without_the_key(agent):
@@ -381,8 +394,27 @@ def check_skills(its):
         one_of("first", its["first"], {"user", "project", "both"})
         if len(places) < 2:
             raise Wrong("first: is only for user and project")
+    # That it is known is what it is without the key.
+    if its.get("order-known") is not False and "order-known" in its:
+        raise Wrong(f"order-known: {its['order-known']!r:.60} is not false")
+    if "others" in its:
+        check_line("others", its["others"], MAX_SKILL_OTHERS)
     if "command" in its and len(text("command", its["command"], SKILL_COMMAND)) > MAX_SKILL_COMMAND:
         raise Wrong(f"command: longer than {MAX_SKILL_COMMAND} characters")
+
+
+def check_updates(its):
+    """Where the newest version is found: the IDE asks npm for it, and runs the agent with `run`."""
+    if unknown := a_table("updates", its).keys() - OUR_KEYS - set(UPDATE_KEYS):
+        raise Wrong(f"{sorted(unknown)} are not known")
+    text("read-in", its.get("read-in"), URL)
+    text("npm", its.get("npm"), NPM)
+    if text("channel", its.get("channel", "stable"), CHANNEL) == "latest":
+        raise Wrong("channel: is what it would be without saying it")
+    if "run" in its:
+        check_args(a_list("run", its["run"], MAX_RUN), "run")
+    if "blocked-by" in its:
+        text("blocked-by", its["blocked-by"], VARIABLE)
 
 
 def check_install(line):
@@ -526,7 +558,8 @@ def joined(key, entry, ours):
         check_terminal_resume(agent)
     if not isinstance(agent.get("connector-sign-in", True), bool):
         raise Wrong(f"connector-sign-in: {agent['connector-sign-in']!r:.60} is not true or false")
-    for key, check in (("roles", check_roles), ("instructions", check_instructions), ("skills", check_skills)):
+    checks = {"roles": check_roles, "instructions": check_instructions, "skills": check_skills, "updates": check_updates}
+    for key, check in checks.items():
         if key in agent:
             try:
                 check(agent[key])
@@ -537,7 +570,9 @@ def joined(key, entry, ours):
             raise Wrong(f"{line} or {reason}: one of them is needed")
         if line in agent:
             check_install(agent[line])
-    for field in ("note", "unasked", "no-install", "no-command-install"):
+    if "unasked" in agent:
+        check_line("unasked", agent["unasked"], MAX_UNASKED)
+    for field in ("note", "no-install", "no-command-install"):
         if field in agent and not (isinstance(agent[field], str) and agent[field].isprintable()):
             raise Wrong(f"{field}: must be one line of text")
     return agent
@@ -558,7 +593,7 @@ def its_table(agent, name, keys):
 
 def written(agent, drawn):
     """The agent as a piece of the manifest. `drawn` are the icons there are."""
-    notes = [agent.get("note"), f"Without asking: {agent['unasked']}" if "unasked" in agent else None]
+    notes = [agent.get("note")]
     notes += [f"No install line: {agent[key]}" for key in ("no-command-install", "no-install") if key in agent]
     lines = [""]
     for note in filter(None, notes):
@@ -579,10 +614,10 @@ def written(agent, drawn):
     lines += [f"name = {json.dumps(agent['name'])}", f"icon = {json.dumps(light)}"]
     if dark in drawn:
         lines.append(f"icon_dark = {json.dumps(dark)}")
-    own = ("terminal", "terminal-resume", "connector-sign-in")
+    own = ("terminal", "terminal-resume", "connector-sign-in", "unasked")
     its_own = [f"{key} = {json.dumps(agent[key])}" for key in own if key in agent]
-    tables = (("roles", ROLE_KEYS), ("instructions", INSTRUCTION_KEYS), ("skills", SKILL_KEYS))
-    files = [line for name, keys in tables for line in its_table(agent, name, keys)]
+    tables = {"roles": ROLE_KEYS, "instructions": INSTRUCTION_KEYS, "skills": SKILL_KEYS, "updates": UPDATE_KEYS}
+    files = [line for name, keys in tables.items() for line in its_table(agent, name, keys)]
     if "command" not in agent:
         return [*lines, *speaks("install"), *its_own, *files]
     lines.append(f"program = {json.dumps(agent['command'])}")
@@ -704,7 +739,7 @@ def icons(agents, folder):
 def commands(text):
     """What is run for each agent of a manifest: all but how it looks, what is known and where its files are."""
     agents = tomllib.loads(text).get("contributes", {}).get("agents", [])
-    others = {"name", "icon", "icon_dark", "connector-sign-in", "roles", "instructions", "skills"}
+    others = {"name", "icon", "icon_dark", "connector-sign-in", "unasked", "roles", "instructions", "skills"}
     return {it["id"]: {key: it[key] for key in it.keys() - others} for it in agents}
 
 

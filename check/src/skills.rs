@@ -79,6 +79,14 @@ const CASES: &[Case] = &[
             ("site/.agents/skills", Used),
         ],
     ),
+    // And which of the two of one place goes first is not said.
+    (
+        "junie",
+        &[
+            ("site/.junie/skills", NotKnown),
+            ("site/.agents/skills", NotKnown),
+        ],
+    ),
     (
         "poolside",
         &[
@@ -123,7 +131,7 @@ const CASES: &[Case] = &[
 fn rules(its: &AgentSkillsContribution) -> SkillRules {
     SkillRules {
         user: its.user.clone(),
-        user_variable: its.user_variable.clone(),
+        user_variables: crate::variables(its.user.first(), its.user_variables.as_ref()),
         project: its.project.clone(),
         id: match its.id {
             AgentRoleId::Name => RoleId::Name,
@@ -135,6 +143,8 @@ fn rules(its: &AgentSkillsContribution) -> SkillRules {
             AgentSkillsFirst::Project => SkillFirst::Project,
             AgentSkillsFirst::Both => SkillFirst::Both,
         }),
+        is_order_known: its.is_order_known,
+        others: its.others.clone(),
         command: its.command.clone(),
     }
 }
@@ -146,11 +156,10 @@ fn sorted<T: Ord>(mut all: Vec<T>) -> Vec<T> {
 
 /// The skills that xmide finds for an agent, by their files: each with its id and what is said of it.
 fn found(rules: &SkillRules, folder: &Path) -> Vec<(PathBuf, String, Is)> {
-    let moved = folder.join("moved");
-    let variable = moved.is_dir().then(|| moved.into_os_string());
+    let set = crate::set(&rules.user_variables, folder.join("moved"));
     let (home, site) = (folder.join("home"), folder.join("site"));
     put(&site, "readme.txt", "x");
-    let list = SkillList::look(rules, Some(&home), &Ok(variable), from_ref(&site), None);
+    let list = SkillList::look(rules, Some(&home), &set, from_ref(&site), None);
     let all = list
         .of_root(Some(&site))
         .into_iter()

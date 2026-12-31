@@ -48,6 +48,13 @@ def skills(**changes):
     return {key: value for key, value in table.items() if value is not None}
 
 
+def updates(**changes):
+    """A table of updates that is taken. None takes a key out."""
+    table = {"npm": "@acme/agent", "run": ["update"], "read-in": "https://acme.dev/a"}
+    table |= {key.replace("_", "-"): value for key, value in changes.items()}
+    return {key: value for key, value in table.items() if value is not None}
+
+
 def binary(*systems):
     return entry(distribution={"binary": {str(at): it for at, it in enumerate(systems)}})
 
@@ -222,10 +229,21 @@ class Catalog(unittest.TestCase):
     def test_what_an_agent_does_without_asking_is_a_line_for_the_manifest(self):
         text = "Runs commands. It asks before the rest."
         manifest = update.manifest(self.joined({"program": "acme", "note": "A note.", "unasked": text}))
-        self.assertIn(f"# A note.\n# Without asking: {text}\n[[contributes.agents]]\nid = \"acme\"", manifest)
-        self.assertNotIn("Without asking", update.manifest(self.joined({"program": "acme"})))
-        for bad in ("Runs\ncommands.", "a\u202eb", 1, True, ["Runs."]):
-            self.refused("unasked: must be one line", {"program": "acme", "unasked": bad})
+        [agent] = tomllib.loads(manifest)["contributes"]["agents"]
+        self.assertEqual(agent["unasked"], text)
+        without = update.manifest(self.joined({"program": "acme", "note": "A note."}))
+        self.assertNotIn("unasked", without)
+        # Other words are no other command.
+        self.assertEqual(update.commands(manifest), update.commands(without))
+        # It is the agent's, not that of a table or of the adapter.
+        adapted = {"program": "acme-acp", "command": "acme", "command-env": "ACME_PATH", "no-command-install": "none."}
+        with_tables = {"unasked": text, "skills": skills(), "updates": updates()}
+        for ours in ({"program": "acme"}, adapted):
+            [agent] = tomllib.loads(update.manifest(self.joined(ours | with_tables)))["contributes"]["agents"]
+            self.assertEqual(agent["unasked"], text)
+        self.joined({"program": "acme", "unasked": "x" * 500})
+        for bad in ("Runs\ncommands.", "a\u202eb", "", " ", 1, True, ["Runs."], "x" * 501):
+            self.refused("unasked: ", {"program": "acme", "unasked": bad})
 
     def test_a_variable_that_was_looked_at_is_of_one_agent_with_one_value(self):
         [(agent, looked_at)] = update.LOOKED_AT.items()
@@ -450,7 +468,8 @@ class Catalog(unittest.TestCase):
         update.check_instructions(instructions(project=None, user=["x/A.md", "x/B.md"], user_variable="ACME"))
 
     def test_the_folders_of_skills_are_kept_and_go_to_the_manifest(self):
-        its = skills(user=[".acme/skills", ".b/skills"], user_variable="ACME_HOME", first="both", command="/${id}")
+        its = skills(user=[".acme/skills", ".b/skills"], user_variable="ACME_HOME", first="both", command="/${id}",
+                     order_known=False, others="every folder with a dot")  # fmt: skip
         kept = {key: value for key, value in its.items() if key != "read-in"}
         adapted = {"program": "acme-acp", "command": "acme", "command-env": "ACME_PATH", "no-command-install": "none."}
         for ours in ({"program": "acme"}, adapted):
@@ -496,6 +515,15 @@ class Catalog(unittest.TestCase):
             ("first", skills(first=True)),
             ("first: is only for", skills(user=None, first="project")),
             ("first: is only for", skills(project=None, first="user")),
+            ("order-known", skills(order_known=True)),
+            ("order-known", skills(order_known="false")),
+            ("order-known", skills(order_known=0)),
+            ("others", skills(others="")),
+            ("others", skills(others=" ")),
+            ("others", skills(others="a\nb")),
+            ("others", skills(others="a\u202eb")),
+            ("others", skills(others=["x/skills"])),
+            ("others", skills(others="x" * 161)),
             ("command", skills(command="{id}")),
             ("command", skills(command="${id}")),
             ("command", skills(command="/skills")),
@@ -513,8 +541,54 @@ class Catalog(unittest.TestCase):
             update.check_skills(skills(command=good))
         for first in ("user", "project", "both"):
             update.check_skills(skills(first=first))
+        update.check_skills(skills(order_known=False, others="x" * 160))
         update.check_skills(skills(user=None))
         update.check_skills(skills(project=None, user=["x/skills", "y/skills"], user_variable="ACME"))
+
+    def test_where_the_newest_version_is_goes_to_the_manifest(self):
+        its = updates(channel="stable", blocked_by="ACME_NO_UPDATES")
+        kept = {key: value for key, value in its.items() if key != "read-in"}
+        adapted = {"program": "acme-acp", "command": "acme", "command-env": "ACME_PATH", "no-command-install": "none."}
+        for ours in ({"program": "acme"}, adapted):
+            texts = [update.manifest(self.joined(ours | more)) for more in ({}, {"updates": its, "skills": skills()})]
+            without, agent = (tomllib.loads(text)["contributes"]["agents"][0] for text in texts)
+            self.assertNotIn("updates", without)
+            self.assertEqual(agent["updates"], kept)
+            self.assertEqual(agent["skills"]["id"], "name")
+            # xmide runs it, so it is said when it changes.
+            before, after = map(update.commands, texts)
+            self.assertNotEqual(before, after)
+            self.assertEqual(after["acme"]["updates"], kept)
+
+    def test_an_update_that_xmide_does_not_take_is_refused(self):
+        for about, wrong in [
+            ("['url'] are not known", updates(url="https://acme.dev")),
+            ("read-in", updates(read_in=None)),
+            ("npm", updates(npm=None)),
+            ("npm", updates(npm="@acme/agent@latest")),
+            ("npm", updates(npm="../acme")),
+            ("npm", updates(npm="@acme/../agent")),
+            ("npm", updates(npm="Acme")),
+            ("npm", updates(npm=["acme"])),
+            ("channel", updates(channel="")),
+            ("channel", updates(channel="a/b")),
+            ("channel", updates(channel="x" * 61)),
+            ("channel: is what it would be", updates(channel="latest")),
+            ("run", updates(run=[])),
+            ("run", updates(run="update")),
+            ("run", updates(run=[f"a{it}" for it in range(11)])),
+            ("run", updates(run=["update", "--yes"])),
+            ("run", updates(run=["update", "--force"])),
+            ("run", updates(run=["update; rm"])),
+            ("run", updates(run=["a\nb"])),
+            ("blocked-by", updates(blocked_by="A=B")),
+            ("blocked-by", updates(blocked_by=True)),
+            ("updates: 'x' is not a table", "x"),
+        ]:
+            with self.subTest(about=about, updates=wrong):
+                self.refused(f"acme: updates: {about}", {"program": "acme", "updates": wrong})
+        for good in (updates(), updates(run=None), updates(npm="acme", run=["self", "upgrade"], channel="next")):
+            update.check_updates(good)
 
     def test_a_folder_of_roles_is_in_the_home_or_the_project(self):
         for good in ("x/agent", ".config/a b/agents", ".a-1/b+c@d/agents", ".ssh/agents"):
@@ -615,6 +689,9 @@ class Catalog(unittest.TestCase):
         about = "acme: needs skills, or a reason in no-skills, and not both"
         self.refused(about, {"program": "acme"}, **{"no-skills": {}})
         self.refused(about, {"program": "acme", "skills": skills()}, **{"no-skills": {"unknown": {"acme": "a"}}})
+        about = "acme: needs updates, or a reason in no-updates, and not both"
+        self.refused(about, {"program": "acme"}, **{"no-updates": {}})
+        self.refused(about, {"program": "acme", "updates": updates()}, **{"no-updates": {"none": {"acme": "a"}}})
         about = "acme: needs connector-sign-in, or a reason in no-connector-sign-in, and not both"
         self.refused(about, {"program": "acme"}, **{"no-connector-sign-in": {}})
         for can in (True, False):
@@ -821,7 +898,7 @@ class Repository(unittest.TestCase):
         ours = {agent.get("id", key): agent for key, agent in (catalog["agents"] | catalog["own"]).items()}
         said = {name: agent["unasked"] for name, agent in ours.items() if "unasked" in agent}
         self.assertEqual(said.keys(), read)
-        # The same words, in the list of the README and above the agent in the manifest.
+        # The same words, in the list of the README and in the manifest.
         readme = (HERE / "README.md").read_text()
         [part] = re.findall(r"^## What they do without asking\n(.*?)^## ", readme, re.M | re.S)
         listed = re.findall(r"^- \*\*(.+?)\*\*: (.*?)(?=\n- |\n\n)", part, re.M | re.S)
@@ -829,10 +906,7 @@ class Repository(unittest.TestCase):
             {name: " ".join(text.split()) for name, text in listed},
             {self.agents[name]["name"]: text for name, text in said.items()},
         )
-        manifest = " ".join((HERE / "xmide-plugin.toml").read_text().replace("\n# ", " ").split())
-        for name, text in said.items():
-            above = rf" (No install line: [^\[]*)?\[\[contributes\.agents\]\] id = \"{name}\""
-            self.assertRegex(manifest, re.escape(f"Without asking: {text}") + above)
+        self.assertEqual({name: it["unasked"] for name, it in self.agents.items() if "unasked" in it}, said)
 
     def test_claude_is_named_and_started_as_it_has_to_be(self):
         claude = self.agents["claude"]
@@ -1045,6 +1119,52 @@ class Repository(unittest.TestCase):
         self.assertEqual(said, read)
         none = {"cortex-code", "corust-agent", "cursor", "dimcode", "jcode", "nova"}
         self.assertEqual(self.agents.keys() - said.keys(), none)
+
+    def test_what_a_list_of_folders_of_skills_does_not_have_is_as_it_was_read(self):
+        # By hand, on 2026-12-30. Without the first xmide says which of two goes first, and without the second
+        # that a command is of a skill of the user's.
+        its = {name: agent["skills"] for name, agent in self.agents.items() if "skills" in agent}
+        not_known = {"devin", "factory-droid", "junie", "muse-code", "poolside"}
+        self.assertEqual({name for name, it in its.items() if it.get("order-known") is False}, not_known)
+        others = {"autohand", "crow-cli", "deepagents", "gitlab-duo", "opencode", "poolside"}
+        self.assertEqual({name for name, it in its.items() if "others" in it}, others)
+
+    def test_how_an_agent_is_updated_is_as_it_was_read(self):
+        # By hand, from the pages and the source of the makers on 2026-12-30: the package of the agent's own
+        # command and what it is run with, None where that is not said or where it is not sure what it does.
+        read = {
+            "auggie": ("@augmentcode/auggie", "upgrade"),
+            "autohand": ("autohand-cli", None),
+            "bob": ("@ibm/bob", None),
+            "claude": ("@anthropic-ai/claude-code", "update"),
+            "cline": ("cline", None),
+            "codebuddy-code": ("@tencent-ai/codebuddy-code", "update"),
+            "codex": ("@openai/codex", "update"),
+            "deepagents": ("deepagents-acp", None),
+            "devin": ("devin", None),
+            "dimcode": ("dimcode", None),
+            "dirac": ("dirac-cli", "update"),
+            "factory-droid": ("droid", None),
+            "gemini": ("@google/gemini-cli", None),
+            "grok-build": ("@xai-official/grok", "update"),
+            "kilo": ("@kilocode/cli", "upgrade"),
+            "kimi-code": ("@moonshot-ai/kimi-code", "upgrade"),
+            "minimax-code": ("@minimax-ai/code", "update"),
+            "nova": ("@compass-ai/nova", None),
+            "omp": ("@oh-my-pi/pi-coding-agent", "update"),
+            "opencode": ("@opencode/cli", "upgrade"),
+            "qoder": ("@qoder-ai/qodercli", None),
+            "qoder-cn": ("@qodercn-ai/qoderclicn", None),
+            "qwen-code": ("@qwen-code/qwen-code", "update"),
+            "sigit": ("@getsigit/sigit", None),
+        }
+        its = {name: agent["updates"] for name, agent in self.agents.items() if "updates" in agent}
+        self.assertEqual({name: (it["npm"], " ".join(it.get("run", [])) or None) for name, it in its.items()}, read)
+        self.assertEqual({name: it["blocked-by"] for name, it in its.items() if "blocked-by" in it}, {"claude": "DISABLE_UPDATES"})
+        self.assertFalse([name for name, it in its.items() if "channel" in it])
+        # It is the package that the install line of the command gets.
+        for name, it in its.items():
+            self.assertIn(it["npm"], self.agents[name]["install"].removesuffix("@latest").replace("@latest ", " ").split())
 
     def test_what_an_empty_list_of_tools_gives_is_said_only_where_it_is_known(self):
         # By hand too: a wrong "none" would tell the user that a role has no tools when it has all.

@@ -11,8 +11,6 @@ api_version = "0.1"
 capabilities = ["process"]
 
 # The adapter is not from the makers of Amp.
-# Without asking: Runs commands, changes files and goes to the web, unless you have set up
-# permissions in Amp.
 [[contributes.agents]]
 id = "amp"
 name = "Amp"
@@ -20,6 +18,7 @@ icon = "icons/generic.svg"
 icon_dark = "icons/generic-dark.svg"
 program = "amp"
 install = "npm install -g --allow-scripts=@ampcode/cli @ampcode/cli"
+unasked = "Runs commands, changes files and goes to the web, unless you have set up permissions in Amp."
 
 [contributes.agents.adapter]
 program = "amp-acp"
@@ -60,6 +59,10 @@ project = [".augment/skills", ".claude/skills", ".agents/skills"]
 id = "name"
 command = "/skill:{id}"
 
+[contributes.agents.updates]
+npm = "@augmentcode/auggie"
+run = ["upgrade"]
+
 [[contributes.agents]]
 id = "autohand"
 name = "Autohand Code"
@@ -76,6 +79,10 @@ user-variable = "AUTOHAND_HOME"
 project = [".autohand/skills", ".agents/skills", ".agent/skills", ".claude/skills"]
 id = "name"
 first = "project"
+others = "the folders of some thirty other agents in the project, and skills in the project itself"
+
+[contributes.agents.updates]
+npm = "autohand-cli"
 
 [[contributes.agents]]
 id = "bob"
@@ -93,11 +100,11 @@ project = [".bob/skills"]
 id = "path"
 first = "project"
 
+[contributes.agents.updates]
+npm = "@ibm/bob"
+
 # Named as Anthropic asks of products that use its Agent SDK, as the adapter does. Claude Code is
 # the name of the command only.
-# Without asking: Begins in its mode Auto if the model has it, unless your settings of Claude Code
-# have another or switch it off: it changes files, runs commands and goes to the web, and a second
-# model, not you, stops what looks risky.
 [[contributes.agents]]
 id = "claude"
 name = "Claude Agent"
@@ -107,6 +114,7 @@ program = "claude"
 install = "npm install -g --allow-scripts=@anthropic-ai/claude-code @anthropic-ai/claude-code"
 terminal-resume = ["--resume", "{id}"]
 connector-sign-in = true
+unasked = "Begins in its mode Auto if the model has it, unless your settings of Claude Code have another or switch it off: it changes files, runs commands and goes to the web, and a second model, not you, stops what looks risky."
 
 [contributes.agents.adapter]
 program = "claude-agent-acp"
@@ -139,6 +147,11 @@ id = "name-or-path"
 first = "user"
 command = "/{id}"
 
+[contributes.agents.updates]
+npm = "@anthropic-ai/claude-code"
+run = ["update"]
+blocked-by = "DISABLE_UPDATES"
+
 [[contributes.agents]]
 id = "cline"
 name = "Cline"
@@ -154,6 +167,9 @@ user = [".agents/skills", ".cline/skills"]
 project = [".agents/skills", ".claude/skills", ".cline/skills", ".clinerules/skills"]
 id = "name-or-path"
 first = "user"
+
+[contributes.agents.updates]
+npm = "cline"
 
 [[contributes.agents]]
 id = "codebuddy-code"
@@ -183,11 +199,10 @@ id = "name-or-path"
 first = "project"
 command = "/{id}"
 
-# Without asking: Begins in its mode Auto review, unless your settings of Codex have another: it
-# changes files of the project, runs commands in its sandbox and searches the web, and a reviewer
-# of its own, not you, decides about what goes beyond that. A file of the project,
-# .codex/config.toml, can take these limits away, unless you have told Codex not to trust the
-# folder.
+[contributes.agents.updates]
+npm = "@tencent-ai/codebuddy-code"
+run = ["update"]
+
 [[contributes.agents]]
 id = "codex"
 name = "Codex"
@@ -197,6 +212,7 @@ program = "codex"
 install = "npm install -g @openai/codex"
 terminal-resume = ["resume", "{id}"]
 connector-sign-in = true
+unasked = "Begins in its mode Auto review, unless your settings of Codex have another: it changes files of the project, runs commands in its sandbox and searches the web, and a reviewer of its own, not you, decides about what goes beyond that. A file of the project, .codex/config.toml, can take these limits away, unless you have told Codex not to trust the folder."
 
 [contributes.agents.adapter]
 program = "codex-acp"
@@ -227,9 +243,11 @@ id = "name-or-path"
 first = "both"
 command = "/${id}"
 
+[contributes.agents.updates]
+npm = "@openai/codex"
+run = ["update"]
+
 # It uses the default connection of its settings: the protocol gives no way to sign in.
-# Without asking: Makes new files, as a rule, and runs commands that it takes for safe. It asks
-# before it changes a file and before other commands.
 # No install line: a script for each system, see docs.snowflake.com.
 [[contributes.agents]]
 id = "cortex-code"
@@ -238,6 +256,7 @@ icon = "icons/generic.svg"
 icon_dark = "icons/generic-dark.svg"
 program = "cortex"
 args = ["acp", "serve"]
+unasked = "Makes new files, as a rule, and runs commands that it takes for safe. It asks before it changes a file and before other commands."
 
 # No install line: its maker only has archives to download, and no page about installing them.
 [[contributes.agents]]
@@ -248,8 +267,6 @@ icon_dark = "icons/generic-dark.svg"
 program = "corust-agent-acp"
 
 # The package crow-cli of npm is another program.
-# Without asking: Runs commands, changes files and goes to the web. It has no questions before it
-# does something.
 [[contributes.agents]]
 id = "crow-cli"
 name = "crow-cli"
@@ -259,12 +276,14 @@ program = "crow-cli"
 args = ["acp"]
 install = "uv tool install crow-cli --python 3.13"
 terminal = ["crow-cli", "run", "-i"]
+unasked = "Runs commands, changes files and goes to the web. It has no questions before it does something."
 
 [contributes.agents.skills]
 user = [".agents/skills"]
 project = [".agent/skills", ".agents/skills", ".claude/skills", ".codex/skills", ".cursor/skills", ".gemini/skills", ".github/skills", ".opencode/skills"]
 id = "name"
 first = "project"
+others = "every folder of the project that begins with a dot"
 
 # No install line: the pages about its command now lead to Grok Build.
 [[contributes.agents]]
@@ -281,7 +300,6 @@ project = [".cursor/agents", ".claude/agents"]
 id = "name-or-path"
 keys = { name = "name", description = "description", model = "model" }
 
-# Without asking: Changes files. It cannot run commands.
 [[contributes.agents]]
 id = "deepagents"
 name = "DeepAgents"
@@ -289,14 +307,17 @@ icon = "icons/generic.svg"
 icon_dark = "icons/generic-dark.svg"
 program = "deepagents-acp"
 install = "npm install -g deepagents-acp"
+unasked = "Changes files. It cannot run commands."
 
 [contributes.agents.skills]
 project = [".deepagents/skills"]
 id = "name"
+others = "skills in the project itself"
+
+[contributes.agents.updates]
+npm = "deepagents-acp"
 
 # A preview, says its maker. It has no interface in a terminal: dsh web opens one in the browser.
-# Without asking: Goes to the web, also to addresses of your own network. It says that it writes
-# only in the project and asks before risky actions, and not which those are.
 [[contributes.agents]]
 id = "deepseek"
 name = "DeepSeek Harness"
@@ -306,6 +327,7 @@ program = "dsh"
 args = ["--profile", "acp"]
 install = "npm install -g @deepseek-ai/dsh"
 terminal = []
+unasked = "Goes to the web, also to addresses of your own network. It says that it writes only in the project and asks before risky actions, and not which those are."
 
 [contributes.agents.skills]
 user = [".dsh/skills", ".agents/skills"]
@@ -314,8 +336,6 @@ project = [".dsh/skills", ".agents/skills"]
 id = "name"
 first = "project"
 
-# Without asking: What a file of the project allows, .devin/config.json. It asks before the rest,
-# but for what only reads.
 [[contributes.agents]]
 id = "devin"
 name = "Devin"
@@ -324,12 +344,17 @@ icon_dark = "icons/generic-dark.svg"
 program = "devin"
 args = ["acp"]
 install = "npm install -g devin"
+unasked = "What a file of the project allows, .devin/config.json. It asks before the rest, but for what only reads."
 
 [contributes.agents.skills]
 user = [".config/devin/skills", ".agents/skills", ".claude/skills", ".codex/skills", ".copilot/skills", ".kiro/skills"]
 project = [".devin/skills", ".agents/skills", ".claude/skills", ".codex/skills", ".github/skills", ".windsurf/skills", ".codeium/skills", ".kiro/skills"]
 id = "path"
+order-known = false
 command = "/{id}"
+
+[contributes.agents.updates]
+npm = "devin"
 
 [[contributes.agents]]
 id = "dimcode"
@@ -340,8 +365,9 @@ program = "dimcode"
 args = ["acp"]
 install = "npm install -g dimcode"
 
-# Without asking: Commands that a file of the project allows, .dirac/permissions.json, or that it
-# takes for harmless. It asks before the rest, and before it changes a file.
+[contributes.agents.updates]
+npm = "dimcode"
+
 [[contributes.agents]]
 id = "dirac"
 name = "Dirac"
@@ -350,6 +376,7 @@ icon_dark = "icons/generic-dark.svg"
 program = "dirac"
 args = ["--acp"]
 install = "npm install -g dirac-cli"
+unasked = "Commands that a file of the project allows, .dirac/permissions.json, or that it takes for harmless. It asks before the rest, and before it changes a file."
 
 [contributes.agents.skills]
 user = [".ai/skills", ".claude/skills", ".agents/skills", ".dirac/skills"]
@@ -357,6 +384,10 @@ project = [".agents/skills", ".ai/skills", ".claude/skills", ".dirac/skills", ".
 id = "name"
 first = "user"
 command = "/{id}"
+
+[contributes.agents.updates]
+npm = "dirac-cli"
+run = ["update"]
 
 # The documentation has acp where the registry has acp-daemon.
 [[contributes.agents]]
@@ -374,7 +405,11 @@ user = [".factory/skills", ".agents/skills", ".agent/skills"]
 project = [".factory/skills", ".agents/skills", ".agent/skills"]
 id = "name"
 first = "project"
+order-known = false
 command = "/{id}"
+
+[contributes.agents.updates]
+npm = "droid"
 
 # The model is used when the user's configuration has none. Started with --no-shell, as by its
 # source its own shell and files do not ask, and a skill of the project is enough to turn them on:
@@ -395,8 +430,6 @@ terminal-resume = ["go", "--resume", "{id}"]
 project = [".claude/skills", ".agents/skills", ".fast-agent/skills"]
 id = "name"
 
-# Without asking: Searches the web. It asks before it opens a page, runs a command or changes a
-# file.
 [[contributes.agents]]
 id = "gemini"
 name = "Gemini CLI"
@@ -407,6 +440,7 @@ args = ["--acp"]
 install = "npm install -g @google/gemini-cli"
 terminal-resume = ["--resume", "{id}"]
 connector-sign-in = false
+unasked = "Searches the web. It asks before it opens a page, runs a command or changes a file."
 
 [contributes.agents.roles]
 format = "markdown"
@@ -427,6 +461,9 @@ project = [".agents/skills", ".gemini/skills"]
 id = "name"
 first = "project"
 
+[contributes.agents.updates]
+npm = "@google/gemini-cli"
+
 # No install line: a script for each system, see docs.gitlab.com/user/gitlab_duo_cli. The package
 # of npm is not updated any more.
 [[contributes.agents]]
@@ -440,9 +477,8 @@ args = ["acp"]
 [contributes.agents.skills]
 project = [".agents/skills"]
 id = "name"
+others = "skills in the project itself"
 
-# Without asking: Searches the web and uses the connectors that a chat has. It asks before it
-# opens a page, runs a command or changes a file.
 [[contributes.agents]]
 id = "glm-acp-agent"
 name = "GLM Agent"
@@ -450,6 +486,7 @@ icon = "icons/generic.svg"
 icon_dark = "icons/generic-dark.svg"
 program = "glm-acp-agent"
 install = "npm install -g glm-acp-agent"
+unasked = "Searches the web and uses the connectors that a chat has. It asks before it opens a page, runs a command or changes a file."
 
 [contributes.agents.skills]
 user = [".claude/skills"]
@@ -485,8 +522,6 @@ project = [".agents/skills"]
 id = "name-or-path"
 command = "/{id}"
 
-# Without asking: Begins in its mode Auto, unless your settings of goose have another: it runs
-# commands, changes and deletes files and goes to the web.
 # No install line: a script or Homebrew, see goose-docs.ai/docs/getting-started/installation.
 [[contributes.agents]]
 id = "goose"
@@ -497,6 +532,7 @@ program = "goose"
 args = ["acp"]
 terminal-resume = ["session", "--resume", "--session-id", "{id}"]
 connector-sign-in = true
+unasked = "Begins in its mode Auto, unless your settings of goose have another: it runs commands, changes and deletes files and goes to the web."
 
 [contributes.agents.skills]
 user = [".agents/skills", ".config/goose/skills", ".claude/skills", ".config/agents/skills"]
@@ -539,6 +575,10 @@ id = "name-or-path"
 first = "project"
 command = "/{id}"
 
+[contributes.agents.updates]
+npm = "@xai-official/grok"
+run = ["update"]
+
 # No install line: a script or Homebrew, see harnlang.com.
 [[contributes.agents]]
 id = "harn"
@@ -554,8 +594,6 @@ project = [".harn/skills"]
 id = "name-or-path"
 first = "project"
 
-# Without asking: Runs commands, unless one looks dangerous to it; about most of those a second
-# model decides, not you. It asks before it changes a file.
 # No install line: a script for each system, and then a step to add the protocol, see
 # hermesagent.com/docs/user-guide/features/acp.
 [[contributes.agents]]
@@ -565,6 +603,7 @@ icon = "icons/generic.svg"
 icon_dark = "icons/generic-dark.svg"
 program = "hermes"
 args = ["acp"]
+unasked = "Runs commands, unless one looks dangerous to it; about most of those a second model decides, not you. It asks before it changes a file."
 
 [contributes.agents.skills]
 user = [".hermes/skills"]
@@ -576,8 +615,6 @@ command = "/{id}"
 
 # Two programs have this name and this command, github.com/cnjack/jcode and
 # github.com/1jehuang/jcode. Both speak the protocol when started like this.
-# Without asking: Reads pages of the web. It asks before it changes a file, and before a command
-# that does more than read.
 # No install line: a script for each system.
 [[contributes.agents]]
 id = "jcode"
@@ -586,10 +623,8 @@ icon = "icons/generic.svg"
 icon_dark = "icons/generic-dark.svg"
 program = "jcode"
 args = ["acp"]
+unasked = "Reads pages of the web. It asks before it changes a file, and before a command that does more than read."
 
-# Without asking: Changes files of the project. It asks before most commands and before it changes
-# a file outside the project. Its page says this of its terminal, and nothing of a chat in an
-# editor.
 [[contributes.agents]]
 id = "junie"
 name = "Junie"
@@ -598,18 +633,16 @@ icon_dark = "icons/generic-dark.svg"
 program = "junie"
 args = ["--acp=true"]
 install = "npm install -g --allow-scripts=@jetbrains/junie @jetbrains/junie"
+unasked = "Changes files of the project. It asks before most commands and before it changes a file outside the project. Its page says this of its terminal, and nothing of a chat in an editor."
 
 [contributes.agents.skills]
 user = [".junie/skills", ".agents/skills"]
 project = [".junie/skills", ".agents/skills"]
 id = "name"
 first = "project"
+order-known = false
 command = "/{id}"
 
-# Without asking: Changes the files of the project and goes to the web. It asks before a command,
-# but not before some, as cp, mv and mkdir, and before none if you had settings of Kilo from the
-# time when it did not ask: it adds that to them. A file of the project, kilo.json, can take these
-# questions away.
 [[contributes.agents]]
 id = "kilo"
 name = "Kilo"
@@ -619,6 +652,7 @@ args = ["acp"]
 install = "npm install -g @kilocode/cli"
 terminal-resume = ["--session", "{id}"]
 connector-sign-in = false
+unasked = "Changes the files of the project and goes to the web. It asks before a command, but not before some, as cp, mv and mkdir, and before none if you had settings of Kilo from the time when it did not ask: it adds that to them. A file of the project, kilo.json, can take these questions away."
 
 [contributes.agents.roles]
 format = "markdown"
@@ -642,9 +676,10 @@ project = [".kilo/skills", ".kilocode/skills", ".agents/skills", ".claude/skills
 id = "name"
 command = "/{id}"
 
-# Without asking: Begins in its mode Auto, unless you have saved another in it: it does what it
-# takes for safe, a second model decides about the rest, and you are asked only about what that
-# one does not clear.
+[contributes.agents.updates]
+npm = "@kilocode/cli"
+run = ["upgrade"]
+
 # No install line: a script or Homebrew, see github.com/getkimchi/kimchi.
 [[contributes.agents]]
 id = "kimchi"
@@ -654,6 +689,7 @@ icon_dark = "icons/generic-dark.svg"
 program = "kimchi"
 args = ["--mode", "acp"]
 terminal-resume = ["--resume", "{id}"]
+unasked = "Begins in its mode Auto, unless you have saved another in it: it does what it takes for safe, a second model decides about the rest, and you are asked only about what that one does not clear."
 
 [contributes.agents.skills]
 user = [".config/kimchi/harness/skills"]
@@ -662,8 +698,6 @@ project = [".kimchi/skills"]
 id = "name-or-path"
 command = "/skill:{id}"
 
-# Without asking: Changes files of a project that is in git, and goes to the web. It asks before a
-# command that does more than read.
 [[contributes.agents]]
 id = "kimi-code"
 name = "Kimi Code"
@@ -673,6 +707,7 @@ program = "kimi"
 args = ["acp"]
 install = "npm install -g @moonshot-ai/kimi-code"
 terminal-resume = ["--session", "{id}"]
+unasked = "Changes files of a project that is in git, and goes to the web. It asks before a command that does more than read."
 
 [contributes.agents.roles]
 format = "markdown"
@@ -696,6 +731,10 @@ project = [".kimi-code/skills", ".agents/skills"]
 id = "name"
 first = "project"
 command = "/skill:{id}"
+
+[contributes.agents.updates]
+npm = "@moonshot-ai/kimi-code"
+run = ["upgrade"]
 
 # No install line: a script, see kiro.dev/cli.
 [[contributes.agents]]
@@ -744,9 +783,12 @@ project = [".minimax/skills", ".claude/skills", ".agents/skills"]
 id = "name-or-path"
 first = "project"
 
+[contributes.agents.updates]
+npm = "@minimax-ai/code"
+run = ["update"]
+
 # Its documentation says mcode, which is the command of MiniMax Code too. This is the same
 # program.
-# Without asking: Goes to the web. It asks before it runs a command or changes a file.
 [[contributes.agents]]
 id = "minion-code"
 name = "Minion Code"
@@ -755,6 +797,7 @@ icon_dark = "icons/generic-dark.svg"
 program = "minion-code"
 args = ["acp"]
 install = "uv tool install minion-code"
+unasked = "Goes to the web. It asks before it runs a command or changes a file."
 
 [contributes.agents.skills]
 user = [".claude/skills", ".minion/skills"]
@@ -762,9 +805,6 @@ project = [".claude/skills", ".minion/skills"]
 id = "name"
 first = "project"
 
-# Without asking: Changes files of the project and searches the web, unless your settings of Vibe
-# have another policy. It asks before it opens a page, and before a command that does more than
-# read.
 [[contributes.agents]]
 id = "mistral-vibe"
 name = "Mistral Vibe"
@@ -775,6 +815,7 @@ install = "uv tool install --python 3.14 mistral-vibe"
 terminal = ["vibe"]
 terminal-resume = ["--resume", "{id}"]
 connector-sign-in = false
+unasked = "Changes files of the project and searches the web, unless your settings of Vibe have another policy. It asks before it opens a page, and before a command that does more than read."
 
 [contributes.agents.roles]
 format = "toml"
@@ -800,9 +841,6 @@ id = "name"
 first = "project"
 command = "/{id}"
 
-# Without asking: Begins in its profile Auto-review, unless your settings have another: it changes
-# files of the project and runs in its sandbox the commands that it does not take for dangerous,
-# and a reviewer of its own, not you, decides about most of the rest.
 # No install line: a script for each system, see dev.meta.ai/docs/muse-code.
 [[contributes.agents]]
 id = "muse-code"
@@ -812,6 +850,7 @@ icon_dark = "icons/generic-dark.svg"
 program = "muse"
 args = ["acp"]
 env = { MUSE_EXPERIMENTAL_ACP = "on" }
+unasked = "Begins in its profile Auto-review, unless your settings have another: it changes files of the project and runs in its sandbox the commands that it does not take for dangerous, and a reviewer of its own, not you, decides about most of the rest."
 
 [contributes.agents.roles]
 format = "markdown"
@@ -829,6 +868,7 @@ project = ["AGENTS.md", "CLAUDE.md", ".agents/AGENTS.md", ".claude/CLAUDE.md"]
 user = [".config/muse/skills", ".agents/skills", ".claude/skills", ".codex/skills"]
 project = [".agents/skills"]
 id = "path"
+order-known = false
 command = "/{id}"
 
 [[contributes.agents]]
@@ -840,9 +880,9 @@ program = "nova"
 args = ["acp"]
 install = "npm install -g @compass-ai/nova"
 
-# Without asking: Changes what is in files and goes to the web. It asks before it runs a command
-# and before it deletes or moves a file. A file of the project, its config in .omp, can take these
-# questions away.
+[contributes.agents.updates]
+npm = "@compass-ai/nova"
+
 [[contributes.agents]]
 id = "omp"
 name = "OMP"
@@ -852,6 +892,7 @@ args = ["acp"]
 install = "bun install -g @oh-my-pi/pi-coding-agent"
 terminal-resume = ["--resume", "{id}"]
 connector-sign-in = true
+unasked = "Changes what is in files and goes to the web. It asks before it runs a command and before it deletes or moves a file. A file of the project, its config in .omp, can take these questions away."
 
 [contributes.agents.roles]
 format = "markdown"
@@ -876,9 +917,10 @@ project = [".omp/skills", ".claude/skills", ".agent/skills", ".agents/skills", "
 id = "name"
 command = "/skill:{id}"
 
-# Without asking: Runs commands, changes files, also outside the project, and goes to the web,
-# unless your settings of OpenCode or those of the project say that it asks. A file of the
-# project, opencode.json, goes before yours and can take that away.
+[contributes.agents.updates]
+npm = "@oh-my-pi/pi-coding-agent"
+run = ["update"]
+
 [[contributes.agents]]
 id = "opencode"
 name = "OpenCode"
@@ -889,6 +931,7 @@ args = ["acp"]
 install = "npm install -g --allow-scripts=@opencode/cli @opencode/cli"
 terminal-resume = ["--standalone", "--session", "{id}"]
 connector-sign-in = false
+unasked = "Runs commands, changes files, also outside the project, and goes to the web, unless your settings of OpenCode or those of the project say that it asks. A file of the project, opencode.json, goes before yours and can take that away."
 
 [contributes.agents.roles]
 format = "markdown"
@@ -914,12 +957,15 @@ user = [".config/opencode/skills", ".agents/skills", ".claude/skills"]
 user-variable = "OPENCODE_CONFIG_DIR"
 project = [".opencode/skills", ".agents/skills", ".claude/skills"]
 id = "path"
+others = ".opencode/skill in the project and .config/opencode/skill in your home folder"
 command = "/{id}"
+
+[contributes.agents.updates]
+npm = "@opencode/cli"
+run = ["upgrade"]
 
 # An adapter, without its own table: it runs the pi of PATH and cannot be told of another. It
 # needs pi 0.99 or later: npm install -g --ignore-scripts @earendil-works/pi-coding-agent
-# Without asking: Runs commands and changes files. It has no questions before it does something,
-# unless an extension of it asks.
 [[contributes.agents]]
 id = "pi"
 name = "Pi"
@@ -929,6 +975,7 @@ install = "npm install -g pi-acp"
 terminal = ["pi"]
 terminal-resume = ["--session", "{id}"]
 connector-sign-in = false
+unasked = "Runs commands and changes files. It has no questions before it does something, unless an extension of it asks."
 
 [contributes.agents.skills]
 user = [".pi/agent/skills", ".agents/skills"]
@@ -951,6 +998,8 @@ args = ["acp"]
 user = [".config/poolside/skills", ".agents/skills"]
 project = [".poolside/skills", ".agents/skills"]
 id = "name"
+order-known = false
+others = "folders of other tools, which its maker does not name"
 command = "/{id}"
 
 # Its maker keeps the package of npm for those who need it, and prefers a script for each system:
@@ -986,6 +1035,9 @@ id = "name"
 first = "user"
 command = "/{id}"
 
+[contributes.agents.updates]
+npm = "@qoder-ai/qodercli"
+
 # Its maker keeps the package of npm for those who need it, and prefers a script for each system:
 # docs.qoder.cn/cli/installation.
 [[contributes.agents]]
@@ -1005,10 +1057,9 @@ id = "name"
 first = "user"
 command = "/{id}"
 
-# Without asking: Begins in its mode Auto, unless your settings of Qwen Code have another: it
-# changes files of the project and runs commands that only read, and a second model, not you,
-# decides about the rest. A file of the project, .qwen/settings.json, can put it in a mode that
-# never asks.
+[contributes.agents.updates]
+npm = "@qodercn-ai/qoderclicn"
+
 [[contributes.agents]]
 id = "qwen-code"
 name = "Qwen Code"
@@ -1018,6 +1069,7 @@ args = ["--acp"]
 install = "npm install -g @qwen-code/qwen-code"
 terminal-resume = ["--resume", "{id}"]
 connector-sign-in = false
+unasked = "Begins in its mode Auto, unless your settings of Qwen Code have another: it changes files of the project and runs commands that only read, and a second model, not you, decides about the rest. A file of the project, .qwen/settings.json, can put it in a mode that never asks."
 
 [contributes.agents.roles]
 format = "markdown"
@@ -1043,7 +1095,10 @@ id = "name"
 first = "project"
 command = "/{id}"
 
-# Without asking: Reads pages of the web. It asks before it runs a command or changes a file.
+[contributes.agents.updates]
+npm = "@qwen-code/qwen-code"
+run = ["update"]
+
 [[contributes.agents]]
 id = "sigit"
 name = "siGit Code"
@@ -1052,6 +1107,7 @@ icon_dark = "icons/generic-dark.svg"
 program = "sigit"
 args = ["--acp"]
 install = "npm install -g @getsigit/sigit"
+unasked = "Reads pages of the web. It asks before it runs a command or changes a file."
 
 [contributes.agents.skills]
 user = [".config/sigit/skills", ".claude/skills"]
@@ -1060,6 +1116,9 @@ project = [".sigit/skills", ".claude/skills"]
 id = "name"
 first = "project"
 command = "/{id}"
+
+[contributes.agents.updates]
+npm = "@getsigit/sigit"
 
 # No install line: a script or Homebrew, see github.com/stakpak/agent.
 [[contributes.agents]]

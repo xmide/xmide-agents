@@ -11,10 +11,10 @@ gets, with its own licence, account and terms.
 
 ## Install
 
-It needs an xmide built from `ide/` at 42b3b0e (2026-12-30) or later. One from before does not know
-the table `skills` of an agent: it refuses the whole plugin and names what it does not know, so
-install the new xmide first and then the plugin. The manifest cannot say this: it only has the
-version of the plugin API, which is 0.1 in both.
+It needs an xmide built from `ide/` at 6fdb083 (2026-12-31) or later. One from before does not know
+the table `updates` of an agent, nor `unasked`, nor `order-known` and `others` of its skills: it refuses
+the whole plugin and names what it does not know, so install the new xmide first and then the plugin.
+The manifest cannot say this: it only has the version of the plugin API, which is 0.1 in both.
 
 In xmide, run **Plugins: Install from Folder...** from the command palette and choose this
 folder. After a change, install it again. xmide asks whether the plugin may run programs: an
@@ -62,14 +62,15 @@ them in `registry-args` or `registry-env` with the reason, or others in `args` o
 agents have another command, which now have an interface that is another program than their
 command, and which have their subagents in another folder, where xmide reads and writes, and
 writes nothing if something is wrong. It cannot know whether a
-package is the right one: look at whose it is when a name changes. An agent that is new in the
-registry stops the script until `catalog.toml` says something of it.
+package is the right one: look at whose it is when a name changes, also that of
+`updates`. An agent that is new in the registry stops the script until `catalog.toml` says something of it.
 
 ## What they do without asking
 
 xmide shows the questions of an agent, and cannot make it ask: whether it does is decided by the agent
 and its settings. These do more than read the project before they ask, as they come. Read it before you
-install one. Where a chat has a choice of modes, one that asks more can be chosen there.
+install one. Where a chat has a choice of modes, one that asks more can be chosen there. xmide shows the same
+words before it installs the agent, on its page and in the first new chat.
 
 Files of a project can have an agent run programs, as hooks and MCP servers, or ask less. So xmide asks you
 once whether you trust a folder, before an agent works in it. Many agents then ask nothing more about such
@@ -158,7 +159,8 @@ with a variable that is against this. The variable does nothing if a `vtcode.tom
   says the right one, or that there is none. No argument of it switches off the questions of
   the agent, or gives it a tool that it would not have.
 - `unasked` says what an agent does without asking first, as it comes, and the words are those of the list
-  above. They are read in the source of its tools: the page of fast-agent said that it asks, and so does that of
+  above, in one line of at most 500 characters.
+  They are read in the source of its tools: the page of fast-agent said that it asks, and so does that of
   Kimi Code of files. What a file of the project can take away is said with it. **A change is not noticed by the
   script**: read it again when an agent has a new version. No agent is given an argument or a variable that
   takes a question away, and `LOOKED_AT` in `update.py` has the only one that looks like it.
@@ -198,10 +200,11 @@ with a variable that is against this. The variable does nothing if a `vtcode.tom
   were not read for this, and need no reason.
 - Where an agent looks for skills by itself is `skills`, read as `roles` in the pages or the source of its
   maker. An agent has it or a reason in `no-skills`. The first folder of each list goes first. Where the
-  maker names several and not their order, all are there, the agent's own first, and `catalog.toml` says so:
-  a folder left out would hide skills of a stranger's project, and a wrong order only matters for two with
-  one name in one place. xmide says that there may be more. A folder called `skills` in the project itself, which a few agents read,
-  cannot be said.
+  maker names several and not their order, all are there, the agent's own first, and `order-known = false` says
+  it: a folder left out would hide skills of a stranger's project. Of two with one name in one place xmide then
+  says that it is not known which goes first. `others` is where the agent looks too and what a list cannot have,
+  as a folder called `skills` in the project itself or every folder that begins with a dot, in a few words that
+  go on after "The agent has skills from other folders too, which are not looked in:".
 - `first` says whose skill goes first if the user and the project have one with the same name, or `"both"`
   if the agent has the two. It is there only if a page or the source of the maker says it: they differ, and
   Claude has the user's first where for its subagents it has the project's. It is not there either if the
@@ -211,6 +214,19 @@ with a variable that is against this. The variable does nothing if a `vtcode.tom
   Some pages say it of the agent's own interface, and not of a chat over the protocol. It is only shown to
   the user as something to write, and an agent whose maker does not have one, or where none was found, has
   no `command`. **A change of any of these is not noticed by the script**, as with the other files.
+- `updates` says where the newest version of an agent is found and how it updates itself. xmide asks npm for
+  the version of the package `npm`, that of the agent's own command and not of its adapter, and tells the user
+  when theirs is older. With `run` it offers to run the agent's command with these arguments, as
+  `claude update`, in a terminal and after a question. An agent has `run` only if a page or the source of its
+  maker says that it finds out how it was installed, or that it says so where it cannot, or if there is only
+  one way to install it, as with Auggie: many have an agent from Homebrew or a script, and a second copy from
+  npm beside it would be worse than an old one. Where that is not said, as of Devin, Droid and Qoder, or where the
+  command installs other programs too, as those of Autohand and Cline, there is only `npm`: the user is told to
+  update it as they installed it. `blocked-by` is a variable that forbids
+  all updates, and only Claude's is known. The others have a reason in `no-updates`: xmide asks nobody but
+  npm, and only compares versions of three numbers. None of these commands was run. **A change is not noticed
+  by the script**: look at what `catalog.toml` names beside the table when an agent has a new version, or when
+  its install line changes.
 - An agent has the generic icon unless `ICONS.md` says why it may have its own.
 - Commands and install lines were read in the pages of the makers, but for a few that
   `catalog.toml` names. They were not run, but for OpenCode, which was started with its line and

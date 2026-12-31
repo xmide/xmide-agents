@@ -34,8 +34,9 @@
 #       in no-connector-sign-in.
 #   note    goes into the manifest as a comment.
 #   unasked   what it does without asking the user first, over the protocol and as it comes: run commands,
-#       change files, go to the web. In plain words, for who thinks of installing it: it goes into the
-#       manifest as a comment, and test_update.py wants the same words in the README. Reading the project,
+#       change files, go to the web. In plain words, for who thinks of installing it: xmide shows them before
+#       the install line is run, on the page of the agent and in the first new chat (decision-159 of xmide).
+#       One line of at most 500 characters, and test_update.py wants the same in the README. Reading the project,
 #       also by a command that does nothing else, is not said. The comment beside it says where it was read,
 #       the source of the tools before a page: some pages say that it asks where it does not. An agent has
 #       none if it asks, or if it is not known: which of the two is in the notes of TASK-859.
@@ -59,13 +60,25 @@
 #       without roles were not read for this: that they have none here says nothing of them.
 #   skills   the folders where it looks for skills by itself: the table skills of the manifest (decision-153
 #       of xmide), with the same keys, and read-in. In each list the folder that goes first is first, as its
-#       maker says or its source shows. Where the order of the folders of one place is not said, only the
-#       agent's own is here, and the comment names the others. `user-variable` is as with instructions.
+#       maker says or its source shows. Where that is not said, all are here with the agent's own first, and
+#       order-known = false: xmide then says that it is not known. `user-variable` is as with instructions.
 #       `first` is whose goes first if the user and the project have one with the same name: "user",
 #       "project", or "both" if the agent has the two. It is only here if a page or the source says it, and
 #       it is not if the order goes across the two lists: the comment beside it then has the order.
 #       `command` is how a skill is written in a chat, {id} being its name, and only if a page or the source
-#       has it. A page may say it of the agent's own interface only. Those without skills are in no-skills.
+#       has it. A page may say it of the agent's own interface only. `others` is where it looks too and what the
+#       lists cannot have, as every folder with a dot: a line of at most 160 characters, which goes on after
+#       "The agent has skills from other folders too, which are not looked in:" (decision-156 of xmide).
+#       Those without skills are in no-skills.
+#   updates   where its newest version is found, and how it updates itself: the table updates of the manifest
+#       (decision-158 of xmide), with the same keys, and read-in. `npm` is the package of the agent's own
+#       command, not of its adapter, as its maker names it. `channel` is only here if it is not "latest".
+#       `run` are the arguments with which the agent's command updates itself: xmide runs it with them after
+#       the user said yes. It is only here if a page or the source says that it finds out how it was installed,
+#       by npm, Homebrew or a script, or that it says so where it cannot, or if its maker has only one way to
+#       install it. It is not here if the update installs something else too. `blocked-by` is a variable with which
+#       the user forbids all updates, not one that only stops those it does by itself. Without `run` the user
+#       is told of the new version, and to update it as they installed it. Those without it are in no-updates.
 #
 # npm 12 does not run the install scripts of packages, unless --allow-scripts names them: it is
 # in the lines of those that do not work without theirs. npm 11 has the option too
@@ -76,8 +89,8 @@
 # the dependencies of the others lose.
 #
 # Everything was read on 2026-12-26, but the files with instructions and session-option on 2026-12-28,
-# and skills, terminal-resume and connector-sign-in on 2026-12-30, as registry-args and registry-env, and the files with
-# instructions of Grok Build, Kilo, Kimi Code, Muse Code and OMP again.
+# and skills, terminal-resume, connector-sign-in and updates on 2026-12-30, as registry-args and registry-env,
+# and the files with instructions of Grok Build, Kilo, Kimi Code, Muse Code and OMP again.
 # Nothing was run but OpenCode, and nothing installed. The arguments of Corust, Cursor and
 # Muse Code are those of the registry: no page of their makers was found that has them. Those of Kimchi are
 # in its source only.
@@ -181,6 +194,13 @@ id = "name"
 command = "/skill:{id}"
 read-in = "https://docs.augmentcode.com/cli/skills.md"
 
+[agents.auggie.updates]
+# It is only in npm. The page has the command, and docs.augmentcode.com/cli/reference.md says that it goes to the
+# latest version in its channel. AUGMENT_DISABLE_AUTO_UPDATE is only of what it does by itself.
+npm = "@augmentcode/auggie"
+run = ["upgrade"]
+read-in = "https://docs.augmentcode.com/cli/autoupgrade.md"
+
 [agents.autohand]
 install = "npm install -g autohand-cli"
 # src/startup/resumeCommand.ts. The id is that of its own session in src/modes/acp/adapter.ts
@@ -191,14 +211,23 @@ read-in = "https://github.com/autohandai/code-cli"
 [agents.autohand.skills]
 # The page has them in the order in which they are read, and the last one wins: here it is turned round.
 # Between the first two of the project it has the folders of some thirty other agents, and before that
-# of Claude one called skills in the project itself, which a manifest cannot say. A skill without a name
+# of Claude one called skills in the project itself, which is in others. A skill without a name
 # is refused (src/skills/SkillParser.ts, e278a4c). It is written $name, and not as a command.
 user = [".autohand/skills", ".agents/skills", ".agent/skills", ".claude/skills", ".codex/skills"]
 user-variable = "AUTOHAND_HOME"
 project = [".autohand/skills", ".agents/skills", ".agent/skills", ".claude/skills"]
 id = "name"
 first = "project"
+others = "the folders of some thirty other agents in the project, and skills in the project itself"
 read-in = "https://github.com/autohandai/code-cli/blob/HEAD/docs/agent-skills.md"
+
+[agents.autohand.updates]
+# It has `autohand update`, which finds the way it was installed (src/utils/installMethod.ts). But for one from its
+# script, or that it does not know, it runs that script again: it installs Zit too for who does not have it, and a
+# program for using the computer that asks macOS for rights, and puts itself in place of any other command called agent,
+# says its README. That of npm brings the second too. So there is no run.
+npm = "autohand-cli"
+read-in = "https://github.com/autohandai/code-cli"
 
 [agents.bob]
 program = "bob"
@@ -214,6 +243,11 @@ project = [".bob/skills"]
 id = "path"
 first = "project"
 read-in = "https://bob.ibm.com/docs/shell/features/skills"
+
+[agents.bob.updates]
+# One from npm updates itself while it runs, says bob.ibm.com/docs/shell/changelog. No command for it was found.
+npm = "@ibm/bob"
+read-in = "https://bob.ibm.com/docs/shell/getting-started/install-and-setup"
 
 [agents.claude-acp]
 id = "claude"
@@ -279,6 +313,14 @@ first = "user"
 command = "/{id}"
 read-in = "https://code.claude.com/docs/en/skills"
 
+[agents.claude-acp.updates]
+# It finds the way it was installed, and with Homebrew says which command to run. The variable stops all
+# updates, says code.claude.com/docs/en/env-vars; DISABLE_AUTOUPDATER only those it does by itself.
+npm = "@anthropic-ai/claude-code"
+run = ["update"]
+blocked-by = "DISABLE_UPDATES"
+read-in = "https://code.claude.com/docs/en/setup"
+
 [agents.cline]
 program = "cline"
 # docs/cli/cli-reference.mdx. A chat is kept "under the ACP session id", says
@@ -297,6 +339,13 @@ project = [".agents/skills", ".claude/skills", ".cline/skills", ".clinerules/ski
 id = "name-or-path"
 first = "user"
 read-in = "https://docs.cline.bot/customization/skills"
+
+[agents.cline.updates]
+# It has `cline update`, which finds the way it was installed. But it also installs kanban, another package, for
+# who does not have it (shouldUpdateKanban in apps/cli/src/commands/update.ts, 9989d14), and its page does not
+# say so. So there is no run.
+npm = "cline"
+read-in = "https://docs.cline.bot/cli/cli-reference.md"
 
 [agents.codebuddy-code]
 program = "codebuddy"
@@ -330,6 +379,13 @@ id = "name-or-path"
 first = "project"
 command = "/{id}"
 read-in = "https://www.codebuddy.ai/docs/cli/skills"
+
+[agents.codebuddy-code.updates]
+# "Will automatically detect your installation method", says the page. DISABLE_AUTOUPDATER is only of what it does
+# by itself.
+npm = "@tencent-ai/codebuddy-code"
+run = ["update"]
+read-in = "https://www.codebuddy.ai/docs/cli/installation"
 
 [agents.codex-acp]
 id = "codex"
@@ -392,6 +448,12 @@ first = "both"
 command = "/${id}"
 read-in = "https://learn.chatgpt.com/docs/build-skills"
 
+[agents.codex-acp.updates]
+# run_update_command in codex-rs/cli/src/main.rs, cfbdbdc: it says so where it cannot tell how it was installed.
+npm = "@openai/codex"
+run = ["update"]
+read-in = "https://github.com/openai/codex/blob/HEAD/codex-rs/cli/src/main.rs"
+
 [agents.cortex-code]
 no-install = "a script for each system, see docs.snowflake.com."
 note = "It uses the default connection of its settings: the protocol gives no way to sign in."
@@ -415,7 +477,7 @@ read-in = "https://github.com/crow-cli/crow-cli"
 
 [agents.crow-cli.skills]
 # In the project it looks in every folder that begins with a dot and has skills, by the names of the
-# folders: a manifest cannot say all, and here are the usual ones, in that order. The user's is skills_dir
+# folders: here are the usual ones, in that order, and others says the rest. The user's is skills_dir
 # of its settings (src/crow_cli/agent/prompt.py, 4f9eecd).
 user = [".agents/skills"]
 project = [
@@ -424,6 +486,7 @@ project = [
 ]
 id = "name"
 first = "project"
+others = "every folder of the project that begins with a dot"
 read-in = "https://github.com/crow-cli/crow-cli"
 
 [agents.cursor]
@@ -449,10 +512,16 @@ read-in = "https://github.com/langchain-ai/deepagentsjs/blob/main/libs/acp/READM
 
 [agents.deepagents.skills]
 # What its program takes without the option --skills (libs/acp/src/cli.ts, 608bbe7). It also reads
-# skills in the project itself, which goes before and which a manifest cannot say. The name has to be
+# skills in the project itself, which goes before. The name has to be
 # that of the folder. None of the user is read.
 project = [".deepagents/skills"]
 id = "name"
+others = "skills in the project itself"
+read-in = "https://github.com/langchain-ai/deepagentsjs/blob/HEAD/libs/acp/README.md"
+
+[agents.deepagents.updates]
+# No command for updating was found.
+npm = "deepagents-acp"
 read-in = "https://github.com/langchain-ai/deepagentsjs/blob/HEAD/libs/acp/README.md"
 
 [agents.devin]
@@ -474,11 +543,23 @@ project = [
     ".codeium/skills", ".kiro/skills",
 ]
 id = "path"
+order-known = false
 command = "/{id}"
 read-in = "https://docs.devin.ai/cli/extensibility/skills/overview.md"
 
+[agents.devin.updates]
+# It has `devin update`: docs.devin.ai/cli/reference/commands.md. What that does with one from npm is not said, and
+# the page below has another line for it. So there is no run.
+npm = "devin"
+read-in = "https://github.com/CognitionAI/devin-cli"
+
 [agents.dimcode]
 program = "dimcode"
+read-in = "https://dimagent.cn/docs"
+
+[agents.dimcode.updates]
+# No command for updating was found.
+npm = "dimcode"
 read-in = "https://dimagent.cn/docs"
 
 [agents.dirac]
@@ -501,6 +582,13 @@ first = "user"
 command = "/{id}"
 read-in = "https://github.com/dirac-run/dirac"
 
+[agents.dirac.updates]
+# cli/src/index.ts and cli/src/utils/update.ts, 0846c9f: it finds npm, pnpm, yarn and bun by the path of its
+# command, says so where it cannot, and asks once more.
+npm = "dirac-cli"
+run = ["update"]
+read-in = "https://github.com/dirac-run/dirac"
+
 [agents.factory-droid]
 program = "droid"
 note = "The documentation has acp where the registry has acp-daemon."
@@ -515,8 +603,16 @@ user = [".factory/skills", ".agents/skills", ".agent/skills"]
 project = [".factory/skills", ".agents/skills", ".agent/skills"]
 id = "name"
 first = "project"
+order-known = false
 command = "/{id}"
 read-in = "https://docs.factory.com/harness/skills.md"
+
+[agents.factory-droid.updates]
+# It has `droid update`, for one from its script. One from npm says that it cannot. The page has Homebrew too, and not
+# what the command does there, so there is no run. FACTORY_DROID_AUTO_UPDATE_ENABLED=false blocks it, but blocked-by is
+# for a variable that does so when it is on.
+npm = "droid"
+read-in = "https://docs.factory.com/droid-cli/cli-reference.md"
 
 [agents.fast-agent]
 program = "fast-agent-acp"
@@ -599,17 +695,24 @@ id = "name"
 first = "project"
 read-in = "https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/skills.md"
 
+[agents.gemini.updates]
+# docs/cli/cli-reference.md has `gemini update`, and the source of the command does not
+# (packages/cli/src/config/config.ts, d27a931): there it would be a message to the model. So there is no run.
+npm = "@google/gemini-cli"
+read-in = "https://github.com/google-gemini/gemini-cli"
+
 [agents.gitlab-duo]
 program = "duo"
 no-install = "a script for each system, see docs.gitlab.com/user/gitlab_duo_cli. The package of npm is not updated any more."
 read-in = "https://docs.gitlab.com/user/gitlab_duo_cli/use/"
 
 [agents.gitlab-duo.skills]
-# It also reads skills in the project itself, which goes after and which a manifest cannot say. Those of
+# It also reads skills in the project itself, which goes after. Those of
 # the user, ~/.gitlab/duo/skills and ~/.agents/skills, are read only with an option of its command, so
 # they are not here. One is a command only if its file says slash-command: enabled.
 project = [".agents/skills"]
 id = "name"
+others = "skills in the project itself"
 read-in = "https://docs.gitlab.com/user/duo_agent_platform/customize/agent_skills/"
 
 [agents.glm-acp-agent]
@@ -707,6 +810,14 @@ first = "project"
 command = "/{id}"
 read-in = "https://github.com/xai-org/grok-build/blob/HEAD/crates/codegen/xai-grok-pager/docs/user-guide/08-skills.md"
 
+[agents.grok-build.updates]
+# get_installer in crates/codegen/xai-grok-update/src/auto_update.rs, 2bdd1d6, tells npm, WinGet and its script.
+# npm has the older of its two programs, 1.x. The new one is 2.x (docs.grok.com/build/whats-new) and not there: of that
+# nothing is said.
+npm = "@xai-official/grok"
+run = ["update"]
+read-in = "https://docs.grok.com/build/cli/reference"
+
 [agents.harn]
 no-install = "a script or Homebrew, see harnlang.com."
 # Alone it prints its help (arg_required_else_help in crates/harn-cli/src/cli/mod.rs). harn chat is
@@ -738,6 +849,7 @@ user = [".junie/skills", ".agents/skills"]
 project = [".junie/skills", ".agents/skills"]
 id = "name"
 first = "project"
+order-known = false
 command = "/{id}"
 read-in = "https://junie.jetbrains.com/docs/agent-skills.html"
 
@@ -793,6 +905,13 @@ project = [".kilo/skills", ".kilocode/skills", ".agents/skills", ".claude/skills
 id = "name"
 command = "/{id}"
 read-in = "https://github.com/Kilo-Org/kilocode/blob/HEAD/packages/kilo-docs/pages/customize/skills.md"
+
+[agents.kilo.updates]
+# packages/opencode/src/cli/cmd/upgrade.ts and src/installation/index.ts, da15704: it finds the way it was installed,
+# and asks where it cannot.
+npm = "@kilocode/cli"
+run = ["upgrade"]
+read-in = "https://kilo.ai/docs/code-with-ai/platforms/cli-reference"
 
 [agents.kimchi]
 no-install = "a script or Homebrew, see github.com/getkimchi/kimchi."
@@ -861,6 +980,13 @@ first = "project"
 command = "/skill:{id}"
 read-in = "https://moonshotai.github.io/kimi-code/en/customization/skills"
 
+[agents.kimi-code.updates]
+# apps/kimi-code/src/cli/commands.ts, sub/upgrade.ts and update/source.ts, 82bb2ea: it finds the way it was
+# installed, asks once more, and shows the command where it cannot.
+npm = "@moonshot-ai/kimi-code"
+run = ["upgrade"]
+read-in = "https://github.com/MoonshotAI/kimi-code"
+
 [agents.kiro]
 no-install = "a script, see kiro.dev/cli."
 read-in = "https://kiro.dev/docs/cli/acp/"
@@ -919,6 +1045,13 @@ project = [".minimax/skills", ".claude/skills", ".agents/skills"]
 id = "name-or-path"
 first = "project"
 read-in = "https://github.com/MiniMax-AI/minimax-code/blob/HEAD/packages/local-runtime-v2/src/service/skill/registry/roots.ts"
+
+[agents.minimax-code.updates]
+# packages/tui/src/update/application.ts, 17405ed: it finds the way it was installed, also by its script, which has npm
+# put it in a folder of its own (install-source.ts there). Where it cannot, it only shows a command of npm.
+npm = "@minimax-ai/code"
+run = ["update"]
+read-in = "https://github.com/MiniMax-AI/minimax-code/blob/HEAD/docs/telemetry.md"
 
 [agents.minion-code]
 # The install line is of the package of the registry: the README only installs from the source.
@@ -1021,11 +1154,17 @@ read-in = "https://dev.meta.ai/docs/muse-code/configuration.md"
 user = [".config/muse/skills", ".agents/skills", ".claude/skills", ".codex/skills"]
 project = [".agents/skills"]
 id = "path"
+order-known = false
 command = "/{id}"
 read-in = "https://dev.meta.ai/docs/muse-code/extending"
 
 [agents.nova]
 program = "nova"
+read-in = "https://github.com/Compass-Agentic-Platform/nova"
+
+[agents.nova.updates]
+# No command for updating was found.
+npm = "@compass-ai/nova"
 read-in = "https://github.com/Compass-Agentic-Platform/nova"
 
 [agents.opencode]
@@ -1084,8 +1223,16 @@ user = [".config/opencode/skills", ".agents/skills", ".claude/skills"]
 user-variable = "OPENCODE_CONFIG_DIR"
 project = [".opencode/skills", ".agents/skills", ".claude/skills"]
 id = "path"
+others = ".opencode/skill in the project and .config/opencode/skill in your home folder"
 command = "/{id}"
 read-in = "https://opencode.ai/docs/skills"
+
+[agents.opencode.updates]
+# packages/cli/src/commands/handlers/upgrade.ts and services/updater.ts, 33ecddc: it finds npm, Homebrew, its script and
+# others, and says so where it cannot. Its page has nothing of it. Version 1 is another package, opencode-ai.
+npm = "@opencode/cli"
+run = ["upgrade"]
+read-in = "https://github.com/anomalyco/opencode/blob/HEAD/packages/cli/src/commands/handlers/upgrade.ts"
 
 [agents.pi-acp]
 id = "pi"
@@ -1130,6 +1277,8 @@ read-in = "https://github.com/poolsideai/pool"
 user = [".config/poolside/skills", ".agents/skills"]
 project = [".poolside/skills", ".agents/skills"]
 id = "name"
+order-known = false
+others = "folders of other tools, which its maker does not name"
 command = "/{id}"
 read-in = "https://docs.poolside.ai/skills"
 
@@ -1172,6 +1321,12 @@ id = "name"
 first = "user"
 command = "/{id}"
 read-in = "https://docs.qoder.com/cli/Skills.md"
+
+[agents.qoder.updates]
+# It has `qoder update`. What that does with one from npm is not said, and the page has another line for it. So there
+# is no run.
+npm = "@qoder-ai/qodercli"
+read-in = "https://docs.qoder.com/cli/installation.md"
 
 [agents.qwen-code]
 program = "qwen"
@@ -1224,6 +1379,13 @@ first = "project"
 command = "/{id}"
 read-in = "https://github.com/QwenLM/qwen-code/blob/main/docs/users/features/skills.md"
 
+[agents.qwen-code.updates]
+# packages/cli/src/commands/update.ts, 6185ea2: one from its script updates itself, and for the others it writes what
+# to run.
+npm = "@qwen-code/qwen-code"
+run = ["update"]
+read-in = "https://github.com/QwenLM/qwen-code"
+
 [agents.sigit]
 program = "sigit"
 # The registry has no arguments and another package. Without them it is the interface.
@@ -1242,6 +1404,11 @@ id = "name"
 first = "project"
 command = "/{id}"
 read-in = "https://github.com/getsigit/sigit/blob/HEAD/examples/skills/README.md"
+
+[agents.sigit.updates]
+# The page has only the managers of packages, and no command of its own.
+npm = "@getsigit/sigit"
+read-in = "https://github.com/getsigit/sigit/blob/main/docs/install.md"
 
 [agents.stakpak]
 no-install = "a script or Homebrew, see github.com/stakpak/agent."
@@ -1398,6 +1565,12 @@ id = "name"
 command = "/skill:{id}"
 read-in = "https://github.com/can1357/oh-my-pi/blob/main/docs/skills.md"
 
+[own.omp.updates]
+# packages/coding-agent/src/cli/update-cli.ts, b22a5ea: it finds Homebrew, nix, mise, bun, npm and its own file.
+npm = "@oh-my-pi/pi-coding-agent"
+run = ["update"]
+read-in = "https://github.com/can1357/oh-my-pi/blob/HEAD/site/src/docs/pages/get-started/install.mdx"
+
 [own.qoder-cn]
 name = "Qoder CN"
 program = "qodercn"
@@ -1417,6 +1590,11 @@ id = "name"
 first = "user"
 command = "/{id}"
 read-in = "https://docs.qoder.cn/cli/troubleshoot-loading.md"
+
+[own.qoder-cn.updates]
+# As Qoder: no run.
+npm = "@qodercn-ai/qoderclicn"
+read-in = "https://docs.qoder.cn/cli/installation.md"
 
 # Agents of the registry that are not in the catalog, and why.
 [left-out]
@@ -1561,3 +1739,37 @@ cursor = "Its page has the folders of the Agents Window and those of Grok Build,
 dimcode = "Its page has nothing of them."
 jcode = "Two programs have this name. That of cnjack has them in ~/.jcode/skills, ~/.agents/skills and .jcode/skills: site/docs/overview/skills.md. The other was not looked at."
 nova = "Its README has a picture of a folder skills, and not where that is."
+
+# Agents without the table updates, and why. xmide says nothing of a new version of them. Read on 2026-12-30.
+
+# Those whose makers name no package of npm: xmide asks nobody else yet.
+[no-updates.none]
+antigravity-acp = "It has a script for each system."
+cortex-code = "It has a script for each system."
+crow-cli = "It is in PyPI. The package crow-cli of npm is another program."
+cursor = "The pages about its command now lead to Grok Build."
+fast-agent = "It is in PyPI."
+goose = "It has a script and Homebrew."
+harn = "It has a script and Homebrew."
+hermes = "It has a script for each system."
+jcode = "It has a script for each system."
+kimchi = "It has a script and Homebrew."
+kiro = "It has a script."
+minion-code = "It is in PyPI."
+mistral-vibe = "It is in PyPI."
+muse-code = "It has a script for each system."
+poolside = "It has a script."
+stakpak = "It has a script and Homebrew."
+vtcode = "It is in crates.io."
+
+# Those with a package whose version cannot be compared with that of the program: xmide only compares three numbers.
+[no-updates.cannot]
+amp-acp = "@ampcode/cli has versions as 0.0.1798646444-g22e454."
+deepseek = "The newest of @deepseek-ai/dsh is 0.4.0-rc.2, a version before the first."
+gitlab-duo = "The package of npm is not updated any more."
+glm-acp-agent = "Its program does not say its version: src/index.ts, 9c912f1."
+junie = "The package of npm has 3110.7.0, and its releases are named with two numbers, as 4433.1."
+pi-acp = "The program is the adapter, which does not say its version: src/index.ts of svkozak/pi-acp. That of Pi itself cannot be said here."
+
+[no-updates.unknown]
+corust-agent = "No page about installing it was found."

@@ -282,9 +282,9 @@ fn the_files_that_an_agent_takes_are_those_its_maker_says() {
         let its = its.instructions.clone().unwrap();
         let rules = InstructionRules {
             reads_first: its.reads_first,
+            user_variables: crate::variables(its.user.first(), its.user_variables.as_ref()),
             user: its.user,
             user_fallback: its.user_fallback,
-            user_variable: its.user_variable,
             project: its.project,
             project_fallback: its.project_fallback,
         };
@@ -295,11 +295,10 @@ fn the_files_that_an_agent_takes_are_those_its_maker_says() {
             let name = path.file_name().unwrap().to_str().unwrap();
             put(path.parent().unwrap(), name, "Be kind.\n");
         }
-        let moved = folder.join("moved");
-        let variable = moved.is_dir().then(|| moved.into_os_string());
+        let set = crate::set(&rules.user_variables, folder.join("moved"));
         let home = folder.join("home");
         let roots = [folder.join("site")];
-        let list = InstructionList::look(&rules, Some(&home), Ok(variable), &roots);
+        let list = InstructionList::look(&rules, Some(&home), &set, &roots);
 
         let files = list.places.iter().flat_map(|it| &it.files);
         let files = files.filter(|it| it.state != InstructionState::NotThere);

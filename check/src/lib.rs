@@ -6,8 +6,10 @@ mod instructions;
 mod roles;
 mod skills;
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
+use xm_agents::{SetVariables, UserVariables};
+use xm_plugin_api::AgentUserVariables;
 use xm_plugin_host::{HostHandler, LogLevel, MessageLevel, PluginHost, view::Patch};
 
 /// A plugin without code asks for nothing.
@@ -32,6 +34,24 @@ fn loaded() -> xm_plugin_host::Plugin {
     let folder = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
     let plugin = PluginHost::new().load(folder, Box::new(Nobody));
     plugin.unwrap_or_else(|error| panic!("{error}"))
+}
+
+/// What moves the files of the user, of which this is the `first`. As xm_plugins does it (agent_roles.rs),
+/// which keeps it for itself.
+fn variables(first: Option<&String>, its: Option<&AgentUserVariables>) -> UserVariables {
+    match (its, first) {
+        (Some(AgentUserVariables::First(name)), Some(first)) => UserVariables::beside(first, name),
+        (Some(AgentUserVariables::Folders(all)), _) => UserVariables::new(all.clone()),
+        _ => UserVariables::default(),
+    }
+}
+
+/// All of `its` lead to the folder `moved`, if there is one.
+fn set(its: &UserVariables, moved: PathBuf) -> SetVariables {
+    let names = its.names().filter(|_| moved.is_dir());
+    Ok(names
+        .map(|it| (it.into(), moved.clone().into_os_string()))
+        .collect())
 }
 
 #[test]
@@ -83,6 +103,26 @@ fn the_ide_loads_the_catalog_with_all_its_icons() {
     ] {
         assert_eq!(its(id).connector_sign_in, can, "{id}");
     }
+    // What is said before an agent is installed, and how it is updated.
+    let said = its("claude").unasked.as_ref().unwrap();
+    assert!(said.starts_with("Begins in its mode Auto "), "{said}");
+    assert_eq!(its("auggie").unasked, None);
+    for (id, npm, run, blocked_by) in [
+        (
+            "claude",
+            "@anthropic-ai/claude-code",
+            "update",
+            Some("DISABLE_UPDATES"),
+        ),
+        ("opencode", "@opencode/cli", "upgrade", None),
+        ("cline", "cline", "", None),
+    ] {
+        let updates = its(id).updates.as_ref().unwrap();
+        assert_eq!((&*updates.npm, &*updates.channel), (npm, "latest"), "{id}");
+        assert_eq!(updates.run.join(" "), run, "{id}");
+        assert_eq!(updates.blocked_by.as_deref(), blocked_by, "{id}");
+    }
+    assert_eq!(its("goose").updates, None);
     let without = manifest
         .agents
         .iter()
