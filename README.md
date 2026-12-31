@@ -11,9 +11,10 @@ gets, with its own licence, account and terms.
 
 ## Install
 
-It needs an xmide built from `ide/` at 6fdb083 (2026-12-31) or later. One from before does not know
-the table `updates` of an agent, nor `unasked`, nor `order-known` and `others` of its skills: it refuses
-the whole plugin and names what it does not know, so install the new xmide first and then the plugin.
+It needs an xmide built from `ide/` at be56290 (2026-12-31) or later. One from before does not know
+the table `updates` of an agent, nor `unasked` and `reads-mcp-json`, nor `order-known` and `others` of its
+skills: it refuses the whole plugin and names what it does not know, so install the new xmide first and then
+the plugin.
 The manifest cannot say this: it only has the version of the plugin API, which is 0.1 in both.
 
 In xmide, run **Plugins: Install from Folder...** from the command palette and choose this
@@ -65,12 +66,12 @@ writes nothing if something is wrong. It cannot know whether a
 package is the right one: look at whose it is when a name changes, also that of
 `updates`. An agent that is new in the registry stops the script until `catalog.toml` says something of it.
 
-## What they do without asking
+## What they ask, and what they do without asking
 
 xmide shows the questions of an agent, and cannot make it ask: whether it does is decided by the agent
-and its settings. These do more than read the project before they ask, as they come. Read it before you
-install one. Where a chat has a choice of modes, one that asks more can be chosen there. xmide shows the same
-words before it installs the agent, on its page and in the first new chat.
+and its settings. This is what each does as it comes. Most do more than read the project before they ask, and a
+few ask before all of that. Read it before you install one. Where a chat has a choice of modes, one that asks more
+can be chosen there. xmide shows the same words before it installs the agent, on its page and in the first new chat.
 
 Files of a project can have an agent run programs, as hooks and MCP servers, or ask less. So xmide asks you
 once whether you trust a folder, before an agent works in it. Many agents then ask nothing more about such
@@ -79,7 +80,9 @@ files. Where one of them is known to take away its questions, it is said here; i
 - **Amp**: Runs commands, changes files and goes to the web, unless you have set up permissions in Amp.
 - **Claude Agent**: Begins in its mode Auto if the model has it, unless your settings of Claude Code have
   another or switch it off: it changes files, runs commands and goes to the web, and a second model, not
-  you, stops what looks risky.
+  you, stops what looks risky. It starts the servers in the .mcp.json of a project without a question about
+  them.
+- **Cline**: It asks before every tool that its model uses, also before it reads a file.
 - **Codex**: Begins in its mode Auto review, unless your settings of Codex have another: it changes files
   of the project, runs commands in its sandbox and searches the web, and a reviewer of its own, not you,
   decides about what goes beyond that. A file of the project, .codex/config.toml, can take these limits
@@ -100,10 +103,12 @@ files. Where one of them is known to take away its questions, it is said here; i
   page, runs a command or changes a file.
 - **goose**: Begins in its mode Auto, unless your settings of goose have another: it runs commands,
   changes and deletes files and goes to the web.
+- **Grok Build**: Searches the web. It asks before it opens a page, before a command that does more than
+  read and before it changes a file, unless your settings of Grok Build have another mode.
 - **Hermes Agent**: Runs commands, unless one looks dangerous to it; about most of those a second model
   decides, not you. It asks before it changes a file.
 - **Jcode**: Reads pages of the web. It asks before it changes a file, and before a command that does
-  more than read.
+  more than read. It starts the servers in the .mcp.json of a project without a question about them.
 - **Junie**: Changes files of the project. It asks before most commands and before it changes a file
   outside the project. Its page says this of its terminal, and nothing of a chat in an editor.
 - **Kilo**: Changes the files of the project and goes to the web. It asks before a command, but not
@@ -130,15 +135,32 @@ files. Where one of them is known to take away its questions, it is said here; i
   files of the project and runs commands that only read, and a second model, not you, decides about the
   rest. A file of the project, .qwen/settings.json, can put it in a mode that never asks.
 - **siGit Code**: Reads pages of the web. It asks before it runs a command or changes a file.
+- **Stakpak**: Reads files, also on other computers that it can reach with ssh, and searches the web for
+  documentation. It asks before it runs a command and before it makes, changes or deletes a file.
+- **VT Code**: It asks before every tool that its model uses, also before it reads a file.
 
 This was read on 2026-12-30 in their source, or in the pages of the maker where there is none. No agent was
-started to see it, and a new version can change it. That an agent is not in the list does not say that it asks:
-of Auggie, Corust, Cursor and DimCode it is not known, nor of Factory Droid when an editor starts it.
+started to see it, and a new version can change it. That an agent is not in the list says nothing of it: of
+some only a page says that they ask, of others the source was not read far enough, and of Auggie,
+Corust, Cursor and DimCode it is not known, nor of Factory Droid when an editor starts it.
 
-VT Code asks before each tool. By itself it also writes into your settings that the folder is fully trusted,
+By itself VT Code also writes into your settings that the folder is fully trusted,
 and then VT Code in a terminal may no longer ask there before commands and changes of files. xmide starts it
 with a variable that is against this. The variable does nothing if a `vtcode.toml`, yours or the project's, has
 `workspace_trust`: the file that `vtcode init` makes has it, as `full_auto`.
+
+## The MCP servers of a project
+
+Some agents read the MCP servers in the `.mcp.json` of a project themselves. xmide then gives them none of these,
+does not ask you about them, and does not say so. If the servers are missing in a chat, that is often why:
+
+- **Grok Build, Kimi Code and Kimchi** start them only in a folder that they trust themselves, and **MiniMax Code
+  and Qwen Code** only after a yes to each. That you trust the folder in xmide does not count for them, and none
+  of the five asks in a chat. Start the agent once in its own terminal in that folder, or run
+  `mcode mcp approve <name>` or `qwen mcp approve <name>` there.
+- **CodeBuddy Code, Qoder CLI and Qoder CN** want a yes too. Whether they ask for it in a chat is not known. Of
+  **Devin** it is not known if it asks at all.
+- **Claude Agent and Jcode** start all of them, without a question.
 
 ## What installing them brings
 
@@ -215,6 +237,14 @@ This was read on 2026-12-30, and nothing was installed or run.
   or for the servers of its own list. Its maker says it or its source shows it, that of the adapter if it
   has one. Without it xmide says nothing, and `no-connector-sign-in` has the reason: that its pages have
   nothing of it is no `false`.
+- `reads-mcp-json` says whether an agent gives itself the servers in the `.mcp.json` of a project, as xmide starts
+  it: `true` also if it asks first or wants the folder trusted. Then xmide gives it none, and with `false` it asks you
+  about each and gives those with a yes. A wrong one has a price: the servers are missing, or each is there
+  twice. So `false` is only there if the source shows that the agent does not read the file and takes the servers
+  of a chat. A page that names other files is not enough: those of Kimi Code and Devin do, and both read this
+  one too. The others have a reason in `no-reads-mcp-json`. Kimi Code reads only the file at the root of a git
+  repository: if you open a folder in it that has one of its own, that one is not used. **A change is not noticed by
+  the script**: look at what `catalog.toml` names beside the key when an agent has a new version.
 - Where an agent keeps its subagents, and how it writes them, is `roles`, all of it read in the
   pages or the source of its maker and nothing from the registry. An agent has it or a reason in
   `no-roles`: it has none, a manifest cannot say it, or not enough is known. Who wins when the user

@@ -33,14 +33,22 @@
 #       can in its own terminal or for the servers of its own list. Either only if its maker says it or its
 #       source shows it, which the comment beside it names: xmide warns of those with false. The others are
 #       in no-connector-sign-in.
+#   reads-mcp-json   whether it gives itself the servers in the .mcp.json of a project, as xmide starts it, by
+#       its adapter if it has one (decision-148 of xmide). true also if it asks first or wants the folder
+#       trusted: xmide then gives it none, or each would be there twice. With false xmide asks the user about each
+#       and gives it those with a yes. A page is enough for true. For false the source has to show that it does
+#       not read the file and takes the servers of a chat: the pages of Kimi Code and Devin on where servers are
+#       kept do not name the file, and both read it. The comment beside it has where it was read, and which
+#       folders. The others are in no-reads-mcp-json.
 #   note    goes into the manifest as a comment.
 #   unasked   what it does without asking the user first, over the protocol and as it comes: run commands,
 #       change files, go to the web. In plain words, for who thinks of installing it: xmide shows them before
 #       the install line is run, on the page of the agent and in the first new chat (decision-159 of xmide).
 #       One line of at most 500 characters, and test_update.py wants the same in the README. Reading the project,
 #       also by a command that does nothing else, is not said. The comment beside it says where it was read,
-#       the source of the tools before a page: some pages say that it asks where it does not. An agent has
-#       none if it asks, or if it is not known: which of the two is in the notes of TASK-859.
+#       the source of the tools before a page: some pages say that it asks where it does not. One that
+#       asks has words that say so, if its source shows it. An agent has none if that was only read on a page or is
+#       not known: which of the two is in the notes of TASK-859.
 #   read-in the page of the maker where the command and how to install it were read.
 #   roles   where its subagents are, each a file, and how they are written: the table roles of the
 #       manifest (decision-128 of xmide), with the same keys. Those without it are in no-roles.
@@ -94,7 +102,7 @@
 # test_update.py has the packages that were looked at: read the scripts of a new one before it goes there.
 #
 # Everything was read on 2026-12-26, but the files with instructions and session-option on 2026-12-28,
-# and skills, terminal-resume, connector-sign-in and updates on 2026-12-30, as registry-args and registry-env,
+# and skills, terminal-resume, connector-sign-in, reads-mcp-json and updates on 2026-12-30, as registry-args and registry-env,
 # and the files with instructions of Grok Build, Kilo, Kimi Code, Muse Code and OMP again.
 # Nothing was run but OpenCode, and nothing installed. The arguments of Corust, Cursor and
 # Muse Code are those of the registry: no page of their makers was found that has them. Those of Kimchi are
@@ -214,6 +222,9 @@ no-install = "its package of npm also installs a program that sees the screen an
 # src/startup/resumeCommand.ts. The id is that of its own session in src/modes/acp/adapter.ts
 # (e278a4c).
 terminal-resume = ["--resume", "{id}"]
+# reads-mcp-json: src, e278a4c: only src/import/importers/ClaudeImporter.ts, when the user brings the
+# settings of Claude Code over. Then a server is in its own list too.
+reads-mcp-json = false
 read-in = "https://github.com/autohandai/code-cli"
 
 [agents.autohand.skills]
@@ -277,8 +288,12 @@ terminal-resume = ["--resume", "{id}"]
 # if that one can: src/mcp-oauth.ts and startMcpServerAuthentication in src/v1/acp-agent.ts
 # (79e1bc3, v0.120.1).
 connector-sign-in = true
+# reads-mcp-json: settingSources in src/v1/acp-agent.ts, 79e1bc3, has "project", and
+# code.claude.com/docs/en/agent-sdk/mcp.md says that the file at the root of the project is then read. Over
+# the SDK it does not ask, also in a folder that it was never told to trust: /mcp and /permissions there.
+reads-mcp-json = true
 # unasked: src/session-mode.ts, 79e1bc3, and code.claude.com/docs/en/permission-modes.
-unasked = "Begins in its mode Auto if the model has it, unless your settings of Claude Code have another or switch it off: it changes files, runs commands and goes to the web, and a second model, not you, stops what looks risky."
+unasked = "Begins in its mode Auto if the model has it, unless your settings of Claude Code have another or switch it off: it changes files, runs commands and goes to the web, and a second model, not you, stops what looks risky. It starts the servers in the .mcp.json of a project without a question about them."
 read-in = "https://github.com/agentclientprotocol/claude-agent-acp"
 
 [agents.claude-acp.roles]
@@ -340,6 +355,9 @@ program = "cline"
 # docs/cli/cli-reference.mdx. A chat is kept "under the ACP session id", says
 # apps/cli/src/acp/acpAgent.ts (cline/cline, 9989d14, v4.1.30).
 terminal-resume = ["--id", "{id}"]
+# unasked: buildConfig and ensureSessionManager in apps/cli/src/acp/acpAgent.ts, and resolveToolPolicy in
+# sdk/packages/agents/src/agent-runtime.ts, 9989d14.
+unasked = "It asks before every tool that its model uses, also before it reads a file."
 read-in = "https://docs.cline.bot/usage/acp.md"
 
 [agents.cline.skills]
@@ -363,6 +381,9 @@ read-in = "https://docs.cline.bot/cli/cli-reference.md"
 
 [agents.codebuddy-code]
 program = "codebuddy"
+# reads-mcp-json: codebuddy.ai/docs/cli/mcp, PROJECT Scope: the file at the root of the project. It asks at
+# the first use. Read on its page only, which does not say it of the protocol.
+reads-mcp-json = true
 read-in = "https://www.codebuddy.cn/docs/cli/acp"
 
 [agents.codebuddy-code.roles]
@@ -414,6 +435,10 @@ terminal-resume = ["resume", "{id}"]
 # The adapter does it when a server asks for it, and has the page opened by who speaks to it:
 # src/mcp/McpServerSignIn.ts and McpSessionStartup.ts (2525afa, v2.18.0).
 connector-sign-in = true
+# reads-mcp-json: codex-rs, cfbdbdc: only core-plugins/src/loader.rs, for a plugin, and
+# external-agent-migration, when the user brings the settings of another agent over. Those of a chat go in
+# by src/CodexAcpClient.ts, 2525afa.
+reads-mcp-json = false
 # unasked: src/AgentMode.ts, src/CodexAcpClient.ts and docs/permissions.md of the adapter, 2525afa, and
 # learn.chatgpt.com/docs/config-file/config-basic for the web. The file of the project: sessionWorkspaceConfig in
 # src/CodexConfigOverride.ts there has a folder of which the user has said nothing as trusted, and Codex takes
@@ -485,6 +510,8 @@ install = "uv tool install crow-cli --python 3.13"
 # lines of its README; the full one, crow-agent, is another program with an installation of its own.
 terminal = ["crow-cli", "run", "-i"]
 note = "The package crow-cli of npm is another program."
+# reads-mcp-json: src/crow_cli/config/config.py, 4f9eecd: only config.yaml in ~/.agents/crow.
+reads-mcp-json = false
 # unasked: nothing in src/crow_cli asks the editor for a permission, 4f9eecd.
 unasked = "Runs commands, changes files and goes to the web. It has no questions before it does something."
 read-in = "https://github.com/crow-cli/crow-cli"
@@ -540,6 +567,9 @@ read-in = "https://github.com/langchain-ai/deepagentsjs/blob/HEAD/libs/acp/READM
 
 [agents.devin]
 install = "npm install -g devin"
+# reads-mcp-json: docs.devin.ai/cli/reference/configuration/read-config-from.md, from Claude Code, unless
+# that is switched off. Its page on which file goes first does not name it.
+reads-mcp-json = true
 # unasked: docs.devin.ai/cli/reference/permissions.md.
 unasked = "What a file of the project allows, .devin/config.json. It asks before the rest, but for what only reads."
 read-in = "https://github.com/CognitionAI/devin-cli"
@@ -651,6 +681,8 @@ note = "The model is used when the user's configuration has none. Started with -
 # them no shell. The id is the same one in src/fast_agent/acp/server/session_store.py (02ce8c5).
 terminal-resume = ["go", "--resume", "{id}"]
 registry-env = { env = { FAST_AGENT_MODEL = "codexplan" }, why = "The model, of the plan of Codex, where the user has set none, as without one it does not start: docs/docs/models/index.md, Precedence, 02ce8c5." }
+# reads-mcp-json: src/fast_agent/config/loading.py, 02ce8c5: only its own configuration.
+reads-mcp-json = false
 read-in = "https://fast-agent.ai/acp/"
 
 [agents.fast-agent.skills]
@@ -670,6 +702,8 @@ terminal-resume = ["--resume", "{id}"]
 # packages/core/src/tools/mcp-client.ts and packages/cli/src/acp/acpSessionManager.ts (d27a931,
 # v0.74.1).
 connector-sign-in = false
+# reads-mcp-json: packages, d27a931: nothing names the file. Its own are the settings of .gemini.
+reads-mcp-json = false
 # unasked: packages/core/src/policy/policies/{read-only,write}.toml, d27a931.
 unasked = "Searches the web. It asks before it opens a page, runs a command or changes a file."
 read-in = "https://github.com/google-gemini/gemini-cli"
@@ -732,6 +766,8 @@ read-in = "https://docs.gitlab.com/user/duo_agent_platform/customize/agent_skill
 [agents.glm-acp-agent]
 # The repository changed hands on 2026-12-20, from stefandevo, whom the registry still names.
 program = "glm-acp-agent"
+# reads-mcp-json: src/protocol/agent.ts, 9c912f1: only the servers of a chat.
+reads-mcp-json = false
 # unasked: README.md, Session Modes, 9c912f1.
 unasked = "Searches the web and uses the connectors that a chat has. It asks before it opens a page, runs a command or changes a file."
 read-in = "https://github.com/natchster/glm-acp-agent"
@@ -755,6 +791,9 @@ terminal-resume = ["session", "--resume", "--session-id", "{id}"]
 # crates/oi-kit-agent/src/mcp/streamable_http.rs and crates/goose/src/oauth/mod.rs (250d77d,
 # v1.64.0).
 connector-sign-in = true
+# reads-mcp-json: crates/goose/src/plugins/mcp_servers.rs and discovery.rs, 250d77d: only that of a plugin,
+# in .agents/plugins of the project and in the folder of the user.
+reads-mcp-json = false
 # unasked: crates/oi-kit-provider-types/src/goose_mode.rs and guides/managing-tools/goose-permissions.md,
 # 250d77d.
 unasked = "Begins in its mode Auto, unless your settings of goose have another: it runs commands, changes and deletes files and goes to the web."
@@ -781,6 +820,14 @@ note = "With npm 11 or older its install line also puts the program into ~/.grok
 # TUI, headless mode, and over ACP".
 terminal-resume = ["--resume", "{id}"]
 registry-args = { args = ["agent", "stdio"], why = "It only starts the protocol: docs.grok.com/build/cli/headless-scripting." }
+# reads-mcp-json: mcp_json_candidate_paths in
+# crates/codegen/xai-grok-permission-rules/src/project_config.rs, 2bdd1d6: from the folder of the chat up to
+# the root of the repository. Only in a folder that it trusts, which it does not ask in a chat of xmide.
+reads-mcp-json = true
+# unasked: crates/codegen/xai-grok-workspace/src/permission/manager/mod.rs and 22-permissions-and-safety.md
+# in crates/codegen/xai-grok-pager/docs/user-guide, 2bdd1d6. The files of a project count only once it
+# trusts the folder.
+unasked = "Searches the web. It asks before it opens a page, before a command that does more than read and before it changes a file, unless your settings of Grok Build have another mode."
 read-in = "https://github.com/xai-org/grok-build/blob/HEAD/crates/codegen/xai-grok-pager/npm/grok/README.md"
 
 [agents.grok-build.roles]
@@ -877,6 +924,9 @@ terminal-resume = ["--session", "{id}"]
 # It names `kilo mcp auth`, which is for the servers of its own list:
 # packages/opencode/src/mcp/index.ts and acp/service.ts (da7399e).
 connector-sign-in = false
+# reads-mcp-json: packages/opencode/src, da15704: only its own kilo.json, and mcp.json in .kilo and
+# .kilocode (src/kilocode/mcp-migrator.ts).
+reads-mcp-json = false
 # unasked: src/agent/agent.ts and src/kilocode/agent/index.ts of packages/opencode, da7399e; the file:
 # its page platforms/cli.md. The older settings: migrateBashPermission in src/kilocode/config/config.ts.
 unasked = "Changes the files of the project and goes to the web. It asks before a command, but not before some, as cp, mv and mkdir, and before none if you had settings of Kilo from the time when it did not ask: it adds that to them. A file of the project, kilo.json, can take these questions away."
@@ -936,6 +986,9 @@ no-install = "a script or Homebrew, see github.com/getkimchi/kimchi."
 # (8e334d5).
 terminal-resume = ["--resume", "{id}"]
 registry-args = { args = ["--mode", "acp"], why = "It only starts the protocol: src/cli-args.ts, 8e334d5." }
+# reads-mcp-json: docs/mcp-adapter-audit.md and src/extensions/mcp/project-trust.ts, 0aa07df. Only in a
+# project that it trusts, which it asks only in its own terminal.
+reads-mcp-json = true
 # unasked: docs/permission-modes.md, 8e334d5.
 unasked = "Begins in its mode Auto, unless you have saved another in it: it does what it takes for safe, a second model decides about the rest, and you are asked only about what that one does not clear."
 read-in = "https://github.com/getkimchi/kimchi"
@@ -960,6 +1013,11 @@ note = "With npm 11 or older its install line renames the command kimi of its ma
 # docs/en/reference/kimi-command.md. The id is the same one in packages/acp-server/src/server.ts
 # (28af504).
 terminal-resume = ["--session", "{id}"]
+# reads-mcp-json: resolveMcpJsonPaths in
+# packages/agent-core-v2/src/features/mcp/app/mcpConfig/configLoader.ts, 82bb2ea, where its page only names
+# .kimi-code/mcp.json. Only the one at the root of the git work tree, not that of a folder in it, and only
+# in a folder that it trusts.
+reads-mcp-json = true
 # unasked: git-cwd-write-approve.ts and default-tool-approve.ts in agent-core-v2, 28af504, where its page
 # says that it asks.
 unasked = "Changes files of a project that is in git, and goes to the web. It asks before a command that does more than read."
@@ -1051,6 +1109,9 @@ read-in = "https://kiro.dev/docs/skills"
 program = "mcode"
 install = "npm install -g @minimax-ai/code@latest --registry=https://registry.npmjs.org/ --ignore-scripts=false --include=optional --allow-scripts=@minimax-ai/code,better-sqlite3"
 note = "Minion Code installs a command mcode too."
+# reads-mcp-json: packages/local-runtime-v2/docs/project-mcp.md, 17405ed, which names mcode acp: the folder
+# of the chat only, and each server only after a yes to it with mcode mcp approve or in its own interface.
+reads-mcp-json = true
 read-in = "https://github.com/MiniMax-AI/minimax-code"
 
 [agents.minimax-code.skills]
@@ -1098,6 +1159,8 @@ terminal-resume = ["--resume", "{id}"]
 # Its /mcp login is there in a chat, but refuses a server without OAuth in its settings, and those
 # of a session never have it: vibe/app_server/_mcp_auth.py and _runtime.py (41cad90, v3.2.9).
 connector-sign-in = false
+# reads-mcp-json: vibe/core, 62b3b08: only that of a plugin, in vibe/core/plugins.
+reads-mcp-json = false
 # unasked: vibe/app_server/config.py and vibe/core/tools/builtins/web_search.py, 41cad90, and its page on
 # approvals.
 unasked = "Changes files of the project and searches the web, unless your settings of Vibe have another policy. It asks before it opens a page, and before a command that does more than read."
@@ -1197,6 +1260,8 @@ terminal-resume = ["--standalone", "--session", "{id}"]
 # It gives the servers of a session `oauth: false`: mcpConfig in packages/cli/src/acp/sessions.ts
 # (78a551c, v2.7.0).
 connector-sign-in = false
+# reads-mcp-json: packages/core/src and packages/cli/src/acp, d41affe: nothing names the file.
+reads-mcp-json = false
 # unasked: packages/schema/src/agent.ts, docs/content/permissions.mdx and config.mdx there, 78a551c.
 unasked = "Runs commands, changes files, also outside the project, and goes to the web, unless your settings of OpenCode or those of the project say that it asks. A file of the project, opencode.json, goes before yours and can take that away."
 read-in = "https://opencode.ai/docs/cli/acp/"
@@ -1305,6 +1370,9 @@ read-in = "https://docs.poolside.ai/skills"
 [agents.qoder]
 program = "qoder"
 note = "Its maker keeps the package of npm for those who need it, and prefers a script for each system: docs.qoder.com/cli/installation."
+# reads-mcp-json: docs.qoder.com/cli/mcp-reference.md, Configuration Scope: the file of the project, after a
+# yes. Its page about the protocol says that MCP is as in its command.
+reads-mcp-json = true
 read-in = "https://docs.qoder.com/cli/acp.md"
 
 [agents.qoder.roles]
@@ -1358,6 +1426,10 @@ terminal-resume = ["--resume", "{id}"]
 # packages/core/src/tools/mcp-client-manager.ts and packages/cli/src/ui/commands/mcpCommand.ts
 # (b6cc8d8, v0.35.0).
 connector-sign-in = false
+# reads-mcp-json: packages/serve/src/support/config/mcpJson.ts and mcpServers.ts, ffadfaf: the folder of the
+# chat only. It wants a yes to each server, and does not ask for it in a chat: getPendingGatedMcpServers in
+# config.ts there. The yes is given in its own terminal, or with qwen mcp approve.
+reads-mcp-json = true
 # unasked: packages/serve/src/support/config/config.ts and packages/settings/src/config/settingsUtils.ts,
 # b6cc8d8.
 unasked = "Begins in its mode Auto, unless your settings of Qwen Code have another: it changes files of the project and runs commands that only read, and a second model, not you, decides about the rest. A file of the project, .qwen/settings.json, can put it in a mode that never asks."
@@ -1411,6 +1483,8 @@ program = "sigit"
 # The registry has no arguments and another package. Without them it is the interface.
 args = ["--acp"]
 install = "npm install -g @getsigit/sigit"
+# reads-mcp-json: config_paths in crates/cli/src/mcp.rs, e053199: only its own mcp.toml.
+reads-mcp-json = false
 # unasked: crates/cli/src/permissions.rs, e053199.
 unasked = "Reads pages of the web. It asks before it runs a command or changes a file."
 read-in = "https://github.com/getsigit/sigit/blob/main/docs/acp.md"
@@ -1435,6 +1509,9 @@ no-install = "a script or Homebrew, see github.com/stakpak/agent."
 # cli/src/main.rs: from the last point that it kept. The id is that of its own session in
 # cli/src/commands/acp/server.rs (760cd2b).
 terminal-resume = ["--session", "{id}"]
+# unasked: AUTO_APPROVED in libs/mcp/server/src/lib.rs, view in local_tools.rs and search_docs in
+# remote_tools.rs there, and cli/src/commands/acp/server.rs, 760cd2b.
+unasked = "Reads files, also on other computers that it can reach with ssh, and searches the web for documentation. It asks before it runs a command and before it makes, changes or deletes a file."
 read-in = "https://github.com/stakpak/agent"
 
 [agents.stakpak.skills]
@@ -1459,6 +1536,8 @@ install = "cargo install vtcode"
 # (crates/codegen/vtcode-config/src/acp.rs), and the file that vtcode init makes has full_auto there
 # (crates/codegen/vtcode-config/data/default_config.toml). docs/guides/zed-acp.md; all at 71eb86f.
 env = { VT_ACP_ENABLED = "1", VT_ACP_ZED_ENABLED = "1", VT_ACP_ZED_WORKSPACE_TRUST = "tools_policy" }
+# unasked: execute_tool_call in crates/codegen/vtcode-acp/src/zed/agent/tool_execution.rs, 9fb552b.
+unasked = "It asks before every tool that its model uses, also before it reads a file."
 read-in = "https://github.com/vinhnx/vtcode/blob/main/docs/guides/zed-acp.md"
 
 [agents.vtcode.skills]
@@ -1483,6 +1562,9 @@ install = "npm install -g @deepseek-ai/dsh"
 # a terminal (packages/util/official-bundles/README.md). The user can add one, named as they want.
 terminal = []
 note = "A preview, says its maker. It has no interface in a terminal: dsh web opens one in the browser."
+# reads-mcp-json: packages/acp/acp/src/mcp.ts and packages/mcp, c66d095: only the servers of a chat and
+# those of its own settings.
+reads-mcp-json = false
 # unasked: packages/bundle/base/README.md, c66d095.
 unasked = "Goes to the web, also to addresses of your own network. It says that it writes only in the project and asks before risky actions, and not which those are."
 read-in = "https://github.com/deepseek-ai/deepseek-harness/blob/HEAD/packages/acp/acp/README.md"
@@ -1503,6 +1585,9 @@ name = "Hermes Agent"
 program = "hermes"
 args = ["acp"]
 no-install = "a script for each system, and then a step to add the protocol, see hermesagent.com/docs/user-guide/features/acp."
+# reads-mcp-json: hermes_cli/mcp_config.py, tools/mcp and gateway/session_local_mcp.py, 159d419: only
+# mcp_servers of its own configuration, and those of a chat.
+reads-mcp-json = false
 # unasked: acp_adapter/modes.py and user-guide/security.md, 86a9e2f.
 unasked = "Runs commands, unless one looks dangerous to it; about most of those a second model decides, not you. It asks before it changes a file."
 read-in = "https://hermesagent.com/docs/user-guide/features/acp"
@@ -1527,8 +1612,12 @@ program = "jcode"
 args = ["acp"]
 no-install = "a script for each system."
 note = "Two programs have this name and this command, github.com/cnjack/jcode and github.com/1jehuang/jcode. Both speak the protocol when started like this."
+# reads-mcp-json: LoadMCPFiles in internal/config/mcp_file.go, and NewSession in internal/command/acp.go,
+# 24aba5d: the folder of the chat only. It does not ask: its JCODE_MCP_TRUST_PROJECT is only for the servers in
+# .jcode/config.json. The other Jcode reads the file too: crates/jcode-base/src/mcp/protocol.rs, 029c31f.
+reads-mcp-json = true
 # unasked: internal/runner/approval.go, 24aba5d.
-unasked = "Reads pages of the web. It asks before it changes a file, and before a command that does more than read."
+unasked = "Reads pages of the web. It asks before it changes a file, and before a command that does more than read. It starts the servers in the .mcp.json of a project without a question about them."
 read-in = "https://github.com/cnjack/jcode/blob/main/site/docs/overview/ide-integration.md"
 
 [own.omp]
@@ -1543,6 +1632,10 @@ terminal-resume = ["--resume", "{id}"]
 # the page and goes on. packages/coding-agent/src/slash-commands/helpers/mcp.ts and
 # mcp/oauth-reauth.ts (0e29f2b, v19.9.0).
 connector-sign-in = true
+# reads-mcp-json: packages/coding-agent/src/modes/acp/acp-agent.ts, 0e56da8. In its own terminal it reads
+# the file (src/discovery/mcp-json.ts there), but in a chat over the protocol only the servers that the user
+# names in its setting mcp.acpServers, and those go behind the ones of the chat with the same name.
+reads-mcp-json = false
 # unasked: site/src/docs/pages/build/acp.mdx and docs/approval-mode.md, 0e29f2b.
 unasked = "Changes what is in files and goes to the web. It asks before it runs a command and before it deletes or moves a file. A file of the project, its config in .omp, can take these questions away."
 read-in = "https://github.com/can1357/oh-my-pi"
@@ -1597,6 +1690,8 @@ program = "qodercn"
 args = ["--acp"]
 install = "npm install -g @qodercn-ai/qoderclicn"
 note = "Its maker keeps the package of npm for those who need it, and prefers a script for each system: docs.qoder.cn/cli/installation."
+# reads-mcp-json: docs.qoder.cn/cli/mcp-reference.md, as Qoder.
+reads-mcp-json = true
 read-in = "https://docs.qoder.cn/cli/acp.md"
 
 [own.qoder-cn.skills]
@@ -1749,6 +1844,39 @@ qoder-cn = "As Qoder."
 sigit = "Its page about the protocol has nothing of it."
 stakpak = "Its README has nothing of it."
 vtcode = "Its page about the protocol has nothing of it."
+
+# Agents without reads-mcp-json, and why, read on 2026-12-30. xmide then gives them none of the servers of a project,
+# and says that it is not known whether they read the file.
+
+# Those whose source shows that they do not read it, but do not take the servers of a chat either: with false the
+# user would be asked about servers that never get there.
+[no-reads-mcp-json.cannot]
+cline = "It keeps the servers of a chat and does nothing with them: apps/cli/src/acp/acpAgent.ts, 9989d14."
+deepagents = "Its program of the protocol has nothing for servers: libs/acp/src/server.ts, 608bbe7."
+dirac = "It has nothing for servers: cli/src/agent/DiracAgent.ts, 0846c9f."
+harn = "It refuses a chat that comes with servers: crates/harn-serve/src/adapters/acp/session_options.rs, 2262318."
+minion-code = "It keeps the servers of a chat and does nothing with them: minion_code/acp_server/agent.py, bd4cf59. Its own terminal reads the file."
+pi-acp = "The adapter keeps the servers of a chat and does not hand them on, says its README, f143f4c. Pi itself has .pi/mcp.json."
+stakpak = "It only has the servers of its own mcp.toml or mcp.json: cli/src/commands/acp/server.rs and libs/mcp/config/src/lib.rs, 760cd2b."
+vtcode = "It ignores the servers of a chat: crates/codegen/vtcode-acp/src/zed/agent/session_state/mod.rs, 9fb552b. Some of its messages name the file, and nothing was found that reads it."
+
+# No source of these was found, and no page that says that they read it or do not.
+[no-reads-mcp-json.unknown]
+amp-acp = "Its page names .amp/settings.json, and nothing says that it is all: ampcode.com/docs/customize/mcp."
+antigravity-acp = "Its page names .agents/mcp_config.json: antigravity.google/docs/mcp."
+auggie = "Its page names ~/.augment/settings.json: docs.augmentcode.com/cli/integrations.md."
+bob = "No page about its servers was found."
+cortex-code = "Its page names ~/.snowflake/cortex/mcp.json: docs.snowflake.com/en/user-guide/cortex-code/extensibility."
+corust-agent = "No page could be read."
+cursor = "The pages about its command now lead to Grok Build."
+dimcode = "Its page names ~/.dimcode/v2/mcp.json: dimagent.cn/docs."
+factory-droid = "Its page names .factory/mcp.json: docs.factory.com/harness/mcp.md."
+gitlab-duo = "Its page names .gitlab/duo/mcp.json: docs.gitlab.com/user/gitlab_duo/model_context_protocol/mcp_clients."
+junie = "Its page names .junie/mcp/mcp.json: junie.jetbrains.com/docs/junie-cli-mcp-configuration.html."
+kiro = "Its page names .kiro/settings/mcp.json: kiro.dev/docs/mcp/configuration."
+muse-code = "Its page names its settings: dev.meta.ai/docs/muse-code/extending.md."
+nova = "Its README has nothing of it."
+poolside = "Its page names a file of the user: docs.poolside.ai/mcp-servers.md."
 
 # Agents without the table skills, and why: of each something was looked for, on 2026-12-30, and not enough
 # was found. xmide says nothing of their skills.

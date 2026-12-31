@@ -103,6 +103,9 @@ fn the_ide_loads_the_catalog_with_all_its_icons() {
     ] {
         assert_eq!(its(id).connector_sign_in, can, "{id}");
     }
+    for (id, reads) in [("claude", Some(true)), ("codex", Some(false)), ("pi", None)] {
+        assert_eq!(its(id).reads_mcp_json, reads, "{id}");
+    }
     // What is said before an agent is installed, and how it is updated.
     let said = its("claude").unasked.as_ref().unwrap();
     assert!(said.starts_with("Begins in its mode Auto "), "{said}");

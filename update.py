@@ -140,15 +140,15 @@ OUR_KEYS = {"read-in"}
 # enough is known.
 NO_REASONS = {"none", "cannot", "unknown"}
 # The keys that an agent has, or a reason in the table no-<key> of catalog.toml.
-NEED_REASONS = ("roles", "skills", "terminal-resume", "connector-sign-in", "updates")
+NEED_REASONS = ("roles", "skills", "terminal-resume", "connector-sign-in", "reads-mcp-json", "updates")
 
 # What catalog.toml may say of an agent.
 KEYS = {
     "id", "name", "program", "args", "registry-args", "env", "registry-env", "install",
     "no-install", "command",
     "command-env", "command-install", "no-command-install", "terminal", "terminal-resume",
-    "connector-sign-in", "note", "unasked", "read-in", "roles", "instructions", "skills",
-    "updates",
+    "connector-sign-in", "reads-mcp-json", "note", "unasked", "read-in", "roles", "instructions",
+    "skills", "updates",
 }  # fmt: skip
 SVG = "{http://www.w3.org/2000/svg}"
 DRAWN = {
@@ -556,8 +556,9 @@ def joined(key, entry, ours):
         check_terminal(agent)
     if "terminal-resume" in agent:
         check_terminal_resume(agent)
-    if not isinstance(agent.get("connector-sign-in", True), bool):
-        raise Wrong(f"connector-sign-in: {agent['connector-sign-in']!r:.60} is not true or false")
+    for key in ("connector-sign-in", "reads-mcp-json"):
+        if not isinstance(agent.get(key, True), bool):
+            raise Wrong(f"{key}: {agent[key]!r:.60} is not true or false")
     checks = {"roles": check_roles, "instructions": check_instructions, "skills": check_skills, "updates": check_updates}
     for key, check in checks.items():
         if key in agent:
@@ -614,7 +615,7 @@ def written(agent, drawn):
     lines += [f"name = {json.dumps(agent['name'])}", f"icon = {json.dumps(light)}"]
     if dark in drawn:
         lines.append(f"icon_dark = {json.dumps(dark)}")
-    own = ("terminal", "terminal-resume", "connector-sign-in", "unasked")
+    own = ("terminal", "terminal-resume", "connector-sign-in", "reads-mcp-json", "unasked")
     its_own = [f"{key} = {json.dumps(agent[key])}" for key in own if key in agent]
     tables = {"roles": ROLE_KEYS, "instructions": INSTRUCTION_KEYS, "skills": SKILL_KEYS, "updates": UPDATE_KEYS}
     files = [line for name, keys in tables.items() for line in its_table(agent, name, keys)]
@@ -739,7 +740,9 @@ def icons(agents, folder):
 def commands(text):
     """What is run for each agent of a manifest: all but how it looks, what is known and where its files are."""
     agents = tomllib.loads(text).get("contributes", {}).get("agents", [])
-    others = {"name", "icon", "icon_dark", "connector-sign-in", "unasked", "roles", "instructions", "skills"}
+    others = {
+        "name", "icon", "icon_dark", "connector-sign-in", "reads-mcp-json", "unasked", "roles", "instructions", "skills",
+    }  # fmt: skip
     return {it["id"]: {key: it[key] for key in it.keys() - others} for it in agents}
 
 

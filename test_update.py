@@ -358,6 +358,18 @@ class Catalog(unittest.TestCase):
         for bad in ("true", "no", 0, 1, None, [], [True]):
             self.refused("connector-sign-in: ", {"program": "acme", "connector-sign-in": bad})
 
+    def test_whether_an_agent_reads_the_servers_of_a_project_is_kept_and_checked(self):
+        adapted = {"program": "acme-acp", "command": "acme", "command-env": "ACME_PATH", "no-command-install": "none."}
+        for ours in ({"program": "acme"}, adapted):
+            texts = [update.manifest(self.joined(ours | more))
+                     for more in ({}, {"reads-mcp-json": True}, {"reads-mcp-json": False})]  # fmt: skip
+            said = [tomllib.loads(text)["contributes"]["agents"][0] for text in texts]
+            self.assertEqual([it.get("reads-mcp-json") for it in said], [None, True, False])
+            self.assertFalse(any("reads-mcp-json" in it.get("adapter", {}) for it in said))
+            self.assertEqual(update.commands(texts[0]), update.commands(texts[2]))
+        for bad in ("true", "no", 0, 1, None, [], [True]):
+            self.refused("reads-mcp-json: ", {"program": "acme", "reads-mcp-json": bad})
+
     def test_an_interface_that_is_another_program_is_said_when_it_changes(self):
         def said(before, after):
             return update.other_interfaces(before, {"acme": {"program": "acme-acp"} | after})
@@ -416,10 +428,12 @@ class Catalog(unittest.TestCase):
 
     def test_the_registry_says_nothing_of_the_files_of_an_agent(self):
         sent = entry(roles=roles(user=".ssh/agents"), instructions=instructions(), skills=skills(command="/rm-{id}"),
-                     **{"no-roles": "none", "terminal-resume": ["{id}"], "connector-sign-in": True})  # fmt: skip
+                     **{"no-roles": "none", "terminal-resume": ["{id}"], "connector-sign-in": True,
+                        "reads-mcp-json": False})  # fmt: skip
         self.assertEqual(update.taken(sent), update.taken(entry()))
         [agent] = self.joined({"program": "acme"}, sent)
-        self.assertFalse({"roles", "instructions", "skills", "terminal-resume", "connector-sign-in"} & agent.keys())
+        ours = {"roles", "instructions", "skills", "terminal-resume", "connector-sign-in", "reads-mcp-json"}
+        self.assertFalse(ours & agent.keys())
         # And takes nothing of ours away.
         [agent] = self.joined({"program": "acme", "instructions": instructions(project=["C.md"])}, sent)
         self.assertEqual(agent["instructions"]["project"], ["C.md"])
@@ -692,11 +706,11 @@ class Catalog(unittest.TestCase):
         about = "acme: needs updates, or a reason in no-updates, and not both"
         self.refused(about, {"program": "acme"}, **{"no-updates": {}})
         self.refused(about, {"program": "acme", "updates": updates()}, **{"no-updates": {"none": {"acme": "a"}}})
-        about = "acme: needs connector-sign-in, or a reason in no-connector-sign-in, and not both"
-        self.refused(about, {"program": "acme"}, **{"no-connector-sign-in": {}})
-        for can in (True, False):
-            ours = {"program": "acme", "connector-sign-in": can}
-            self.refused(about, ours, **{"no-connector-sign-in": {"unknown": {"acme": "a"}}})
+        for key in ("connector-sign-in", "reads-mcp-json"):
+            about = f"acme: needs {key}, or a reason in no-{key}, and not both"
+            self.refused(about, {"program": "acme"}, **{f"no-{key}": {}})
+            for can in (True, False):
+                self.refused(about, {"program": "acme", key: can}, **{f"no-{key}": {"unknown": {"acme": "a"}}})
 
     def test_other_folders_for_roles_are_said_and_are_no_other_command(self):
         def written(**its):
@@ -887,12 +901,12 @@ class Repository(unittest.TestCase):
 
     def test_what_an_agent_does_without_asking_is_said_before_it_is_installed(self):
         # By hand, on 2026-12-30: those that by their source or page do more than read before they ask, or that
-        # let a file of the project say so.
+        # let a file of the project say so. And those whose source shows that they ask.
         read = {
             "amp", "claude", "codex", "cortex-code", "crow-cli", "deepagents", "deepseek", "devin", "dirac",
             "gemini", "glm-acp-agent", "goose", "hermes", "jcode", "junie", "kilo", "kimchi", "kimi-code",
             "minion-code", "mistral-vibe", "muse-code", "omp", "opencode", "pi", "qwen-code", "sigit",
-        }  # fmt: skip
+        } | {"cline", "grok-build", "stakpak", "vtcode"}  # fmt: skip
         with open(HERE / "catalog.toml", "rb") as file:
             catalog = tomllib.load(file)
         ours = {agent.get("id", key): agent for key, agent in (catalog["agents"] | catalog["own"]).items()}
@@ -900,7 +914,7 @@ class Repository(unittest.TestCase):
         self.assertEqual(said.keys(), read)
         # The same words, in the list of the README and in the manifest.
         readme = (HERE / "README.md").read_text()
-        [part] = re.findall(r"^## What they do without asking\n(.*?)^## ", readme, re.M | re.S)
+        [part] = re.findall(r"^## What they ask, and what they do without asking\n(.*?)^## ", readme, re.M | re.S)
         listed = re.findall(r"^- \*\*(.+?)\*\*: (.*?)(?=\n- |\n\n)", part, re.M | re.S)
         self.assertEqual(
             {name: " ".join(text.split()) for name, text in listed},
@@ -950,6 +964,22 @@ class Repository(unittest.TestCase):
         said = {name: agent.get("connector-sign-in") for name, agent in self.agents.items()}
         self.assertEqual({name for name, its in said.items() if its is True}, can)
         self.assertEqual({name for name, its in said.items() if its is False}, cannot)
+
+    def test_who_reads_the_servers_of_a_project_is_as_it_was_read(self):
+        # By hand too, on 2026-12-30. With a wrong True the servers of the project are missing, with a wrong False
+        # each is there twice. A page is enough for True, and only the source for False: nobody goes there because
+        # its page does not name the file.
+        reads = {
+            "claude", "codebuddy-code", "devin", "grok-build", "jcode", "kimchi", "kimi-code", "minimax-code", "qoder",
+            "qoder-cn", "qwen-code",
+        }  # fmt: skip
+        does_not = {
+            "autohand", "codex", "crow-cli", "deepseek", "fast-agent", "gemini", "glm-acp-agent", "goose", "hermes",
+            "kilo", "mistral-vibe", "omp", "opencode", "sigit",
+        }  # fmt: skip
+        said = {name: agent.get("reads-mcp-json") for name, agent in self.agents.items()}
+        self.assertEqual({name for name, its in said.items() if its is True}, reads)
+        self.assertEqual({name for name, its in said.items() if its is False}, does_not)
 
     def test_where_the_roles_are_and_whose_wins_is_as_it_was_read(self):
         # Written by hand from the pages of the makers, so that a slip in catalog.toml is seen.

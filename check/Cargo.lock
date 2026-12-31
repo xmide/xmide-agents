@@ -2567,6 +2567,7 @@ dependencies = [
  "url",
  "xm_http",
  "xm_process",
+ "xm_unseen",
 ]
 
 [[package]]
@@ -2585,6 +2586,7 @@ dependencies = [
  "regex",
  "serde",
  "toml",
+ "xm_unseen",
 ]
 
 [[package]]
@@ -2627,12 +2629,17 @@ dependencies = [
  "notify",
  "objc2-foundation",
  "regex",
+ "ring",
  "rustix",
  "serde",
  "toml",
  "url",
  "xm_process",
 ]
+
+[[package]]
+name = "xm_unseen"
+version = "0.1.0"
 
 [[package]]
 name = "xmide-agents-check"

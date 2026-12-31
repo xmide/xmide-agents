@@ -74,6 +74,7 @@ icon_dark = "icons/generic-dark.svg"
 program = "autohand"
 args = ["--acp"]
 terminal-resume = ["--resume", "{id}"]
+reads-mcp-json = false
 
 [contributes.agents.skills]
 user = [".autohand/skills", ".agents/skills", ".agent/skills", ".claude/skills", ".codex/skills"]
@@ -117,7 +118,8 @@ program = "claude"
 install = "npm install -g --allow-scripts=@anthropic-ai/claude-code @anthropic-ai/claude-code"
 terminal-resume = ["--resume", "{id}"]
 connector-sign-in = true
-unasked = "Begins in its mode Auto if the model has it, unless your settings of Claude Code have another or switch it off: it changes files, runs commands and goes to the web, and a second model, not you, stops what looks risky."
+reads-mcp-json = true
+unasked = "Begins in its mode Auto if the model has it, unless your settings of Claude Code have another or switch it off: it changes files, runs commands and goes to the web, and a second model, not you, stops what looks risky. It starts the servers in the .mcp.json of a project without a question about them."
 
 [contributes.agents.adapter]
 program = "claude-agent-acp"
@@ -164,6 +166,7 @@ program = "cline"
 args = ["--acp"]
 install = "npm install -g cline"
 terminal-resume = ["--id", "{id}"]
+unasked = "It asks before every tool that its model uses, also before it reads a file."
 
 [contributes.agents.skills]
 user = [".agents/skills", ".cline/skills"]
@@ -182,6 +185,7 @@ icon_dark = "icons/generic-dark.svg"
 program = "codebuddy"
 args = ["--acp"]
 install = "npm install -g @tencent-ai/codebuddy-code"
+reads-mcp-json = true
 
 [contributes.agents.roles]
 format = "markdown"
@@ -215,6 +219,7 @@ program = "codex"
 install = "npm install -g @openai/codex"
 terminal-resume = ["resume", "{id}"]
 connector-sign-in = true
+reads-mcp-json = false
 unasked = "Begins in its mode Auto review, unless your settings of Codex have another: it changes files of the project, runs commands in its sandbox and searches the web, and a reviewer of its own, not you, decides about what goes beyond that. A file of the project, .codex/config.toml, can take these limits away, unless you have told Codex not to trust the folder."
 
 [contributes.agents.adapter]
@@ -279,6 +284,7 @@ program = "crow-cli"
 args = ["acp"]
 install = "uv tool install crow-cli --python 3.13"
 terminal = ["crow-cli", "run", "-i"]
+reads-mcp-json = false
 unasked = "Runs commands, changes files and goes to the web. It has no questions before it does something."
 
 [contributes.agents.skills]
@@ -330,6 +336,7 @@ program = "dsh"
 args = ["--profile", "acp"]
 install = "npm install -g @deepseek-ai/dsh"
 terminal = []
+reads-mcp-json = false
 unasked = "Goes to the web, also to addresses of your own network. It says that it writes only in the project and asks before risky actions, and not which those are."
 
 [contributes.agents.skills]
@@ -347,6 +354,7 @@ icon_dark = "icons/generic-dark.svg"
 program = "devin"
 args = ["acp"]
 install = "npm install -g devin"
+reads-mcp-json = true
 unasked = "What a file of the project allows, .devin/config.json. It asks before the rest, but for what only reads."
 
 [contributes.agents.skills]
@@ -428,6 +436,7 @@ env = { FAST_AGENT_MODEL = "codexplan" }
 install = "uv tool install -U fast-agent-mcp"
 terminal = ["fast-agent", "go"]
 terminal-resume = ["go", "--resume", "{id}"]
+reads-mcp-json = false
 
 [contributes.agents.skills]
 project = [".claude/skills", ".agents/skills", ".fast-agent/skills"]
@@ -443,6 +452,7 @@ args = ["--acp"]
 install = "npm install -g @google/gemini-cli"
 terminal-resume = ["--resume", "{id}"]
 connector-sign-in = false
+reads-mcp-json = false
 unasked = "Searches the web. It asks before it opens a page, runs a command or changes a file."
 
 [contributes.agents.roles]
@@ -489,6 +499,7 @@ icon = "icons/generic.svg"
 icon_dark = "icons/generic-dark.svg"
 program = "glm-acp-agent"
 install = "npm install -g glm-acp-agent"
+reads-mcp-json = false
 unasked = "Searches the web and uses the connectors that a chat has. It asks before it opens a page, runs a command or changes a file."
 
 [contributes.agents.skills]
@@ -535,6 +546,7 @@ program = "goose"
 args = ["acp"]
 terminal-resume = ["session", "--resume", "--session-id", "{id}"]
 connector-sign-in = true
+reads-mcp-json = false
 unasked = "Begins in its mode Auto, unless your settings of goose have another: it runs commands, changes and deletes files and goes to the web."
 
 [contributes.agents.skills]
@@ -555,6 +567,8 @@ program = "grok"
 args = ["agent", "stdio"]
 install = "npm install -g @xai-official/grok"
 terminal-resume = ["--resume", "{id}"]
+reads-mcp-json = true
+unasked = "Searches the web. It asks before it opens a page, before a command that does more than read and before it changes a file, unless your settings of Grok Build have another mode."
 
 [contributes.agents.roles]
 format = "markdown"
@@ -608,6 +622,7 @@ icon = "icons/generic.svg"
 icon_dark = "icons/generic-dark.svg"
 program = "hermes"
 args = ["acp"]
+reads-mcp-json = false
 unasked = "Runs commands, unless one looks dangerous to it; about most of those a second model decides, not you. It asks before it changes a file."
 
 [contributes.agents.skills]
@@ -628,7 +643,8 @@ icon = "icons/generic.svg"
 icon_dark = "icons/generic-dark.svg"
 program = "jcode"
 args = ["acp"]
-unasked = "Reads pages of the web. It asks before it changes a file, and before a command that does more than read."
+reads-mcp-json = true
+unasked = "Reads pages of the web. It asks before it changes a file, and before a command that does more than read. It starts the servers in the .mcp.json of a project without a question about them."
 
 [[contributes.agents]]
 id = "junie"
@@ -657,6 +673,7 @@ args = ["acp"]
 install = "npm install -g @kilocode/cli"
 terminal-resume = ["--session", "{id}"]
 connector-sign-in = false
+reads-mcp-json = false
 unasked = "Changes the files of the project and goes to the web. It asks before a command, but not before some, as cp, mv and mkdir, and before none if you had settings of Kilo from the time when it did not ask: it adds that to them. A file of the project, kilo.json, can take these questions away."
 
 [contributes.agents.roles]
@@ -694,6 +711,7 @@ icon_dark = "icons/generic-dark.svg"
 program = "kimchi"
 args = ["--mode", "acp"]
 terminal-resume = ["--resume", "{id}"]
+reads-mcp-json = true
 unasked = "Begins in its mode Auto, unless you have saved another in it: it does what it takes for safe, a second model decides about the rest, and you are asked only about what that one does not clear."
 
 [contributes.agents.skills]
@@ -714,6 +732,7 @@ program = "kimi"
 args = ["acp"]
 install = "npm install -g @moonshot-ai/kimi-code"
 terminal-resume = ["--session", "{id}"]
+reads-mcp-json = true
 unasked = "Changes files of a project that is in git, and goes to the web. It asks before a command that does more than read."
 
 [contributes.agents.roles]
@@ -782,6 +801,7 @@ icon_dark = "icons/generic-dark.svg"
 program = "mcode"
 args = ["acp"]
 install = "npm install -g @minimax-ai/code@latest --registry=https://registry.npmjs.org/ --ignore-scripts=false --include=optional --allow-scripts=@minimax-ai/code,better-sqlite3"
+reads-mcp-json = true
 
 [contributes.agents.skills]
 user = [".minimax/skills", ".claude/skills", ".codex/skills", ".agents/skills"]
@@ -822,6 +842,7 @@ install = "uv tool install --python 3.14 mistral-vibe"
 terminal = ["vibe"]
 terminal-resume = ["--resume", "{id}"]
 connector-sign-in = false
+reads-mcp-json = false
 unasked = "Changes files of the project and searches the web, unless your settings of Vibe have another policy. It asks before it opens a page, and before a command that does more than read."
 
 [contributes.agents.roles]
@@ -899,6 +920,7 @@ args = ["acp"]
 install = "bun install -g @oh-my-pi/pi-coding-agent"
 terminal-resume = ["--resume", "{id}"]
 connector-sign-in = true
+reads-mcp-json = false
 unasked = "Changes what is in files and goes to the web. It asks before it runs a command and before it deletes or moves a file. A file of the project, its config in .omp, can take these questions away."
 
 [contributes.agents.roles]
@@ -938,6 +960,7 @@ args = ["acp"]
 install = "npm install -g --allow-scripts=@opencode/cli @opencode/cli"
 terminal-resume = ["--standalone", "--session", "{id}"]
 connector-sign-in = false
+reads-mcp-json = false
 unasked = "Runs commands, changes files, also outside the project, and goes to the web, unless your settings of OpenCode or those of the project say that it asks. A file of the project, opencode.json, goes before yours and can take that away."
 
 [contributes.agents.roles]
@@ -1019,6 +1042,7 @@ icon_dark = "icons/generic-dark.svg"
 program = "qoder"
 args = ["--acp"]
 install = "npm install -g @qoder-ai/qodercli"
+reads-mcp-json = true
 
 [contributes.agents.roles]
 format = "markdown"
@@ -1055,6 +1079,7 @@ icon_dark = "icons/generic-dark.svg"
 program = "qodercn"
 args = ["--acp"]
 install = "npm install -g @qodercn-ai/qoderclicn"
+reads-mcp-json = true
 
 [contributes.agents.skills]
 user = [".qoder-cn/skills"]
@@ -1076,6 +1101,7 @@ args = ["--acp"]
 install = "npm install -g @qwen-code/qwen-code"
 terminal-resume = ["--resume", "{id}"]
 connector-sign-in = false
+reads-mcp-json = true
 unasked = "Begins in its mode Auto, unless your settings of Qwen Code have another: it changes files of the project and runs commands that only read, and a second model, not you, decides about the rest. A file of the project, .qwen/settings.json, can put it in a mode that never asks."
 
 [contributes.agents.roles]
@@ -1114,6 +1140,7 @@ icon_dark = "icons/generic-dark.svg"
 program = "sigit"
 args = ["--acp"]
 install = "npm install -g @getsigit/sigit"
+reads-mcp-json = false
 unasked = "Reads pages of the web. It asks before it runs a command or changes a file."
 
 [contributes.agents.skills]
@@ -1136,6 +1163,7 @@ icon_dark = "icons/generic-dark.svg"
 program = "stakpak"
 args = ["acp"]
 terminal-resume = ["--session", "{id}"]
+unasked = "Reads files, also on other computers that it can reach with ssh, and searches the web for documentation. It asks before it runs a command and before it makes, changes or deletes a file."
 
 [contributes.agents.skills]
 user = [".stakpak/skills"]
@@ -1152,6 +1180,7 @@ program = "vtcode"
 args = ["acp"]
 env = { VT_ACP_ENABLED = "1", VT_ACP_ZED_ENABLED = "1", VT_ACP_ZED_WORKSPACE_TRUST = "tools_policy" }
 install = "cargo install vtcode"
+unasked = "It asks before every tool that its model uses, also before it reads a file."
 
 [contributes.agents.skills]
 user = [".agents/skills", ".claude/skills"]
